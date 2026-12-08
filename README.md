@@ -1,56 +1,273 @@
-# Welcome to your Expo app 👋
+# Bike Maintenance Log
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+**Track maintenance. Ride safely.**
 
-## Get started
+Bike Maintenance Log is a mobile application designed primarily for bicycle delivery riders and frequent cyclists who depend on their bicycles every day. It helps riders keep track of their bicycle's condition, maintenance history, component replacements and operating expenses in one place.
 
-1. Install dependencies
+The project is being developed as an educational and portfolio project, driven by a practical everyday need. It is intended for both conventional and electric bicycles.
 
-   ```bash
-   npm install
-   ```
+## Why this project exists
 
-2. Start the app
+For delivery riders, a bicycle is more than a means of transportation: it is a working vehicle. Long shifts and frequent riding put considerable wear on brakes, tires, wheels and other components. Electric bicycles also introduce additional maintenance considerations, such as batteries and motors.
 
-   ```bash
-   npx expo start
-   ```
+Remembering when a component was installed, how far it has traveled or when a repair was last performed becomes increasingly difficult over time. Receipts and repair costs can also accumulate throughout the year, making it harder to understand operating costs or prepare records for an accountant.
 
-In the output, you'll find options to open the app in a
+Bike Maintenance Log aims to replace scattered notes, receipts and memory with a structured history of the bicycle's working life. Its purpose is to support preventive maintenance, reduce avoidable downtime and help riders make informed decisions about inspections and replacements. It does not replace professional inspections or manufacturer maintenance recommendations.
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+## How the application works
 
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+The application is designed around a single bicycle per device. The rider records the bicycle's total distance and maintains a history of its components, repairs and expenses.
 
-## Get a fresh project
+### Bicycle and component lifecycle
 
-When you're ready, run:
+The Garage provides a central record of the bicycle, including its identification and purchase information. Individual components have their own installation date and installation mileage. By comparing installation mileage with the bicycle's current total distance, the application can show how far a component has traveled since installation.
+
+When a component is replaced, the previous component is preserved in the replacement history rather than simply overwritten. This makes it possible to review the bicycle's maintenance history over time.
+
+The current prototype tracks front and rear brakes, front and rear wheels, motor and battery. Battery voltage and capacity can also be recorded.
+
+### Repairs and preventive maintenance
+
+Not every service requires a replacement. Riders can record repairs and routine maintenance separately, including the date, mileage, description, cost, notes and whether the work was performed personally or by a repair shop.
+
+Future maintenance reminders will help riders identify components that need inspection or servicing. These reminders will support, rather than guarantee, safe riding.
+
+### Expenses and financial records
+
+Delivery work involves recurring expenses, from replacement brake pads and tires to repair-shop labor and batteries. The Expenses section provides an annual financial record with transactions grouped by month, year navigation and individual expense details.
+
+An important design goal is to avoid counting the same purchase twice. For example, buying brake pads for ₪80 and installing them personally should result in an expense of ₪80, not two separate charges. If a shop subsequently charges ₪40 for installation, the combined expense should be ₪120.
+
+Garage and expense records are currently independent; linking them safely is the next development milestone. Receipt attachments and annual PDF reports are planned to make it easier to organize financial records for accountant review. The application is not accounting or tax advice.
+
+### Offline-first design
+
+A rider should be able to record maintenance or an expense without an internet connection or an account. The intended architecture keeps the primary data on the device using SQLite, with optional cloud synchronization and backups in a later phase.
+
+Local persistence is not implemented yet: the current prototype uses in-memory state and development mock data, which reset when the application restarts.
+
+## Current development status
+
+The project is a functional development prototype, not a production-ready application. The current interface is intended to validate workflows and data models. A dedicated, end-to-end UI/UX redesign is planned before release.
+
+Implemented features:
+
+- Home dashboard with bicycle overview, mileage and quick actions; maintenance indicators are still prototype data.
+- Single-bicycle Garage with editable bicycle information and mileage tracking.
+- Component installation records, specifications and replacement history.
+- Repair and maintenance recording with combined service history.
+- Annual expense totals, year navigation and month-grouped transaction history.
+- Manual expense creation, editing and deletion with confirmation.
+- Reusable form controls, native date selection and optional sticky form footers.
+- Configurable currency and development expense mock data.
+
+Receipt controls and unfinished screens are placeholders. Android is the current testing platform; iOS support is intended but not yet verified.
+
+## Technology stack
+
+| Area | Technology |
+| --- | --- |
+| Mobile application | React Native, Expo SDK 58 |
+| Language | TypeScript |
+| Navigation | Expo Router |
+| UI | React Native StyleSheet, Lucide React Native, react-native-svg |
+| State management | React Context and reducers |
+| Date selection | React Native Community DateTimePicker |
+| Development | Expo development client, Android emulator, scrcpy |
+| Planned local database | SQLite with Drizzle |
+| Planned backend | C++20, Crow, PostgreSQL, Docker |
+
+## Getting started
+
+Install Node.js, npm, a compatible JDK, Android SDK and Android emulator. The current Linux development environment uses Debian 13, Node.js 24, JDK 21 and Android API 36. Install scrcpy separately if using the optional headless emulator workflow below.
+
+From the repository root:
 
 ```bash
-npm run reset-project
+npm install
+cp .env.example .env
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+Start an Android emulator or connect an Android device, then build and install the development client:
 
-### Other setup steps
+```bash
+npx expo run:android
+```
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+For subsequent sessions:
 
-## Learn more
+```bash
+npx expo start --dev-client
+```
 
-To learn more about developing your project with Expo, look at the following resources:
+Press `a` to open the application on the connected emulator or device. Rebuild the native development client when native dependencies change.
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+Run the TypeScript check with:
 
-## Join the community
+```bash
+npx tsc --noEmit
+```
 
-Join our community of developers creating universal apps.
+### Environment configuration
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+```dotenv
+EXPO_PUBLIC_CURRENCY_SYMBOL=$
+EXPO_PUBLIC_CURRENCY_CODE=USD
+EXPO_PUBLIC_USE_MOCK_DATA=true
+```
+
+The mock-data flag currently controls expense seed data in development builds; the Garage still uses prototype data. Currency configuration is not exchange-rate conversion. Never put secrets in `EXPO_PUBLIC_` variables.
+
+## Optional Linux development workflow
+
+The project is developed using a headless Android emulator with hardware-accelerated graphics and scrcpy for the display. This setup improved responsiveness on the author's Debian/GNOME workstation compared with the standard emulator window. It is optional; Android Studio's normal emulator window is also supported.
+
+### Android virtual device
+
+Create an AVD using Android Studio's Device Manager or the Android command-line tools. The following is the development configuration used for this project:
+
+| Setting | Value |
+| --- | --- |
+| AVD name | `Budget_Phone` |
+| System image | Android API 36, Google APIs, x86_64 |
+| Display | 720 × 1600, 280 dpi |
+| CPU | 4 cores |
+| RAM | 4096 MB |
+| Storage | 32 GB |
+| Graphics | Host GPU |
+
+Adjust resources to your hardware. The aliases below assume the AVD name and emulator serial `emulator-5554`; change them if necessary.
+
+### Bash environment
+
+Add the following to `~/.bashrc` if you want to reproduce the custom development-directory layout. Change the paths to match your own installations. This example uses a portable directory under your home folder instead of the author's secondary SSD.
+
+```bash
+export DEV_HOME="$HOME/development"
+export ANDROID_HOME="$DEV_HOME/android/sdk"
+export ANDROID_SDK_ROOT="$ANDROID_HOME"
+export ANDROID_AVD_HOME="$DEV_HOME/android/avd"
+export GRADLE_USER_HOME="$DEV_HOME/gradle"
+export npm_config_cache="$DEV_HOME/npm-cache"
+export JAVA_HOME="/usr/lib/jvm/java-21-openjdk-amd64"
+export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$PATH"
+export PATH="$ANDROID_HOME/platform-tools:$PATH"
+export PATH="$ANDROID_HOME/emulator:$PATH"
+export PATH="$JAVA_HOME/bin:$PATH"
+export ADB="$ANDROID_HOME/platform-tools/adb"
+export PATH="$DEV_HOME/tools/scrcpy:$PATH"
+```
+
+These variables point to installed tools; they do not install them. If you already have an Android SDK and AVDs, retain their existing paths. The project alias assumes the repository is located at `$DEV_HOME/projects/bike-maintenance-log`.
+
+### Shell aliases
+
+Add these aliases and the launch function to `~/.bashrc`:
+
+```bash
+alias android-start='QT_QPA_PLATFORM=xcb emulator -avd Budget_Phone -gpu host -feature -Vulkan -no-window -no-metrics &'
+
+alias android-view='ADB="$ANDROID_HOME/platform-tools/adb" LC_ALL=C.UTF-8 scrcpy -s emulator-5554 --max-fps=30 --max-size=1280 --video-codec=h264 --video-bit-rate=4M --no-audio'
+
+alias android-stop='adb -e emu kill'
+alias android-devices='adb devices -l'
+
+alias bike-dev='cd "$DEV_HOME/projects/bike-maintenance-log" && npx expo start --dev-client'
+
+android-launch() {
+    if ! adb -s emulator-5554 get-state >/dev/null 2>&1; then
+        android-start
+    fi
+
+    echo "Waiting for Android to boot..."
+
+    adb -s emulator-5554 wait-for-device
+
+    until [ "$(adb -s emulator-5554 shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = "1" ]; do
+        sleep 2
+    done
+
+    android-view
+}
+```
+
+Reload the configuration:
+
+```bash
+source ~/.bashrc
+```
+
+The emulator flags and scrcpy settings are based on the development workstation configuration (scrcpy 5.0.1). Host GPU acceleration and the XCB platform setting may need adjustment on other systems. The stop alias assumes only one emulator is connected.
+
+### Daily development
+
+In terminal 1, launch the emulator and wait for the scrcpy window:
+
+```bash
+android-launch
+```
+
+In terminal 2, start Expo:
+
+```bash
+bike-dev
+```
+
+Press `a` in the Expo terminal. Use `android-devices` to inspect connected devices, `android-view` to reopen the display, and `android-stop` to shut down the emulator.
+
+The `bike-dev` alias replaces the original `ebike-dev` shortcut to match the renamed project. If your checkout still uses the old directory name, update the alias accordingly.
+
+## Project structure
+
+```text
+src/
+  app/          Expo Router screens and navigation
+  components/   Shared UI and feature components
+  config/       Environment-based configuration
+  constants/    Feature constants
+  context/      Garage and expense state providers
+  mocks/        Development seed data
+  theme/        Colors, spacing and typography
+  types/        Domain models and helper functions
+```
+
+## Development roadmap
+
+### Core functionality
+
+- [x] Bicycle management and mileage tracking
+- [x] Component lifecycle and replacement history
+- [x] Repair and maintenance recording
+- [x] Annual expense history and manual expense management
+- [ ] Integrate Garage and Expenses
+- [ ] Define linked-record editing and deletion behavior
+- [ ] Spare parts inventory
+- [ ] Maintenance reminders and application settings
+
+### Local storage and reporting
+
+- [ ] SQLite persistence and schema migrations
+- [ ] Receipt and invoice photo attachments
+- [ ] Persistent reminders and notifications
+- [ ] Annual expense reports and PDF export
+- [ ] Local backup, restore and data integrity checks
+
+### Production readiness
+
+- [ ] Dedicated full application UI/UX redesign
+- [ ] Accessibility, keyboard and small-screen testing
+- [ ] Android release testing and iOS validation
+- [ ] Privacy, error handling and recovery review
+
+### Optional cloud services
+
+- [ ] Self-hosted C++20/Crow backend
+- [ ] PostgreSQL and Docker deployment
+- [ ] Authentication, secure backups and synchronization
+- [ ] Offline conflict resolution
+
+The application is intended to remain usable without a server. Transaction history, rather than a category breakdown chart, is the primary financial view.
+
+## License
+
+Bike Maintenance Log is a source-available educational and portfolio project. It is not licensed as open-source software under the Open Source Initiative definition. See [LICENSE](LICENSE) for permissions and restrictions. Third-party dependencies remain subject to their respective licenses.

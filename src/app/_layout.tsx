@@ -1,18 +1,59 @@
-import { DarkTheme, DefaultTheme, ThemeProvider } from 'expo-router';
-import * as SplashScreen from 'expo-splash-screen';
-import { useColorScheme } from 'react-native';
+import {
+    DarkTheme,
+    ThemeProvider,
+    Stack,
+} from 'expo-router';
 
-import { AnimatedSplashOverlay } from '@/components/animated-icon';
-import AppTabs from '@/components/app-tabs';
+import { StatusBar } from 'expo-status-bar';
 
-SplashScreen.preventAutoHideAsync();
+import { colors } from '@/theme';
 
-export default function TabLayout() {
-  const colorScheme = useColorScheme();
-  return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <AnimatedSplashOverlay />
-      <AppTabs />
-    </ThemeProvider>
-  );
+import { GarageProvider } from '@/context/GarageContext';
+import { ExpenseProvider } from '@/context/ExpenseContext';
+
+const automotiveTheme = {
+    ...DarkTheme,
+
+    colors: {
+        ...DarkTheme.colors,
+
+        primary: colors.primary,
+        background: colors.background,
+        card: colors.surface,
+        text: colors.text,
+        border: colors.border,
+        notification: colors.danger,
+    },
+};
+
+export default function RootLayout() {
+    return (
+        <GarageProvider>
+            <ExpenseProvider>
+                <ThemeProvider value={automotiveTheme}>
+                    <StatusBar style="light" />
+
+                    <Stack
+                        screenOptions={{
+                            headerShown: false,
+
+                            contentStyle: {
+                                backgroundColor:
+                                colors.background,
+                            },
+                        }}
+                    >
+                        <Stack.Screen name="(tabs)" />
+
+                        <Stack.Screen
+                            name="garage/add-km"
+                            options={{
+                                presentation: 'modal',
+                            }}
+                        />
+                    </Stack>
+                </ThemeProvider>
+            </ExpenseProvider>
+        </GarageProvider>
+    );
 }

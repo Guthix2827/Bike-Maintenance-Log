@@ -1,21 +1,28 @@
-The MIT License (MIT)
+Copyright © 2026. All rights reserved.
 
-Copyright (c) 2015-present 650 Industries, Inc. (aka Expo)
+Bike Maintenance Log is made source-available for education, portfolio
+assessment, technical review and security auditing.
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+The public may inspect and study the source code for these purposes.
+No other rights are granted except as required by applicable law.
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+Without the copyright holder's prior written authorization, third
+parties may not:
+- reproduce substantial portions of the code or redistribute it;
+- distribute modified versions or derivative applications;
+- incorporate the code into another product or service;
+- run, host or deploy the application, whether commercially or otherwise;
+- sell, sublicense or otherwise commercially exploit the software.
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+Limited quotations for teaching or review remain permitted to the
+extent allowed by applicable law.
+
+The software is supplied as is, without express or implied warranties.
+To the extent permitted by law, the copyright holder disclaims liability
+for damages arising from use of the software.
+
+These restrictions do not limit the copyright holder's own use or
+publication of the project. Third-party dependencies retain their own
+respective licenses.
+
+This is a source-available license, not an OSI-approved open-source license.
