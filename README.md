@@ -18,6 +18,12 @@ Bike Maintenance Log aims to replace scattered notes, receipts and memory with a
 
 The application is designed around a single bicycle per device. The rider records the bicycle's total distance and maintains a history of its components, repairs and expenses.
 
+### First-launch setup
+
+The onboarding wizard introduces the application, lets riders choose their expense currency, configure maintenance intervals and the warning threshold, and review their preferences before opening Home. Currency is fixed after setup to avoid reinterpreting existing financial records; maintenance preferences remain editable in Settings. No account or bicycle registration is required during onboarding.
+
+The application uses a dedicated startup entry route and a centralized onboarding navigation guard. The dashboard is not the initial screen when setup is incomplete.
+
 ### Bicycle and component lifecycle
 
 The Garage provides a central record of the bicycle, including its identification and purchase information. Individual components have their own installation date and installation mileage. By comparing installation mileage with the bicycle's current total distance, the application can show how far a component has traveled since installation.
@@ -44,7 +50,7 @@ Garage and expense records are intentionally independent. The Garage records mec
 
 A rider should be able to record maintenance or an expense without an internet connection or an account. The intended architecture keeps the primary data on the device using SQLite, with optional cloud synchronization and backups in a later phase.
 
-Local persistence is not implemented yet: the current prototype uses in-memory state and development mock data, which reset when the application restarts.
+Local persistence is not implemented yet: the current prototype uses in-memory state and development mock data, which reset when the application process restarts. This includes onboarding completion, selected currency and maintenance preferences, so setup must be repeated until SQLite persistence is implemented.
 
 ## Current development status
 
@@ -59,7 +65,11 @@ Implemented features:
 - Annual expense totals, year navigation and month-grouped transaction history.
 - Manual expense creation, editing and deletion with confirmation.
 - Reusable form controls, native date selection and optional sticky form footers.
-- Environment-configured currency and development expense mock data.
+- Four-step onboarding for currency and maintenance preferences, with validation and a final summary.
+- Currency-aware expense entry and formatting, including currencies with zero or three decimal places.
+- Development expense mock data initialized in the selected currency after onboarding.
+- Dedicated startup entry route and centralized onboarding navigation guard with automatic route discovery.
+- Shared maintenance interval editor used by onboarding and Settings.
 - Application settings with editable maintenance intervals, warning threshold and restore defaults.
 - About screen with application version and source code link.
 - Searchable offline application and third-party license viewer with automated license collection.
@@ -129,7 +139,6 @@ The generator reports missing license files and unknown license identifiers for 
 ### Environment configuration
 
 ```dotenv
-EXPO_PUBLIC_CURRENCY_SYMBOL=$
 EXPO_PUBLIC_CURRENCY_CODE=USD
 EXPO_PUBLIC_USE_MOCK_DATA=true
 EXPO_PUBLIC_FRONT_BRAKES_REMINDER_KM=1500
@@ -140,7 +149,9 @@ EXPO_PUBLIC_MOTOR_REMINDER_KM=10000
 EXPO_PUBLIC_MAINTENANCE_WARNING_PERCENT=80
 ```
 
-The mock-data flag currently controls expense seed data in development builds; the Garage still uses prototype data. Maintenance environment variables provide initial defaults that can be customized in Settings during the current session. Currency configuration is not exchange-rate conversion. Never put secrets in `EXPO_PUBLIC_` variables.
+`EXPO_PUBLIC_CURRENCY_CODE` provides the initial currency selection for onboarding. Currency symbols, names and minor-unit precision are derived from the supported currency configuration; no separate symbol variable is needed. The selected currency is read-only after onboarding, and expense amounts are stored as integers in that currency’s minor units. No exchange-rate conversion or multi-currency accounting is implemented.
+
+The mock-data flag controls expense seed data in development builds. Synthetic expenses are initialized after onboarding using the selected currency; the Garage still uses prototype data. Maintenance environment variables provide initial defaults for onboarding and the Restore defaults action. Maintenance preferences can be customized in Settings during the current session. Never put secrets in `EXPO_PUBLIC_` variables.
 
 ## Optional Linux development workflow
 
@@ -245,14 +256,19 @@ The `bike-dev` alias replaces the original `ebike-dev` shortcut to match the ren
 
 ```text
 src/
-  app/          Expo Router screens and navigation
+  app/          Expo Router screens and startup entry route
+    index.tsx   Startup destination selection
+    onboarding.tsx  Four-step setup wizard
+    (tabs)/     Main tabs, including home.tsx
   components/   Shared UI and feature components
   config/       Application configuration and license registry access
   constants/    Feature constants
   context/      Settings, Garage and expense state providers
   generated/    Generated license registry (not tracked in Git)
+  hooks/        Shared hooks, including currency configuration
   mocks/        Development seed data
-  theme/        Colors, spacing and typography
+  navigation/   Root navigator and centralized onboarding guard
+  theme/        Colors, spacing, typography and navigation theme
   types/        Domain models and helper functions
 scripts/
   generate-licenses.mjs  Third-party license collection
@@ -269,12 +285,17 @@ scripts/
 - [x] Independent Garage and expense records
 - [x] Mileage-based maintenance reminders and application settings
 - [x] Offline application and third-party license viewer
-- [ ] First-launch onboarding for currency and maintenance preferences
+- [x] First-launch onboarding for currency and maintenance preferences
+- [x] Currency-specific expense parsing and formatting
+- [x] Dedicated startup route and centralized onboarding navigation guard
 
 ### Local storage and reporting
 
 - [ ] SQLite persistence and schema migrations
 - [ ] Persist application preferences and onboarding completion
+- [ ] Database hydration and native splash screen initialization
+- [ ] Persist Garage and expense records
+- [ ] Isolate development seed data from production storage
 - [ ] Receipt and invoice photo attachments
 - [ ] Persistent reminders and notifications
 - [ ] Annual expense reports and PDF export
