@@ -1,11 +1,11 @@
 {
   "expo": {
-    "name": "ebike-manager",
-    "slug": "ebike-manager",
+    "name": "Bike-Maintenance-Log",
+    "slug": "Bike-Maintenance-Log",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "ebikemanager",
+    "scheme": "Bike-Maintenance-Log",
     "userInterfaceStyle": "automatic",
     "ios": {
       "icon": "./assets/expo.icon"
@@ -18,7 +18,7 @@
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "com.anonymous.ebikemanager"
+      "package": "com.anonymous.Bike-Maintenance-Log"
     },
     "web": {
       "output": "server",

@@ -195,23 +195,14 @@ const dependencies = [...packages.values()]
 
 const application = {
     id: 'application',
-
     name: 'Bike Maintenance Log',
-
     version: appManifest.version,
-
     license: 'Source-available',
-
-    repositoryUrl:
-        'https://github.com/Guthix2827/Bike-Maintenance-Log',
-
+    repositoryUrl: getRepositoryUrl(process.env.EXPO_PUBLIC_REPOSITORY_URL?.trim()),
     files: [
         {
             filename: 'LICENSE',
-
-            text: readText(
-                path.join(root, 'LICENSE'),
-            ),
+            text: readText(path.join(root, 'LICENSE')),
         },
     ],
 };

@@ -103,18 +103,22 @@ export default function AboutScreen() {
 
                 <View style={styles.divider} />
 
-                <SettingsRow
-                    title="Source code"
-                    icon={CodeXml}
-                    external
-                    onPress={() =>
-                        openExternalLink(
-                            applicationConfig.repositoryUrl,
-                        )
-                    }
-                />
+                {applicationConfig.repositoryUrl && (
+                    <>
+                        <SettingsRow
+                            title="Source code"
+                            icon={CodeXml}
+                            external
+                            onPress={() =>
+                                openExternalLink(
+                                    applicationConfig.repositoryUrl,
+                                )
+                            }
+                        />
 
-                <View style={styles.divider} />
+                        <View style={styles.divider} />
+                    </>
+                )}
 
                 <SettingsRow
                     title="Licenses"

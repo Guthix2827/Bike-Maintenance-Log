@@ -1,5 +1,5 @@
 {
-  "name": "ebike-manager",
+  "name": "Bike-Maintenance-Log",
   "version": "1.0.0",
   "main": "expo-router/entry",
   "dependencies": {
@@ -42,7 +42,7 @@
     "ios": "expo run:ios",
     "web": "expo start --web",
     "lint": "expo lint",
-    "generate:licenses": "node scripts/generate-licenses.mjs",
+    "generate:licenses": "node --env-file-if-exists=.env scripts/generate-licenses.mjs",
     "postinstall": "npm run generate:licenses"
   },
   "private": true

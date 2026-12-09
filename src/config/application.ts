@@ -1,7 +1,6 @@
 import Constants from 'expo-constants';
 
-const repositoryUrl =
-    'https://github.com/Guthix2827/Bike-Maintenance-Log';
+const repositoryUrl = process.env.EXPO_PUBLIC_REPOSITORY_URL?.trim() ?? '';
 
 export const applicationConfig = {
     name: 'Bike Maintenance Log',
