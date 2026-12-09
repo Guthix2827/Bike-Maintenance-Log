@@ -1,0 +1,746 @@
+{
+  "version": "6",
+  "dialect": "sqlite",
+  "id": "b144e888-1bcc-41e2-8d14-8460d66225d3",
+  "prevId": "00000000-0000-0000-0000-000000000000",
+  "tables": {
+    "app_settings": {
+      "name": "app_settings",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false,
+          "default": 1
+        },
+        "currency": {
+          "name": "currency",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "onboarding_completed": {
+          "name": "onboarding_completed",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": false
+        },
+        "front_brakes_interval_m": {
+          "name": "front_brakes_interval_m",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "rear_brakes_interval_m": {
+          "name": "rear_brakes_interval_m",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "front_wheel_interval_m": {
+          "name": "front_wheel_interval_m",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "rear_wheel_interval_m": {
+          "name": "rear_wheel_interval_m",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "motor_interval_m": {
+          "name": "motor_interval_m",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "warning_percent": {
+          "name": "warning_percent",
+          "type": "real",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "settings_singleton": {
+          "name": "settings_singleton",
+          "value": "\"app_settings\".\"id\" = 1"
+        },
+        "settings_valid_onboarding": {
+          "name": "settings_valid_onboarding",
+          "value": "\"app_settings\".\"onboarding_completed\" IN (0, 1)"
+        },
+        "settings_positive_intervals": {
+          "name": "settings_positive_intervals",
+          "value": "\n                \"app_settings\".\"front_brakes_interval_m\" > 0 AND\n                \"app_settings\".\"rear_brakes_interval_m\" > 0 AND\n                \"app_settings\".\"front_wheel_interval_m\" > 0 AND\n                \"app_settings\".\"rear_wheel_interval_m\" > 0 AND\n                \"app_settings\".\"motor_interval_m\" > 0\n            "
+        },
+        "settings_valid_warning_percent": {
+          "name": "settings_valid_warning_percent",
+          "value": "\n                \"app_settings\".\"warning_percent\" > 0 AND\n                \"app_settings\".\"warning_percent\" < 100\n            "
+        }
+      }
+    },
+    "bicycles": {
+      "name": "bicycles",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "brand": {
+          "name": "brand",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "model": {
+          "name": "model",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "total_mileage_m": {
+          "name": "total_mileage_m",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": 0
+        },
+        "purchased_at": {
+          "name": "purchased_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "notes": {
+          "name": "notes",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "bicycles_valid_name": {
+          "name": "bicycles_valid_name",
+          "value": "length(trim(\"bicycles\".\"name\")) > 0"
+        },
+        "bicycles_valid_mileage": {
+          "name": "bicycles_valid_mileage",
+          "value": "\"bicycles\".\"total_mileage_m\" >= 0"
+        }
+      }
+    },
+    "components": {
+      "name": "components",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "bicycle_id": {
+          "name": "bicycle_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "component_type": {
+          "name": "component_type",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "installed_at": {
+          "name": "installed_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "installed_at_m": {
+          "name": "installed_at_m",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "brand": {
+          "name": "brand",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "model": {
+          "name": "model",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "notes": {
+          "name": "notes",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "voltage": {
+          "name": "voltage",
+          "type": "real",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "capacity_ah": {
+          "name": "capacity_ah",
+          "type": "real",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "components_bicycle_type_unique": {
+          "name": "components_bicycle_type_unique",
+          "columns": [
+            "bicycle_id",
+            "component_type"
+          ],
+          "isUnique": true
+        }
+      },
+      "foreignKeys": {
+        "components_bicycle_id_bicycles_id_fk": {
+          "name": "components_bicycle_id_bicycles_id_fk",
+          "tableFrom": "components",
+          "tableTo": "bicycles",
+          "columnsFrom": [
+            "bicycle_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "components_valid_type": {
+          "name": "components_valid_type",
+          "value": "\"components\".\"component_type\" IN (\n                'front-brakes',\n                'rear-brakes',\n                'front-wheel',\n                'rear-wheel',\n                'motor',\n                'battery'\n            )"
+        },
+        "components_valid_name": {
+          "name": "components_valid_name",
+          "value": "length(trim(\"components\".\"name\")) > 0"
+        },
+        "components_valid_mileage": {
+          "name": "components_valid_mileage",
+          "value": "\n                \"components\".\"installed_at_m\" IS NULL OR\n                \"components\".\"installed_at_m\" >= 0\n            "
+        },
+        "components_valid_voltage": {
+          "name": "components_valid_voltage",
+          "value": "\n                \"components\".\"voltage\" IS NULL OR\n                \"components\".\"voltage\" > 0\n            "
+        },
+        "components_valid_capacity": {
+          "name": "components_valid_capacity",
+          "value": "\n                \"components\".\"capacity_ah\" IS NULL OR\n                \"components\".\"capacity_ah\" > 0\n            "
+        },
+        "components_battery_specs_only": {
+          "name": "components_battery_specs_only",
+          "value": "\n                \"components\".\"component_type\" = 'battery' OR\n                (\n                    \"components\".\"voltage\" IS NULL AND\n                    \"components\".\"capacity_ah\" IS NULL\n                )\n            "
+        }
+      }
+    },
+    "replacement_records": {
+      "name": "replacement_records",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "component_id": {
+          "name": "component_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "previous_component": {
+          "name": "previous_component",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "new_component": {
+          "name": "new_component",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "replaced_at": {
+          "name": "replaced_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "replaced_at_m": {
+          "name": "replaced_at_m",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "method": {
+          "name": "method",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "notes": {
+          "name": "notes",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "replacements_component_date_idx": {
+          "name": "replacements_component_date_idx",
+          "columns": [
+            "component_id",
+            "replaced_at"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "replacement_records_component_id_components_id_fk": {
+          "name": "replacement_records_component_id_components_id_fk",
+          "tableFrom": "replacement_records",
+          "tableTo": "components",
+          "columnsFrom": [
+            "component_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "replacements_valid_mileage": {
+          "name": "replacements_valid_mileage",
+          "value": "\"replacement_records\".\"replaced_at_m\" >= 0"
+        },
+        "replacements_valid_method": {
+          "name": "replacements_valid_method",
+          "value": "\"replacement_records\".\"method\" IN (\n                'self',\n                'professional'\n            )"
+        },
+        "replacements_valid_previous_json": {
+          "name": "replacements_valid_previous_json",
+          "value": "json_valid(\"replacement_records\".\"previous_component\")"
+        },
+        "replacements_valid_new_json": {
+          "name": "replacements_valid_new_json",
+          "value": "json_valid(\"replacement_records\".\"new_component\")"
+        }
+      }
+    },
+    "service_records": {
+      "name": "service_records",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "bicycle_id": {
+          "name": "bicycle_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "component_type": {
+          "name": "component_type",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "type": {
+          "name": "type",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "description": {
+          "name": "description",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "serviced_at": {
+          "name": "serviced_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "serviced_at_m": {
+          "name": "serviced_at_m",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "method": {
+          "name": "method",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "notes": {
+          "name": "notes",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "services_bicycle_date_idx": {
+          "name": "services_bicycle_date_idx",
+          "columns": [
+            "bicycle_id",
+            "serviced_at"
+          ],
+          "isUnique": false
+        },
+        "services_bicycle_component_date_idx": {
+          "name": "services_bicycle_component_date_idx",
+          "columns": [
+            "bicycle_id",
+            "component_type",
+            "serviced_at"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "service_records_bicycle_id_bicycles_id_fk": {
+          "name": "service_records_bicycle_id_bicycles_id_fk",
+          "tableFrom": "service_records",
+          "tableTo": "bicycles",
+          "columnsFrom": [
+            "bicycle_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "services_valid_type": {
+          "name": "services_valid_type",
+          "value": "\"service_records\".\"type\" IN (\n                'repair',\n                'maintenance'\n            )"
+        },
+        "services_valid_component_type": {
+          "name": "services_valid_component_type",
+          "value": "\"service_records\".\"component_type\" IN (\n                'front-brakes',\n                'rear-brakes',\n                'front-wheel',\n                'rear-wheel',\n                'motor',\n                'battery',\n                'general',\n                'other'\n            )"
+        },
+        "services_valid_description": {
+          "name": "services_valid_description",
+          "value": "length(trim(\"service_records\".\"description\")) > 0"
+        },
+        "services_valid_mileage": {
+          "name": "services_valid_mileage",
+          "value": "\"service_records\".\"serviced_at_m\" >= 0"
+        },
+        "services_valid_method": {
+          "name": "services_valid_method",
+          "value": "\"service_records\".\"method\" IN (\n                'self',\n                'professional'\n            )"
+        }
+      }
+    },
+    "expenses": {
+      "name": "expenses",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "description": {
+          "name": "description",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "category": {
+          "name": "category",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "amount_minor": {
+          "name": "amount_minor",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "currency": {
+          "name": "currency",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "date": {
+          "name": "date",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "supplier": {
+          "name": "supplier",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "payment_method": {
+          "name": "payment_method",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "notes": {
+          "name": "notes",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "expenses_date_created_idx": {
+          "name": "expenses_date_created_idx",
+          "columns": [
+            "date",
+            "created_at"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "expenses_valid_amount": {
+          "name": "expenses_valid_amount",
+          "value": "\n                \"expenses\".\"amount_minor\" > 0 AND\n                \"expenses\".\"amount_minor\" <= 9007199254740991 AND\n                typeof(\"expenses\".\"amount_minor\") = 'integer'\n            "
+        },
+        "expenses_valid_description": {
+          "name": "expenses_valid_description",
+          "value": "length(trim(\"expenses\".\"description\")) > 0"
+        },
+        "expenses_valid_category": {
+          "name": "expenses_valid_category",
+          "value": "\"expenses\".\"category\" IN (\n                'bicycle',\n                'parts',\n                'battery',\n                'repair',\n                'maintenance',\n                'accessories',\n                'other'\n            )"
+        },
+        "expenses_valid_payment_method": {
+          "name": "expenses_valid_payment_method",
+          "value": "\"expenses\".\"payment_method\" IN (\n                'cash',\n                'card',\n                'bank-transfer',\n                'other',\n                'unspecified'\n            )"
+        }
+      }
+    },
+    "development_seeds": {
+      "name": "development_seeds",
+      "columns": {
+        "key": {
+          "name": "key",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "seeded_at": {
+          "name": "seeded_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    }
+  },
+  "views": {},
+  "enums": {},
+  "_meta": {
+    "schemas": {},
+    "tables": {},
+    "columns": {}
+  },
+  "internal": {
+    "indexes": {}
+  }
+}

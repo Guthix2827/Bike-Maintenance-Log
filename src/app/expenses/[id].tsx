@@ -68,6 +68,7 @@ export default function ExpenseDetailsScreen() {
     const {
         expenses,
         deleteExpense,
+        isSaving
     } = useExpenses();
 
     const expense = expenses.find(
@@ -104,9 +105,13 @@ export default function ExpenseDetailsScreen() {
     const CategoryIcon = categoryIcons[expense.category];
 
     const handleDelete = () => {
+        if (isSaving) {
+            return;
+        }
+
         Alert.alert(
             'Delete expense?',
-            `You are about to permanently delete the following expense:\n\n${expense.description}\nAmount: ${formatMoney(expense.amountMinor,expense.currency)}\nDate: ${formatDate(expense.date)}\n\nThis action cannot be undone.`,
+            `You are about to permanently delete the following expense:\n\n${expense.description}\nAmount: ${formatMoney(expense.amountMinor, expense.currency)}\nDate: ${formatDate(expense.date)}\n\nThis action cannot be undone.`,
             [
                 {
                     text: 'Cancel',
@@ -115,8 +120,9 @@ export default function ExpenseDetailsScreen() {
                 {
                     text: 'Delete',
                     style: 'destructive',
-                    onPress: () => {
-                        const deleted = deleteExpense(
+
+                    onPress: async () => {
+                        const deleted = await deleteExpense(
                             expense.id,
                         );
 
@@ -144,6 +150,7 @@ export default function ExpenseDetailsScreen() {
             <View style={styles.header}>
                 <Pressable
                     style={styles.backButton}
+                    disabled={isSaving}
                     onPress={() => router.back()}
                     accessibilityRole="button"
                     accessibilityLabel="Go back"
@@ -287,9 +294,13 @@ export default function ExpenseDetailsScreen() {
             <Pressable
                 style={({ pressed }) => [
                     styles.deleteButton,
+
                     pressed && styles.actionPressed,
+
+                    isSaving && styles.actionPressed,
                 ]}
                 onPress={handleDelete}
+                disabled={isSaving}
                 accessibilityRole="button"
                 accessibilityLabel="Delete expense"
             >
@@ -297,7 +308,9 @@ export default function ExpenseDetailsScreen() {
                     variant="label"
                     color={colors.danger}
                 >
-                    Delete expense
+                    {isSaving
+                        ? 'Deleting...'
+                        : 'Delete expense'}
                 </AppText>
             </Pressable>
         </Screen>

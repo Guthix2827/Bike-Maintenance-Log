@@ -1,246 +1,183 @@
 import {
     createContext,
     useContext,
-    useReducer,
-    type PropsWithChildren, useRef, useEffect,
+    useState,
+    useRef,
+    useEffect,
+    type PropsWithChildren,
 } from 'react';
-import { generateId } from '@/utils/id';
+
+import * as expenseRepository
+    from '@/repositories/expenseRepository';
+
+import type {
+    Expense,
+    ExpenseInput,
+} from '@/types/expense';
 
 import {
-    isValidExpense,
-    type Expense,
-    type ExpenseInput,
-} from '@/types/expense';
-import { useSettings } from '@/context/SettingsContext';
-
-import { createMockExpenses } from '@/mocks/expenses';
-import { developmentConfig } from '@/config/development';
-
-type ExpenseAction =
-    | {
-    type: 'ADD_EXPENSE';
-    payload: Expense;
-}
-    | {
-    type: 'UPDATE_EXPENSE';
-    payload: {
-        id: string;
-        input: ExpenseInput;
-        updatedAt: string;
-    };
-}
-    | {
-    type: 'DELETE_EXPENSE';
-    payload: {
-        id: string;
-    };
-}
-    | {
-    type: 'INITIALIZE_EXPENSES';
-    payload: Expense[];
-};
+    useSettings,
+} from '@/context/SettingsContext';
 
 type ExpenseContextValue = {
     expenses: Expense[];
-    addExpense: (input: ExpenseInput) => boolean;
-    updateExpense: (id: string, input: ExpenseInput) => boolean;
-    deleteExpense: (id: string) => boolean;
+
+    isSaving: boolean;
+
+    addExpense: (
+        input: ExpenseInput,
+    ) => Promise<boolean>;
+
+    updateExpense: (
+        id: string,
+        input: ExpenseInput,
+    ) => Promise<boolean>;
+
+    deleteExpense: (
+        id: string,
+    ) => Promise<boolean>;
 };
+
+type ExpenseProviderProps = PropsWithChildren<{
+    initialExpenses: Expense[];
+}>;
 
 const ExpenseContext =
     createContext<ExpenseContextValue | null>(
         null,
     );
 
-function expenseReducer(
-    state: Expense[],
-    action: ExpenseAction,
-): Expense[] {
-    switch (action.type) {
-        case 'ADD_EXPENSE': {
-            if (!isValidExpense(action.payload)) {
-                return state;
-            }
-
-            if (
-                state.some(
-                    (expense) =>
-                        expense.id === action.payload.id,
-                )
-            ) {
-                return state;
-            }
-
-            return [
-                action.payload,
-                ...state,
-            ];
-        }
-
-        case 'UPDATE_EXPENSE': {
-            const { id, input, updatedAt } = action.payload;
-
-            if (!isValidExpense(input)) {
-                return state;
-            }
-
-            return state.map((expense) => {
-                if (expense.id !== id) {
-                    return expense;
-                }
-
-                return {
-                    ...expense,
-                    ...input,
-                    description: input.description.trim(),
-                    supplier: input.supplier?.trim() || undefined,
-                    notes: input.notes?.trim() || undefined,
-                    updatedAt,
-                };
-            });
-        }
-
-        case 'DELETE_EXPENSE': {
-            return state.filter(
-                (expense) => {
-                    if (!expense) {
-                        return false;
-                    }
-                    return expense.id !== action.payload.id;
-                }
-            );
-        }
-
-        case 'INITIALIZE_EXPENSES':
-            return action.payload;
-
-        default:
-            return state;
-    }
-}
-
-export function ExpenseProvider({children}: PropsWithChildren) {
+export function ExpenseProvider({
+                                    children,
+                                    initialExpenses,
+                                }: ExpenseProviderProps) {
     const { settings } = useSettings();
 
-    const [expenses, dispatch] = useReducer(
-        expenseReducer,
-        settings.currency,
-        (currency) =>
-            developmentConfig.useMockData &&
-            settings.onboardingCompleted
-                ? createMockExpenses(currency)
-                : [],
-    );
+    const [expenses, setExpenses] =
+        useState<Expense[]>(initialExpenses);
 
-    const initialized = useRef(
-        settings.onboardingCompleted,
-    );
+    const [isSaving, setIsSaving] =
+        useState(false);
+
+    const savingRef = useRef(false);
+
+    const [onboardingSynchronized, setOnboardingSynchronized] =
+        useState(settings.onboardingCompleted);
 
     useEffect(() => {
         if (
             !settings.onboardingCompleted ||
-            initialized.current
+            onboardingSynchronized
         ) {
             return;
         }
 
-        initialized.current = true;
+        let active = true;
 
-        dispatch({
-            type: 'INITIALIZE_EXPENSES',
-            payload: developmentConfig.useMockData
-                ? createMockExpenses(settings.currency)
-                : [],
-        });
+        savingRef.current = true;
+        setIsSaving(true);
+
+        async function synchronizeExpenses() {
+            try {
+                const persistedExpenses =
+                    await expenseRepository.getExpenses();
+
+                if (active) {
+                    setExpenses(persistedExpenses);
+                    setOnboardingSynchronized(true);
+                }
+            } catch (error) {
+                console.error(
+                    'Failed to synchronize expenses after onboarding:',
+                    error,
+                );
+            } finally {
+                if (active) {
+                    savingRef.current = false;
+                    setIsSaving(false);
+                }
+            }
+        }
+
+        void synchronizeExpenses();
+
+        return () => {
+            active = false;
+            savingRef.current = false;
+        };
     }, [
         settings.onboardingCompleted,
-        settings.currency,
+        onboardingSynchronized,
     ]);
 
-    const addExpense = (
-        input: ExpenseInput,
-    ): boolean => {
-        if (!isValidExpense(input)) {
+    async function persistExpenses(
+        operation: () => Promise<Expense[]>,
+    ): Promise<boolean> {
+        if (savingRef.current) {
             return false;
         }
 
-        const now = new Date().toISOString();
+        savingRef.current = true;
 
-        const expense: Expense = {
-            ...input,
-            id: generateId(),
-            description: input.description.trim(),
-            supplier: input.supplier?.trim() || undefined,
-            notes: input.notes?.trim() || undefined,
-            currency: settings.currency,
-            createdAt: now,
-            updatedAt: now,
-        };
+        setIsSaving(true);
 
-        dispatch({
-            type: 'ADD_EXPENSE',
-            payload: expense,
-        });
+        try {
+            const persistedExpenses =
+                await operation();
 
-        return true;
-    };
+            setExpenses(persistedExpenses);
+
+            return true;
+        } catch (error) {
+            console.error(
+                'Failed to persist expenses:',
+                error,
+            );
+
+            return false;
+        } finally {
+            savingRef.current = false;
+
+            setIsSaving(false);
+        }
+    }
+
+    function addExpense(
+        input: ExpenseInput,
+    ): Promise<boolean> {
+        return persistExpenses(
+            () => expenseRepository.addExpense(input),
+        );
+    }
 
     function updateExpense(
         id: string,
         input: ExpenseInput,
-    ): boolean {
-        const expense = expenses.find(
-            (item) => item.id === id,
-        );
-
-        if (!expense || !isValidExpense(input)) {
-            return false;
-        }
-
-        dispatch({
-            type: 'UPDATE_EXPENSE',
-            payload: {
+    ): Promise<boolean> {
+        return persistExpenses(
+            () => expenseRepository.updateExpense(
                 id,
                 input,
-                updatedAt: new Date().toISOString(),
-            },
-        });
-
-        return true;
+            ),
+        );
     }
 
-    function deleteExpense(id: string): boolean {
-        const expense = expenses.find(
-            (item) => item.id === id,
+    function deleteExpense(
+        id: string,
+    ): Promise<boolean> {
+        return persistExpenses(
+            () => expenseRepository.deleteExpense(id),
         );
-
-        if (!expense) {
-            return false;
-        }
-
-        dispatch({
-            type: 'DELETE_EXPENSE',
-            payload: { id },
-        });
-
-        return true;
     }
 
     return (
-        <ExpenseContext.Provider
-            value={{
-                expenses,
-                addExpense,
-                updateExpense,
-                deleteExpense
-            }}
-        >
+        <ExpenseContext.Provider value={{expenses, isSaving, addExpense, updateExpense, deleteExpense}}>
             {children}
         </ExpenseContext.Provider>
     );
 }
 
-export function useExpenses() {
+export function useExpenses(): ExpenseContextValue {
     const context = useContext(ExpenseContext);
 
     if (!context) {

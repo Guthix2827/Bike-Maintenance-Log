@@ -3,7 +3,10 @@ import {
     eq,
 } from 'drizzle-orm';
 
-import { getDatabase } from '@/database/client';
+import {
+    getDatabase,
+    type Database,
+} from '@/database/client';
 
 import {
     expenses,
@@ -30,6 +33,10 @@ import {
 import {
     generateId,
 } from '@/utils/id';
+
+type ExpenseTransaction = Parameters<
+    Parameters<Database['transaction']>[0]
+>[0];
 
 function mapExpenseRow(
     row: ExpenseRow,
@@ -113,20 +120,26 @@ function mapExpenseInput(
     };
 }
 
-export async function getExpenses(): Promise<Expense[]> {
-    const rows = getDatabase()
+function readExpenses(
+    tx: ExpenseTransaction,
+): Expense[] {
+    const rows = tx
         .select()
         .from(expenses)
         .orderBy(
             desc(expenses.date),
-
             desc(expenses.createdAt),
-
             desc(expenses.id),
         )
         .all();
 
     return rows.map(mapExpenseRow);
+}
+
+export async function getExpenses(): Promise<Expense[]> {
+    return getDatabase().transaction(
+        (tx) => readExpenses(tx),
+    );
 }
 
 export async function getExpense(
@@ -147,7 +160,7 @@ export async function getExpense(
 
 export async function addExpense(
     input: ExpenseInput,
-): Promise<Expense> {
+): Promise<Expense[]> {
     const values = mapExpenseInput(input);
 
     return getDatabase().transaction((tx) => {
@@ -208,14 +221,14 @@ export async function addExpense(
             );
         }
 
-        return mapExpenseRow(row);
+        return readExpenses(tx);
     });
 }
 
 export async function updateExpense(
     expenseId: string,
     input: ExpenseInput,
-): Promise<Expense> {
+): Promise<Expense[]> {
     const values = mapExpenseInput(input);
 
     return getDatabase().transaction((tx) => {
@@ -238,26 +251,30 @@ export async function updateExpense(
             );
         }
 
-        return mapExpenseRow(row);
+        return readExpenses(tx);
     });
 }
 
 export async function deleteExpense(
     expenseId: string,
-): Promise<void> {
-    const row = getDatabase()
-        .delete(expenses)
-        .where(
-            eq(expenses.id, expenseId),
-        )
-        .returning({
-            id: expenses.id,
-        })
-        .get();
+): Promise<Expense[]> {
+    return getDatabase().transaction((tx) => {
+        const row = tx
+            .delete(expenses)
+            .where(
+                eq(expenses.id, expenseId),
+            )
+            .returning({
+                id: expenses.id,
+            })
+            .get();
 
-    if (!row) {
-        throw new Error(
-            'Expense not found.',
-        );
-    }
+        if (!row) {
+            throw new Error(
+                'Expense not found.',
+            );
+        }
+
+        return readExpenses(tx);
+    });
 }

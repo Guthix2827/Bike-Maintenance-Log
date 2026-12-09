@@ -140,8 +140,10 @@ function mapBicycleInput(
     };
 }
 
-export async function getBicycle(): Promise<Bicycle | null> {
-    const rows = getDatabase()
+function readBicycle(
+    tx: GarageTransaction,
+): Bicycle | null {
+    const rows = tx
         .select()
         .from(bicycles)
         .limit(2)
@@ -160,6 +162,11 @@ export async function getBicycle(): Promise<Bicycle | null> {
         : null;
 }
 
+export async function getBicycle(): Promise<Bicycle | null> {
+    return getDatabase().transaction(
+        (tx) => readBicycle(tx),
+    );
+}
 function insertBicycle(
     tx: GarageTransaction,
     input: BicycleRegistrationInput,
@@ -313,7 +320,7 @@ function ensureBicycle(
 
 export async function updateBicycle(
     input: BicycleUpdateInput,
-): Promise<Bicycle> {
+): Promise<GarageData> {
     const values =
         mapBicycleInput(input);
 
@@ -343,13 +350,13 @@ export async function updateBicycle(
             );
         }
 
-        return mapBicycleRow(row);
+        return requireGarage(tx);
     });
 }
 
 export async function addMileage(
     distanceKm: number,
-): Promise<Bicycle> {
+): Promise<GarageData> {
     const distanceM =
         kmToMeters(distanceKm);
 
@@ -397,7 +404,7 @@ export async function addMileage(
             );
         }
 
-        return mapBicycleRow(row);
+        return requireGarage(tx);
     });
 }
 
@@ -543,10 +550,11 @@ function mapComponentInput(
     };
 }
 
-export async function getComponents(
+function readComponents(
+    tx: GarageTransaction,
     bicycleId: string,
-): Promise<BikeComponent[]> {
-    const rows = getDatabase()
+): BikeComponent[] {
+    const rows = tx
         .select()
         .from(components)
         .where(
@@ -576,9 +584,17 @@ export async function getComponents(
     });
 }
 
+export async function getComponents(
+    bicycleId: string,
+): Promise<BikeComponent[]> {
+    return getDatabase().transaction(
+        (tx) => readComponents(tx, bicycleId),
+    );
+}
+
 export async function updateComponent(
     component: BikeComponent,
-): Promise<BikeComponent> {
+): Promise<GarageData> {
     return getDatabase().transaction((tx) => {
         const bicycle =
             ensureBicycle(tx);
@@ -618,7 +634,7 @@ export async function updateComponent(
             );
         }
 
-        return mapComponentRow(row);
+        return requireGarage(tx);
     });
 }
 
@@ -761,7 +777,9 @@ function mapReplacementRow(
     };
 }
 
-export async function replaceComponent(input: ReplacementInput): Promise<ReplacementRecord> {
+export async function replaceComponent(
+    input: ReplacementInput,
+): Promise<GarageData> {
     if (
         input.method !== 'self' &&
         input.method !== 'professional'
@@ -923,17 +941,15 @@ export async function replaceComponent(input: ReplacementInput): Promise<Replace
             );
         }
 
-        return mapReplacementRow(
-            record,
-            current.componentType,
-        );
+        return requireGarage(tx);
     });
 }
 
-export async function getReplacementHistory(
+function readReplacementHistory(
+    tx: GarageTransaction,
     bicycleId: string,
-): Promise<ReplacementRecord[]> {
-    const rows = getDatabase()
+): ReplacementRecord[] {
+    const rows = tx
         .select({
             record: replacementRecords,
 
@@ -975,6 +991,14 @@ export async function getReplacementHistory(
     );
 }
 
+export async function getReplacementHistory(
+    bicycleId: string,
+): Promise<ReplacementRecord[]> {
+    return getDatabase().transaction(
+        (tx) => readReplacementHistory(tx, bicycleId),
+    );
+}
+
 function mapServiceRow(
     row: ServiceRecordRow,
 ): ServiceRecord {
@@ -1003,16 +1027,10 @@ function mapServiceRow(
     };
 }
 
-export async function addService(input: ServiceInput): Promise<ServiceRecord> {
+export async function addService(input: ServiceInput): Promise<GarageData> {
     return getDatabase().transaction((tx) => {
         const bicycle = ensureBicycle(tx);
         const bicycleId = bicycle.id;
-
-        if (!bicycle) {
-            throw new Error(
-                'Bicycle not found.',
-            );
-        }
 
         const componentRows = tx
             .select()
@@ -1088,14 +1106,15 @@ export async function addService(input: ServiceInput): Promise<ServiceRecord> {
             );
         }
 
-        return mapServiceRow(row);
+        return requireGarage(tx);
     });
 }
 
-export async function getServiceRecords(
+function readServiceRecords(
+    tx: GarageTransaction,
     bicycleId: string,
-): Promise<ServiceRecord[]> {
-    const rows = getDatabase()
+): ServiceRecord[] {
+    const rows = tx
         .select()
         .from(serviceRecords)
         .where(
@@ -1118,31 +1137,53 @@ export async function getServiceRecords(
     return rows.map(mapServiceRow);
 }
 
-export async function getGarage(): Promise<GarageData | null> {
-    const bicycle = await getBicycle();
+export async function getServiceRecords(
+    bicycleId: string,
+): Promise<ServiceRecord[]> {
+    return getDatabase().transaction(
+        (tx) => readServiceRecords(tx, bicycleId),
+    );
+}
+
+function readGarage(
+    tx: GarageTransaction,
+): GarageData | null {
+    const bicycle = readBicycle(tx);
 
     if (!bicycle) {
         return null;
     }
 
-    const [
-        installedComponents,
-        replacementHistory,
-        serviceHistory,
-    ] = await Promise.all([
-        getComponents(bicycle.id),
-        getReplacementHistory(bicycle.id),
-        getServiceRecords(bicycle.id),
-    ]);
-
     return {
         bicycle,
 
         components:
-        installedComponents,
+            readComponents(tx, bicycle.id),
 
-        replacementHistory,
+        replacementHistory:
+            readReplacementHistory(tx, bicycle.id),
 
-        serviceHistory,
+        serviceHistory:
+            readServiceRecords(tx, bicycle.id),
     };
+}
+
+function requireGarage(
+    tx: GarageTransaction,
+): GarageData {
+    const garage = readGarage(tx);
+
+    if (!garage) {
+        throw new Error(
+            'Persisted Garage is unavailable.',
+        );
+    }
+
+    return garage;
+}
+
+export async function getGarage(): Promise<GarageData | null> {
+    return getDatabase().transaction(
+        (tx) => readGarage(tx),
+    );
 }

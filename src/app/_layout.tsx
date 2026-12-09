@@ -31,12 +31,12 @@ export default function RootLayout() {
     return (
         <ThemeProvider value={navigationTheme}>
             <StatusBar style="light" />
-
             <AppStartup>
-                {({ settings, garage }) => (
+                {({ settings, garage, expenses }) => (
                     <AppProviders
                         initialSettings={settings}
                         initialGarage={garage}
+                        initialExpenses={expenses}
                     >
                         <RootNavigator />
                     </AppProviders>

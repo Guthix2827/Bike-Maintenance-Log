@@ -43,6 +43,7 @@ import type {
 type StartupData = {
     settings: AppSettings;
     garage: GarageData | null;
+    expenses: Expense[];
 };
 
 type StartupState =
@@ -61,6 +62,14 @@ type AppStartupProps = {
     children: (data: StartupData) => ReactNode;
 };
 
+import {
+    getExpenses,
+} from '@/repositories/expenseRepository';
+
+import type {
+    Expense,
+} from '@/types/expense';
+
 export function AppStartup({
                                children,
                            }: AppStartupProps) {
@@ -78,13 +87,16 @@ export function AppStartup({
         async function initialize() {
             try {
                 await initializeDatabase();
-                const [settings, garage] = await Promise.all([getSettings(), getGarage()]);
+                const [settings, garage, expenses,] = await Promise.all([
+                    getSettings(), getGarage(), getExpenses()
+                ]);
                 if (active) {
                     setState({
                         status: 'ready',
                         data: {
                             settings,
-                            garage
+                            garage,
+                            expenses,
                         },
                     });
                 }

@@ -103,10 +103,10 @@ function ExpenseForm({
     const {
         addExpense,
         updateExpense,
+        isSaving
     } = useExpenses();
 
     const isEditing = expense !== undefined;
-
     const selectedCurrency = useCurrency();
 
     const currency = expense
@@ -147,7 +147,11 @@ function ExpenseForm({
         expense?.notes ?? '',
     );
 
-    const handleSave = () => {
+    const handleSave = async () => {
+        if (isSaving) {
+            return;
+        }
+
         const amountMinor = parseExpenseAmount(
             amount,
             currency.code,
@@ -233,13 +237,13 @@ function ExpenseForm({
         };
 
         const saved = expense
-            ? updateExpense(expense.id, input)
-            : addExpense(input);
+            ? await updateExpense(expense.id, input)
+            : await addExpense(input);
 
         if (!saved) {
             Alert.alert(
                 'Unable to save',
-                'Please check the expense information.',
+                'The expense could not be saved. Please try again.',
             );
 
             return;
@@ -253,11 +257,14 @@ function ExpenseForm({
             footer={
                 <AppButton
                     title={
-                        isEditing
-                            ? 'Save changes'
-                            : 'Add expense'
+                        isSaving
+                            ? 'Saving...'
+                            : isEditing
+                                ? 'Save changes'
+                                : 'Add expense'
                     }
                     onPress={handleSave}
+                    disabled={isSaving}
                 />
             }
         >
@@ -265,6 +272,7 @@ function ExpenseForm({
                 <Pressable
                     style={styles.backButton}
                     onPress={() => router.back()}
+                    disabled={isSaving}
                     accessibilityRole="button"
                     accessibilityLabel="Go back"
                     hitSlop={6}
@@ -274,7 +282,6 @@ function ExpenseForm({
                         color={colors.text}
                     />
                 </Pressable>
-
                 <AppText
                     variant="h1"
                     style={styles.flex}
@@ -291,6 +298,7 @@ function ExpenseForm({
                 </AppText>
 
                 <FormField
+                    editable={!isSaving}
                     label={`Amount (${currency.symbol})`}
                     value={amount}
                     onChangeText={setAmount}
@@ -307,6 +315,7 @@ function ExpenseForm({
                 />
 
                 <FormField
+                    editable={!isSaving}
                     label="Description"
                     value={description}
                     onChangeText={setDescription}
@@ -343,6 +352,7 @@ function ExpenseForm({
                 </AppText>
 
                 <FormField
+                    editable={!isSaving}
                     label="Supplier / Store"
                     value={supplier}
                     onChangeText={setSupplier}
@@ -367,6 +377,7 @@ function ExpenseForm({
 
             <View style={styles.section}>
                 <FormField
+                    editable={!isSaving}
                     label="Notes"
                     value={notes}
                     onChangeText={setNotes}

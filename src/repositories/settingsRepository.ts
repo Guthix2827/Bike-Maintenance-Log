@@ -25,6 +25,10 @@ import {
     isValidCurrencyCode,
 } from '@/constants/currencies';
 
+import {
+    seedMockExpenses,
+} from '@/database/seedDevelopment';
+
 const SETTINGS_ID = 1;
 
 function mapSettingsRow(
@@ -181,35 +185,32 @@ export async function completeOnboarding(
     const values =
         mapMaintenanceSettings(input.maintenance);
 
-    const row = getDatabase()
-        .update(appSettings)
-        .set({
-            ...values,
-
-            currency: input.currency,
-
-            onboardingCompleted: true,
-
-            updatedAt: Date.now(),
-        })
-        .where(
-            and(
-                eq(appSettings.id, SETTINGS_ID),
-
-                eq(
-                    appSettings.onboardingCompleted,
-                    false,
+    return getDatabase().transaction((tx) => {
+        const row = tx
+            .update(appSettings)
+            .set({
+                ...values,
+                currency: input.currency,
+                onboardingCompleted: true,
+                updatedAt: Date.now(),
+            })
+            .where(
+                and(
+                    eq(appSettings.id, SETTINGS_ID),
+                    eq(appSettings.onboardingCompleted, false,),
                 ),
-            ),
-        )
-        .returning()
-        .get();
+            )
+            .returning()
+            .get();
 
-    if (!row) {
-        throw new Error(
-            'Onboarding has already been completed or settings are missing.',
-        );
-    }
+        if (!row) {
+            throw new Error(
+                'Onboarding has already been completed or settings are missing.',
+            );
+        }
 
-    return mapSettingsRow(row);
+        seedMockExpenses(tx);
+
+        return mapSettingsRow(row);
+    });
 }

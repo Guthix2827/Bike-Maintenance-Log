@@ -81,50 +81,44 @@ function initializeGarage(
     return createDefaultGarage();
 }
 
-export function GarageProvider({children, initialGarage}: GarageProviderProps) {
-    const [garage, setGarage] = useState<GarageData>(() => initializeGarage(initialGarage));
-    const [isSaving, setIsSaving] = useState(false);
+export function GarageProvider({
+                                   children,
+                                   initialGarage,
+                               }: GarageProviderProps) {
+    const [garage, setGarage] =
+        useState<GarageData>(
+            () => initializeGarage(initialGarage),
+        );
+
+    const [isSaving, setIsSaving] =
+        useState(false);
+
     const savingRef = useRef(false);
-    const persistedRef = useRef(initialGarage !== null,);
 
-    async function persistGarage<T>(
-        operation: () => Promise<T>,
-
-        applyResult: (
-            current: GarageData,
-            result: T,
-        ) => GarageData,
+    async function persistGarage(
+        operation: () => Promise<GarageData>,
     ): Promise<boolean> {
         if (savingRef.current) {
             return false;
         }
+
         savingRef.current = true;
+
         setIsSaving(true);
 
         try {
-            const result = await operation();
-            if (!persistedRef.current) {
-                const persistedGarage =
-                    await garageRepository.getGarage();
+            const persistedGarage =
+                await operation();
 
-                if (!persistedGarage) {
-                    throw new Error(
-                        'Persisted Garage is unavailable.',
-                    );
-                }
-                setGarage(persistedGarage);
-                persistedRef.current = true;
-            } else {
-                setGarage((current) =>
-                    applyResult(
-                        current,
-                        result,
-                    ),
-                );
-            }
+            setGarage(persistedGarage);
+
             return true;
         } catch (error) {
-            console.error('Failed to persist Garage:', error,);
+            console.error(
+                'Failed to persist Garage:',
+                error,
+            );
+
             return false;
         } finally {
             savingRef.current = false;
@@ -137,12 +131,7 @@ export function GarageProvider({children, initialGarage}: GarageProviderProps) {
         km: number,
     ): Promise<boolean> {
         return persistGarage(
-            () =>
-                garageRepository.addMileage(km),
-            (current, bicycle) => ({
-                ...current,
-                bicycle,
-            }),
+            () => garageRepository.addMileage(km),
         );
     }
 
@@ -150,12 +139,7 @@ export function GarageProvider({children, initialGarage}: GarageProviderProps) {
         input: BicycleUpdateInput,
     ): Promise<boolean> {
         return persistGarage(
-            () =>
-                garageRepository.updateBicycle(input),
-            (current, bicycle) => ({
-                ...current,
-                bicycle,
-            }),
+            () => garageRepository.updateBicycle(input),
         );
     }
 
@@ -163,20 +147,7 @@ export function GarageProvider({children, initialGarage}: GarageProviderProps) {
         component: BikeComponent,
     ): Promise<boolean> {
         return persistGarage(
-            () =>
-                garageRepository.updateComponent(
-                    component,
-                ),
-            (current, updatedComponent) => ({
-                ...current,
-                components:
-                    current.components.map(
-                        (item) =>
-                            item.id === updatedComponent.id
-                                ? updatedComponent
-                                : item,
-                    ),
-            }),
+            () => garageRepository.updateComponent(component),
         );
     }
 
@@ -184,26 +155,7 @@ export function GarageProvider({children, initialGarage}: GarageProviderProps) {
         input: ReplacementInput,
     ): Promise<boolean> {
         return persistGarage(
-            () =>
-                garageRepository.replaceComponent(
-                    input,
-                ),
-
-            (current, record) => ({
-                ...current,
-                components:
-                    current.components.map(
-                        (component) =>
-                            component.id === record.componentId
-                                ? record.newComponent
-                                : component,
-                    ),
-                replacementHistory: [
-                    record,
-
-                    ...current.replacementHistory,
-                ],
-            }),
+            () => garageRepository.replaceComponent(input),
         );
     }
 
@@ -211,18 +163,7 @@ export function GarageProvider({children, initialGarage}: GarageProviderProps) {
         input: ServiceInput,
     ): Promise<boolean> {
         return persistGarage(
-            () =>
-                garageRepository.addService(input),
-
-            (current, record) => ({
-                ...current,
-
-                serviceHistory: [
-                    record,
-
-                    ...current.serviceHistory,
-                ],
-            }),
+            () => garageRepository.addService(input),
         );
     }
 

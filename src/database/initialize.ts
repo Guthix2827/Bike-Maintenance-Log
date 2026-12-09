@@ -12,6 +12,8 @@ import {
     getDefaultSettings,
 } from '@/types/settings';
 
+import { seedDevelopmentData } from './seedDevelopment';
+
 let initializationPromise: Promise<void> | null = null;
 
 async function initializeDefaultSettings(): Promise<void> {
@@ -76,8 +78,8 @@ async function performInitialization(): Promise<void> {
         getDatabase(),
         migrations,
     );
-
     await initializeDefaultSettings();
+    seedDevelopmentData();
 }
 
 export function initializeDatabase(): Promise<void> {
@@ -86,7 +88,6 @@ export function initializeDatabase(): Promise<void> {
             performInitialization()
                 .catch((error: unknown) => {
                     initializationPromise = null;
-
                     throw error;
                 });
     }

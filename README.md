@@ -2,79 +2,81 @@
 
 **Track maintenance. Ride safely.**
 
-Bike Maintenance Log is a mobile application designed primarily for bicycle delivery riders and frequent cyclists who depend on their bicycles every day. It helps riders keep track of their bicycle's condition, maintenance history, component replacements and operating expenses in one place.
+Bike Maintenance Log is an offline-first mobile application designed primarily for electric bicycle delivery riders and frequent riders who depend on their bicycles every day. It brings bicycle maintenance, component replacements, mileage and operating expenses together in one place.
 
-The project is being developed as an educational and portfolio project, driven by a practical everyday need. It is intended for both conventional and electric bicycles.
+The project is being developed as an educational and portfolio project, driven by a practical everyday need.
 
 ## Why this project exists
 
-For delivery riders, a bicycle is more than a means of transportation: it is a working vehicle. Long shifts and frequent riding put considerable wear on brakes, tires, wheels and other components. Electric bicycles also introduce additional maintenance considerations, such as batteries and motors.
+For delivery riders, a bicycle is a working vehicle. Long shifts and frequent riding put considerable wear on brakes, wheels and other components. Electric bicycles introduce additional maintenance considerations, including batteries and motors.
 
-Remembering when a component was installed, how far it has traveled or when a repair was last performed becomes increasingly difficult over time. Receipts and repair costs can also accumulate throughout the year, making it harder to understand operating costs or prepare records for an accountant.
+Remembering when a component was installed, how far it has traveled or when a repair was last performed becomes increasingly difficult over time. Repair costs and receipts can also accumulate throughout the year, making it harder to understand operating costs or prepare records for an accountant.
 
-Bike Maintenance Log aims to replace scattered notes, receipts and memory with a structured history of the bicycle's working life. Its purpose is to support preventive maintenance, reduce avoidable downtime and help riders make informed decisions about inspections and replacements. It does not replace professional inspections or manufacturer maintenance recommendations.
+Bike Maintenance Log aims to replace scattered notes and memory with a structured maintenance and expense history. It supports preventive maintenance and informed decisions about inspections and replacements, but does not replace professional inspections or manufacturer recommendations.
 
 ## How the application works
 
-The application is designed around a single bicycle per device. The rider records the bicycle's total distance and maintains a history of its components, repairs and expenses.
-
 ### First-launch setup
 
-The onboarding wizard introduces the application, lets riders choose their expense currency, configure maintenance intervals and the warning threshold, and review their preferences before opening Home. Currency is fixed after setup to avoid reinterpreting existing financial records; maintenance preferences remain editable in Settings. No account or bicycle registration is required during onboarding.
+A four-step onboarding wizard introduces the application, lets riders select their expense currency, configure maintenance intervals and a warning threshold, and review their preferences. Currency is fixed after setup to avoid reinterpreting existing financial records. Maintenance preferences remain editable in Settings.
 
-The application uses a dedicated startup entry route and a centralized onboarding navigation guard. The dashboard is not the initial screen when setup is incomplete.
+No account or bicycle registration is required. Onboarding completion and preferences are persisted locally. A dedicated startup entry route and centralized navigation guard direct users to onboarding or Home as appropriate.
 
 ### Bicycle and component lifecycle
 
-The Garage provides a central record of the bicycle, including its identification and purchase information. Individual components have their own installation date and installation mileage. By comparing installation mileage with the bicycle's current total distance, the application can show how far a component has traveled since installation.
+The Garage manages one electric bicycle per installation, including identification, purchase information and total mileage. A new Garage displays an unconfigured bicycle and component slots. The bicycle and its slots are persisted atomically on the first successful Garage mutation; expense-only users do not need to create a bicycle record.
 
-When a component is replaced, the previous component is preserved in the replacement history rather than simply overwritten. This makes it possible to review the bicycle's maintenance history over time.
+The application tracks front and rear brakes, front and rear wheels, motor and battery. Installation dates and mileage can remain unknown until the rider supplies them. Battery voltage and capacity can also be recorded.
 
-The current prototype tracks front and rear brakes, front and rear wheels, motor and battery. Battery voltage and capacity can also be recorded.
+Replacing a component preserves snapshots of the previous and new components in replacement history. The distance traveled since installation is calculated from installation mileage and current bicycle mileage when both are known.
 
 ### Repairs and preventive maintenance
 
-Not every service requires a replacement. Riders can record repairs and routine maintenance separately, including the date, mileage, description, notes and whether the work was performed personally or by a repair shop.
+Riders can record repairs and routine maintenance separately from replacements, including date, mileage, description, notes and whether the work was performed personally or professionally.
 
-Mileage-based maintenance reminders use configurable component intervals and a warning percentage to identify when inspections are approaching or due. Reminders are derived from installation mileage and current bicycle mileage; recording a replacement starts a new component lifecycle. These reminders support, rather than guarantee, safe riding.
+Mileage-based reminders use configurable intervals and a warning percentage for brakes, wheels and motor. They are derived from current mileage and component installation mileage; replacing a component starts a new lifecycle. Unknown installation mileage produces an unknown reminder status. Battery specifications and history are tracked separately from mileage reminders.
+
+Reminders are estimates, not guarantees of safe riding. System notifications are planned but not yet implemented.
 
 ### Expenses and financial records
 
-Delivery work involves recurring expenses, from replacement brake pads and tires to repair-shop labor and batteries. The Expenses section provides an annual financial record with transactions grouped by month, year navigation and individual expense details.
+The Expenses section provides annual totals, year navigation, month-grouped transactions and individual expense details. Riders can create, edit and delete expenses.
 
-An important design goal is to avoid counting the same purchase twice. For example, buying brake pads for ₪80 and installing them personally should result in an expense of ₪80, not two separate charges. If a shop subsequently charges ₪40 for installation, the combined expense should be ₪120.
+Garage and financial records are intentionally independent. Buying brake pads for ₪80 and installing them personally should result in an expense of ₪80, not two charges. If a shop subsequently charges ₪40 for installation, the combined expense should be ₪120. Service and replacement records do not automatically create financial transactions.
 
-Garage and expense records are intentionally independent. The Garage records mechanical events, while Expenses is the sole source of financial records. Service and replacement records do not automatically create expenses. Receipt attachments and annual PDF reports are planned to make it easier to organize financial records for accountant review. The application is not accounting or tax advice.
+Amounts are stored as integer minor units in the selected currency, including currencies with zero or three decimal places. No exchange-rate conversion or multi-currency accounting is implemented. Annual PDF expense reports are planned. The application is not accounting or tax advice and does not replace original receipts.
 
-### Offline-first design
+### Offline-first storage
 
-A rider should be able to record maintenance or an expense without an internet connection or an account. The intended architecture keeps the primary data on the device using SQLite, with optional cloud synchronization and backups in a later phase.
+Application settings, bicycle records, components, service and replacement history, and expenses are persisted on the device using SQLite and Drizzle ORM. No account, backend or internet connection is required for core workflows.
 
-Local persistence is not implemented yet: the current prototype uses in-memory state and development mock data, which reset when the application process restarts. This includes onboarding completion, selected currency and maintenance preferences, so setup must be repeated until SQLite persistence is implemented.
+Startup applies database migrations, initializes default settings and loads persisted records before rendering the main application. Database initialization failures display a retry screen rather than automatically deleting user data.
+
+Local backup and restore are the next planned development phase. Until implemented, clearing application data, uninstalling the application or losing the device may result in permanent data loss. Optional cloud services are a future possibility, not a requirement for core functionality.
 
 ## Current development status
 
-The project is a functional development prototype, not a production-ready application. The current interface is intended to validate workflows and data models. A dedicated, end-to-end UI/UX redesign is planned before release.
+The project is a functional development prototype. Core workflows and local persistence have been implemented; comprehensive runtime testing and a dedicated end-to-end UI/UX redesign remain planned before release.
 
 Implemented features:
 
-- Home dashboard with bicycle overview, mileage, quick actions and mileage-based maintenance reminders.
-- Single-bicycle Garage with editable bicycle information and mileage tracking.
-- Component installation records, specifications and replacement history.
-- Repair and maintenance recording with combined service history.
-- Annual expense totals, year navigation and month-grouped transaction history.
+- Home dashboard with mileage, quick actions and maintenance reminders.
+- Single-bicycle Garage, editable bicycle details and mileage tracking.
+- Component installation records, battery specifications and replacement history.
+- Repair and maintenance records with combined service history.
+- Annual expense totals, year navigation and month-grouped history.
 - Manual expense creation, editing and deletion with confirmation.
+- Four-step onboarding, currency-aware expense formatting and editable maintenance preferences.
 - Reusable form controls, native date selection and optional sticky form footers.
-- Four-step onboarding for currency and maintenance preferences, with validation and a final summary.
-- Currency-aware expense entry and formatting, including currencies with zero or three decimal places.
-- Development expense mock data initialized in the selected currency after onboarding.
-- Dedicated startup entry route and centralized onboarding navigation guard with automatic route discovery.
-- Shared maintenance interval editor used by onboarding and Settings.
-- Application settings with editable maintenance intervals, warning threshold and restore defaults.
-- About screen with application version and source code link.
+- SQLite schema migrations, startup hydration and persistent application records.
+- Transactional Garage and expense mutations with persisted snapshots returned to React Context.
+- Separate development mock database and one-time persistent mock expense seeding after onboarding.
+- Native splash screen integration and startup error recovery screen.
+- Centralized onboarding navigation guard and automatic route discovery.
+- About screen with application version and configurable source code link.
 - Searchable offline application and third-party license viewer with automated license collection.
 
-Receipt controls and unfinished screens are placeholders. Android is the current testing platform; iOS support is intended but not yet verified.
+Android is the current development platform. iOS support is intended but not yet verified. Backup/restore, system notifications and annual PDF reports are not implemented yet.
 
 ## Technology stack
 
@@ -84,12 +86,14 @@ Receipt controls and unfinished screens are placeholders. Android is the current
 | Language | TypeScript |
 | Navigation | Expo Router |
 | UI | React Native StyleSheet, Lucide React Native, react-native-svg |
-| State management | React Context and reducers |
+| State management | React Context and state hooks |
+| Local database | Expo SQLite, Drizzle ORM |
+| Schema migrations | Drizzle Kit |
+| Identifiers | Expo Crypto UUIDs |
+| Startup | Expo Splash Screen |
 | License generation | Node.js filesystem APIs and npm lockfile |
 | Date selection | React Native Community DateTimePicker |
 | Development | Expo development client, Android emulator, scrcpy |
-| Planned local database | SQLite with Drizzle |
-| Planned backend | C++20, Crow, PostgreSQL, Docker |
 
 ## Getting started
 
@@ -126,7 +130,7 @@ npx tsc --noEmit
 
 The `postinstall` npm script generates `src/generated/licenses.json` from installed production dependencies, `package-lock.json` and the application LICENSE file. The generated registry is excluded from Git and bundled with the application for offline viewing.
 
-To regenerate it manually, run:
+To regenerate it manually:
 
 ```bash
 npm run generate:licenses
@@ -141,6 +145,7 @@ The generator reports missing license files and unknown license identifiers for 
 ```dotenv
 EXPO_PUBLIC_CURRENCY_CODE=USD
 EXPO_PUBLIC_USE_MOCK_DATA=true
+EXPO_PUBLIC_REPOSITORY_URL=https://github.com/Guthix2827/Bike-Maintenance-Log
 EXPO_PUBLIC_FRONT_BRAKES_REMINDER_KM=1500
 EXPO_PUBLIC_REAR_BRAKES_REMINDER_KM=2000
 EXPO_PUBLIC_FRONT_WHEEL_REMINDER_KM=4000
@@ -149,17 +154,64 @@ EXPO_PUBLIC_MOTOR_REMINDER_KM=10000
 EXPO_PUBLIC_MAINTENANCE_WARNING_PERCENT=80
 ```
 
-`EXPO_PUBLIC_CURRENCY_CODE` provides the initial currency selection for onboarding. Currency symbols, names and minor-unit precision are derived from the supported currency configuration; no separate symbol variable is needed. The selected currency is read-only after onboarding, and expense amounts are stored as integers in that currency’s minor units. No exchange-rate conversion or multi-currency accounting is implemented.
+`EXPO_PUBLIC_CURRENCY_CODE` provides the initial currency selection. Currency symbols, names and minor-unit precision are derived from the supported currency configuration. Maintenance variables provide initial defaults for onboarding and Restore defaults; customized preferences are persisted. The repository URL controls the source code link in About. Never put secrets in `EXPO_PUBLIC_` variables.
 
-The mock-data flag controls expense seed data in development builds. Synthetic expenses are initialized after onboarding using the selected currency; the Garage still uses prototype data. Maintenance environment variables provide initial defaults for onboarding and the Restore defaults action. Maintenance preferences can be customized in Settings during the current session. Never put secrets in `EXPO_PUBLIC_` variables.
+### Development mock data
+
+Mock mode is enabled only when `__DEV__` is true and `EXPO_PUBLIC_USE_MOCK_DATA=true`.
+
+| Mode | SQLite database |
+| --- | --- |
+| Normal | `bike-maintenance-log.db` |
+| Development mock | `bike-maintenance-log.mock.db` |
+
+Mock expenses are seeded once after onboarding using the selected currency, or at startup for an already-onboarded mock database without a seed marker. Existing expenses are preserved. The seed marker and inserted expenses are committed together; deleting all expenses does not trigger reseeding. Mock expenses use fixed sample dates. The mock Garage is initially a prototype snapshot and is persisted on its first successful mutation.
+
+## Database architecture
+
+SQLite is opened lazily with foreign keys enabled and WAL journaling. Repositories handle validation, database/domain conversions and transactions. React Context exposes hydrated state and delegates mutations to repositories.
+
+| Table | Responsibility |
+| --- | --- |
+| `app_settings` | Singleton settings, currency, onboarding and reminder intervals |
+| `bicycles` | Bicycle identification and total mileage |
+| `components` | Current component installation records and specifications |
+| `replacement_records` | Historical component snapshots and replacement events |
+| `service_records` | Repair and maintenance history |
+| `expenses` | Independent financial transactions |
+| `development_seeds` | One-time development seed completion markers |
+
+Distances are stored as integer meters, expense amounts as integer minor units, and database timestamps as epoch milliseconds. Calendar dates are stored as date strings. Versioned replacement snapshots retain domain component data in JSON. Reminders are derived rather than stored as independent records.
+
+### Schema migrations
+
+The current pre-release baseline is `drizzle/0000_initial_schema.sql`, containing all seven tables. Migrations are bundled with the application and applied automatically at startup.
+
+After modifying the schema:
+
+```bash
+npm run db:generate -- --name=descriptive_change_name
+npm run db:check
+npx tsc --noEmit
+```
+
+Commit the complete `drizzle/` directory, including SQL migrations, snapshots, journal, migration registry and TypeScript declaration. Preserve existing migration history and generate incremental migrations for subsequent changes. Do not use `drizzle-kit push` for the application database. Runtime SQLite files and their WAL/SHM/journal sidecars must not be committed.
+
+### Resetting development data
+
+For a disposable Android development installation only:
+
+```bash
+adb shell pm clear com.anonymous.bikemaintenancelog
+```
+
+**Warning:** This deletes all application data, including normal and mock databases, settings and onboarding preferences. It is not a migration or recovery procedure for real user data.
 
 ## Optional Linux development workflow
 
-The project is developed using a headless Android emulator with hardware-accelerated graphics and scrcpy for the display. This setup improved responsiveness on the author's Debian/GNOME workstation compared with the standard emulator window. It is optional; Android Studio's normal emulator window is also supported.
+The project is developed using a headless Android emulator with hardware-accelerated graphics and scrcpy for display. This improved responsiveness on the author's Debian/GNOME workstation. Android Studio's normal emulator window is also supported.
 
 ### Android virtual device
-
-Create an AVD using Android Studio's Device Manager or the Android command-line tools. The following is the development configuration used for this project:
 
 | Setting | Value |
 | --- | --- |
@@ -171,11 +223,11 @@ Create an AVD using Android Studio's Device Manager or the Android command-line 
 | Storage | 32 GB |
 | Graphics | Host GPU |
 
-Adjust resources to your hardware. The aliases below assume the AVD name and emulator serial `emulator-5554`; change them if necessary.
+Adjust resources to your hardware. The aliases assume the AVD name and emulator serial `emulator-5554`.
 
 ### Bash environment
 
-Add the following to `~/.bashrc` if you want to reproduce the custom development-directory layout. Change the paths to match your own installations. This example uses a portable directory under your home folder instead of the author's secondary SSD.
+Add the following to `~/.bashrc` if reproducing the custom development-directory layout. Adjust paths to match installed tools.
 
 ```bash
 export DEV_HOME="$HOME/development"
@@ -193,20 +245,15 @@ export ADB="$ANDROID_HOME/platform-tools/adb"
 export PATH="$DEV_HOME/tools/scrcpy:$PATH"
 ```
 
-These variables point to installed tools; they do not install them. If you already have an Android SDK and AVDs, retain their existing paths. The project alias assumes the repository is located at `$DEV_HOME/projects/bike-maintenance-log`.
+These variables point to installed tools; they do not install them. Retain existing SDK and AVD paths if applicable.
 
 ### Shell aliases
 
-Add these aliases and the launch function to `~/.bashrc`:
-
 ```bash
 alias android-start='QT_QPA_PLATFORM=xcb emulator -avd Budget_Phone -gpu host -feature -Vulkan -no-window -no-metrics &'
-
 alias android-view='ADB="$ANDROID_HOME/platform-tools/adb" LC_ALL=C.UTF-8 scrcpy -s emulator-5554 --max-fps=30 --max-size=1280 --video-codec=h264 --video-bit-rate=4M --no-audio'
-
 alias android-stop='adb -e emu kill'
 alias android-devices='adb devices -l'
-
 alias bike-dev='cd "$DEV_HOME/projects/bike-maintenance-log" && npx expo start --dev-client'
 
 android-launch() {
@@ -215,7 +262,6 @@ android-launch() {
     fi
 
     echo "Waiting for Android to boot..."
-
     adb -s emulator-5554 wait-for-device
 
     until [ "$(adb -s emulator-5554 shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = "1" ]; do
@@ -226,97 +272,101 @@ android-launch() {
 }
 ```
 
-Reload the configuration:
-
-```bash
-source ~/.bashrc
-```
-
-The emulator flags and scrcpy settings are based on the development workstation configuration (scrcpy 5.0.1). Host GPU acceleration and the XCB platform setting may need adjustment on other systems. The stop alias assumes only one emulator is connected.
+Reload with `source ~/.bashrc`. The flags are based on the development workstation configuration (scrcpy 5.0.1). Host GPU and XCB settings may need adjustment. The stop alias assumes only one emulator is connected.
 
 ### Daily development
 
-In terminal 1, launch the emulator and wait for the scrcpy window:
+In terminal 1:
 
 ```bash
 android-launch
 ```
 
-In terminal 2, start Expo:
+In terminal 2:
 
 ```bash
 bike-dev
 ```
 
-Press `a` in the Expo terminal. Use `android-devices` to inspect connected devices, `android-view` to reopen the display, and `android-stop` to shut down the emulator.
-
-The `bike-dev` alias replaces the original `ebike-dev` shortcut to match the renamed project. If your checkout still uses the old directory name, update the alias accordingly.
+Press `a` in the Expo terminal. Use `android-devices` to inspect connected devices, `android-view` to reopen the display and `android-stop` to shut down the emulator. Adjust the project alias if your checkout uses the old `ebike-manager` directory name.
 
 ## Project structure
 
 ```text
 src/
-  app/          Expo Router screens and startup entry route
-    index.tsx   Startup destination selection
+  app/           Expo Router screens and startup entry route
+    index.tsx    Startup destination selection
     onboarding.tsx  Four-step setup wizard
-    (tabs)/     Main tabs, including home.tsx
-  components/   Shared UI and feature components
-  config/       Application configuration and license registry access
-  constants/    Feature constants
-  context/      Settings, Garage and expense state providers
-  generated/    Generated license registry (not tracked in Git)
-  hooks/        Shared hooks, including currency configuration
-  mocks/        Development seed data
-  navigation/   Root navigator and centralized onboarding guard
-  theme/        Colors, spacing, typography and navigation theme
-  types/        Domain models and helper functions
+    (tabs)/      Main application tabs
+  components/    Shared UI and feature components
+  config/        Application and development configuration
+  constants/     Feature constants and defaults
+  context/       Settings, Garage and expense state providers
+  database/      SQLite client, initialization, conversions and seeding
+    schema/      Drizzle table definitions
+  generated/     Generated license registry (not tracked in Git)
+  hooks/         Shared hooks
+  mocks/         Development sample data
+  navigation/    Root navigator and onboarding guard
+  repositories/  Settings, Garage and expense persistence
+  theme/         Colors, spacing, typography and navigation theme
+  types/         Domain models and helper functions
+  utils/         Shared utilities
 scripts/
-  generate-licenses.mjs  Third-party license collection
+  generate-licenses.mjs
+drizzle/        SQL migrations and migration metadata
 ```
 
 ## Development roadmap
 
-### Core functionality
+### Phase 1 — Core functionality
 
 - [x] Bicycle management and mileage tracking
 - [x] Component lifecycle and replacement history
 - [x] Repair and maintenance recording
 - [x] Annual expense history and manual expense management
 - [x] Independent Garage and expense records
-- [x] Mileage-based maintenance reminders and application settings
-- [x] Offline application and third-party license viewer
-- [x] First-launch onboarding for currency and maintenance preferences
-- [x] Currency-specific expense parsing and formatting
-- [x] Dedicated startup route and centralized onboarding navigation guard
+- [x] Mileage-based reminders and application settings
+- [x] Offline license viewer
+- [x] First-launch onboarding and currency-specific formatting
+- [x] Startup route and centralized onboarding guard
 
-### Local storage and reporting
+### Phase 2 — Local persistence
 
-- [ ] SQLite persistence and schema migrations
-- [ ] Persist application preferences and onboarding completion
-- [ ] Database hydration and native splash screen initialization
-- [ ] Persist Garage and expense records
-- [ ] Isolate development seed data from production storage
-- [ ] Receipt and invoice photo attachments
-- [ ] Persistent reminders and notifications
+- [x] SQLite persistence and schema migrations
+- [x] Persist application preferences and onboarding completion
+- [x] Database hydration and native splash screen initialization
+- [x] Persist Garage and expense records
+- [x] Isolate development seed data from production storage
+
+### Phase 3 — Backup and restore
+
+- [ ] Local backup export and import
+- [ ] Backup validation and data integrity checks
+- [ ] Restore during first-launch setup
+
+### Phase 4 — Notifications
+
+- [ ] Local maintenance notifications and duplicate prevention
+
+### Phase 5 — Reporting
+
 - [ ] Annual expense reports and PDF export
-- [ ] Local backup, restore and data integrity checks
 
-### Production readiness
+### Phase 6 — Production UI/UX redesign
 
-- [ ] Dedicated full application UI/UX redesign
-- [ ] Accessibility, keyboard and small-screen testing
+- [ ] Dedicated full application redesign
+- [ ] Accessibility, keyboard and small-screen improvements
+
+### Phase 7 — Testing and release preparation
+
+- [ ] Automated unit, database integration, component and end-to-end tests
+- [ ] Backup and restore integrity testing
 - [ ] Android release testing and iOS validation
 - [ ] Privacy, error handling and recovery review
 - [ ] Third-party license and native dependency compliance review
 
-### Optional cloud services
-
-- [ ] Self-hosted C++20/Crow backend
-- [ ] PostgreSQL and Docker deployment
-- [ ] Authentication, secure backups and synchronization
-- [ ] Offline conflict resolution
-
-The application is intended to remain usable without a server. Transaction history, rather than a category breakdown chart, is the primary financial view.
+Optional future cloud backup or synchronization may be explored separately. The application is intended to remain usable without a server. Transaction history, rather than a category breakdown chart, is the primary financial view.
 
 ## License
 
