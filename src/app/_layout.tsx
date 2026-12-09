@@ -24,10 +24,19 @@ import {
     AppStartup,
 } from '@/components/startup/AppStartup';
 
+import { useEffect } from 'react';
+
+import {
+    cleanupReportCache,
+} from '@/reports/services/annualExpenseReportService';
+
 void SplashScreen.preventAutoHideAsync()
     .catch(console.error);
 
 export default function RootLayout() {
+    useEffect(() => {
+        cleanupReportCache();
+    }, []);
     return (
         <ThemeProvider value={navigationTheme}>
             <StatusBar style="light" />

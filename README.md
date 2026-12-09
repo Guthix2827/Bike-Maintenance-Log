@@ -36,7 +36,7 @@ Riders can record repairs and routine maintenance separately from replacements, 
 
 Mileage-based reminders use configurable intervals and a warning percentage for brakes, wheels and motor. They are derived from current mileage and component installation mileage; replacing a component starts a new lifecycle. Unknown installation mileage produces an unknown reminder status. Battery specifications and history are tracked separately from mileage reminders.
 
-Reminders are estimates, not guarantees of safe riding. System notifications are planned but not yet implemented.
+Reminders are estimates, not guarantees of safe riding. System notifications are intentionally deferred; riders can review reminders in the application.
 
 ### Expenses and financial records
 
@@ -44,7 +44,19 @@ The Expenses section provides annual totals, year navigation, month-grouped tran
 
 Garage and financial records are intentionally independent. Buying brake pads for ₪80 and installing them personally should result in an expense of ₪80, not two charges. If a shop subsequently charges ₪40 for installation, the combined expense should be ₪120. Service and replacement records do not automatically create financial transactions.
 
-Amounts are stored as integer minor units in the selected currency, including currencies with zero or three decimal places. No exchange-rate conversion or multi-currency accounting is implemented. Annual PDF expense reports are planned. The application is not accounting or tax advice and does not replace original receipts.
+Amounts are stored as integer minor units in the selected currency, including currencies with zero or three decimal places. No exchange-rate conversion or multi-currency accounting is implemented. The application is not accounting or tax advice and does not replace original receipts.
+
+### Annual PDF expense reports
+
+The Reports section lets riders select a reporting year, review the annual expense total and transaction count, and save a printer-friendly A4 PDF. The document includes the reporting period, currency and complete transaction history grouped by month, with a repeating title and disclaimer on every page. Empty years cannot be exported.
+
+Reports are generated entirely on the device using Expo Print and pdf-lib. On Android, Save PDF opens the Storage Access Framework directory picker before generation. Cancelling the picker creates no PDF. The application assigns a timestamped filename (`bike-maintenance-expenses-YYYY-MM-DD_HH-mm-ss.pdf`), writes the finished PDF directly to the selected directory and verifies its contents before confirming success. Android restricts selection of certain directories, including the internal storage root; users can select or create an allowed subfolder.
+
+The final PDF is held in memory rather than retained in the application cache. Intermediate PDF cleanup is attempted after export, including failures, and incomplete destination files are removed where possible. Startup cleanup removes the legacy report cache directory. Unexpected termination during Expo Print generation may still leave an intermediate file; recovery for that case requires further work. There is no report history or direct sharing feature; saved documents can be shared using the device's file manager.
+
+**Platform limitation:** PDF saving on iPhone (iOS) is not implemented yet. A separate iOS destination-saving implementation and validation are required before release.
+
+Reports contain user-recorded expenses and do not replace original receipts, invoices or official tax documentation.
 
 ### Offline-first storage
 
@@ -52,7 +64,7 @@ Application settings, bicycle records, components, service and replacement histo
 
 Startup applies database migrations, initializes default settings and loads persisted records before rendering the main application. Database initialization failures display a retry screen rather than automatically deleting user data.
 
-Local backup and restore are the next planned development phase. Until implemented, clearing application data, uninstalling the application or losing the device may result in permanent data loss. Optional cloud services are a future possibility, not a requirement for core functionality.
+Local backup and restore are planned after the UI/UX redesign. Until implemented, clearing application data, uninstalling the application or losing the device may result in permanent data loss. Optional cloud services are a future possibility, not a requirement for core functionality.
 
 ## Current development status
 
@@ -66,6 +78,7 @@ Implemented features:
 - Repair and maintenance records with combined service history.
 - Annual expense totals, year navigation and month-grouped history.
 - Manual expense creation, editing and deletion with confirmation.
+- Annual A4 PDF expense reports with Android directory selection, saved-file integrity verification and temporary-file cleanup.
 - Four-step onboarding, currency-aware expense formatting and editable maintenance preferences.
 - Reusable form controls, native date selection and optional sticky form footers.
 - SQLite schema migrations, startup hydration and persistent application records.
@@ -76,7 +89,7 @@ Implemented features:
 - About screen with application version and configurable source code link.
 - Searchable offline application and third-party license viewer with automated license collection.
 
-Android is the current development platform. iOS support is intended but not yet verified. Backup/restore, system notifications and annual PDF reports are not implemented yet.
+Android is the current development platform. Annual PDF saving has been demonstrated on the Android emulator. **Saving PDF reports on iPhone (iOS) is not implemented yet** and is deferred until cross-platform release preparation. Backup/restore remains planned; system notifications are deferred. Comprehensive testing remains outstanding.
 
 ## Technology stack
 
@@ -93,6 +106,8 @@ Android is the current development platform. iOS support is intended but not yet
 | Startup | Expo Splash Screen |
 | License generation | Node.js filesystem APIs and npm lockfile |
 | Date selection | React Native Community DateTimePicker |
+| PDF generation and layout | Expo Print, pdf-lib |
+| Android PDF saving | Expo FileSystem, Storage Access Framework |
 | Development | Expo development client, Android emulator, scrcpy |
 
 ## Getting started
@@ -308,6 +323,7 @@ src/
   hooks/         Shared hooks
   mocks/         Development sample data
   navigation/    Root navigator and onboarding guard
+  reports/       PDF report templates and export services
   repositories/  Settings, Garage and expense persistence
   theme/         Colors, spacing, typography and navigation theme
   types/         Domain models and helper functions
@@ -339,27 +355,28 @@ drizzle/        SQL migrations and migration metadata
 - [x] Persist Garage and expense records
 - [x] Isolate development seed data from production storage
 
-### Phase 3 — Backup and restore
+### Phase 3 — Annual PDF expense reports
+
+- [x] Annual report model and year selection
+- [x] Printer-friendly A4 PDF with monthly transaction history and repeating title and disclaimer
+- [x] Android directory selection and direct PDF saving
+- [x] Saved-file integrity verification and normal export cleanup implementation
+
+### Phase 4 — Production UI/UX redesign
+
+- [ ] Dedicated full application redesign
+- [ ] Accessibility, keyboard and small-screen improvements
+
+### Phase 5 — Backup and restore
 
 - [ ] Local backup export and import
 - [ ] Backup validation and data integrity checks
 - [ ] Restore during first-launch setup
 
-### Phase 4 — Notifications
+### Phase 6 — Testing and release preparation
 
-- [ ] Local maintenance notifications and duplicate prevention
-
-### Phase 5 — Reporting
-
-- [ ] Annual expense reports and PDF export
-
-### Phase 6 — Production UI/UX redesign
-
-- [ ] Dedicated full application redesign
-- [ ] Accessibility, keyboard and small-screen improvements
-
-### Phase 7 — Testing and release preparation
-
+- [ ] Implement PDF saving on iPhone (iOS)
+- [ ] Verify report cache cleanup, cancellation, failure and unexpected termination recovery
 - [ ] Automated unit, database integration, component and end-to-end tests
 - [ ] Backup and restore integrity testing
 - [ ] Android release testing and iOS validation
