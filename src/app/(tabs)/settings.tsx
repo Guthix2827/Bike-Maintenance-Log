@@ -19,11 +19,12 @@ import {
     SettingsRow,
 } from '@/components/settings/SettingsRow';
 
-import { currencyConfig } from '@/config/currency';
+import { useCurrency } from '@/hooks/useCurrency';
 import { colors, spacing } from '@/theme';
 
 export default function SettingsScreen() {
     const router = useRouter();
+    const currency = useCurrency();
     return (
         <Screen>
             {/* Header */}
@@ -55,7 +56,7 @@ export default function SettingsScreen() {
                     <SettingsRow
                         title="Currency"
                         description={
-                            `${currencyConfig.code} (${currencyConfig.symbol})`
+                            `${currency.code} (${currency.symbol})`
                         }
                         icon={Coins}
                     />

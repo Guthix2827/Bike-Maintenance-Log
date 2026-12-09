@@ -1,7 +1,4 @@
-import type {
-    ComponentType,
-    ReactNode,
-} from 'react';
+import type { ReactNode } from 'react';
 
 import { SettingsProvider } from './SettingsContext';
 import { GarageProvider } from './GarageContext';
@@ -11,19 +8,14 @@ type ProviderProps = {
     children: ReactNode;
 };
 
-const providers: ComponentType<ProviderProps>[] = [
-    SettingsProvider,
-    GarageProvider,
-    ExpenseProvider,
-];
-
 export function AppProviders({children}: ProviderProps) {
-    return providers.reduceRight<ReactNode>(
-        (children, Provider) => (
-            <Provider>
-                {children}
-            </Provider>
-        ),
-        children,
+    return (
+        <SettingsProvider>
+            <GarageProvider>
+                <ExpenseProvider>
+                    {children}
+                </ExpenseProvider>
+            </GarageProvider>
+        </SettingsProvider>
     );
 }

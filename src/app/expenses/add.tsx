@@ -32,6 +32,7 @@ import {
     EXPENSE_CATEGORIES,
     PAYMENT_METHODS,
     parseExpenseAmount,
+    formatExpenseAmount,
     type Expense,
     type ExpenseInput,
 } from '@/types/expense';
@@ -47,7 +48,8 @@ import {
     radius,
 } from '@/theme';
 
-import { currencyConfig } from '@/config/currency';
+import { getCurrencyConfig } from '@/config/currency';
+import { useCurrency } from '@/hooks/useCurrency';
 
 type ExpenseFormProps = {
     expense?: Expense;
@@ -110,9 +112,18 @@ function ExpenseForm({
 
     const isEditing = expense !== undefined;
 
+    const selectedCurrency = useCurrency();
+
+    const currency = expense
+        ? getCurrencyConfig(expense.currency)
+        : selectedCurrency;
+
     const [amount, setAmount] = useState(
         expense
-            ? (expense.amountMinor / 100).toFixed(2)
+            ? formatExpenseAmount(
+                expense.amountMinor,
+                expense.currency,
+            )
             : '',
     );
 
@@ -142,12 +153,20 @@ function ExpenseForm({
     );
 
     const handleSave = () => {
-        const amountMinor = parseExpenseAmount(amount);
+        const amountMinor = parseExpenseAmount(
+            amount,
+            currency.code,
+        );
 
         if (amountMinor === null) {
+            const message =
+                currency.decimalPlaces === 0
+                    ? 'Enter a whole number greater than zero.'
+                    : `Enter an amount greater than zero, with up to ${currency.decimalPlaces} decimal places.`;
+
             Alert.alert(
                 'Invalid amount',
-                'Enter an amount greater than zero, with up to two decimal places.',
+                message,
             );
 
             return;
@@ -277,11 +296,17 @@ function ExpenseForm({
                 </AppText>
 
                 <FormField
-                    label={`Amount (${currencyConfig.symbol})`}
+                    label={`Amount (${currency.symbol})`}
                     value={amount}
                     onChangeText={setAmount}
-                    keyboardType="decimal-pad"
-                    placeholder="0.00"
+                    keyboardType={
+                        currency.decimalPlaces === 0
+                            ? 'number-pad'
+                            : 'decimal-pad'
+                    }
+                    placeholder={
+                        (0).toFixed(currency.decimalPlaces)
+                    }
                     style={styles.amountInput}
                     maxLength={14}
                 />

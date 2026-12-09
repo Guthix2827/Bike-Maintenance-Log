@@ -69,7 +69,7 @@ export function ExpenseRow({
             }
             accessibilityRole="button"
             accessibilityLabel={
-                `${expense.description}, ${formatMoney(expense.amountMinor)}`
+                `${expense.description}, ${formatMoney(expense.amountMinor,expense.currency)}`
             }
         >
             <View style={styles.iconContainer}>
@@ -101,7 +101,7 @@ export function ExpenseRow({
                 variant="label"
                 style={styles.amount}
             >
-                {formatMoney(expense.amountMinor)}
+                {formatMoney(expense.amountMinor,expense.currency)}
             </AppText>
 
             <ChevronRight

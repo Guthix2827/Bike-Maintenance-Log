@@ -8,7 +8,6 @@ import {
     Wallet,
     Wrench,
     Receipt,
-    PackagePlus,
     ChevronRight
 } from 'lucide-react-native';
 
@@ -24,6 +23,7 @@ import { Screen } from '@/components/ui/Screen';
 import { Card } from '@/components/ui/Card';
 import { AppText } from '@/components/ui/AppText';
 import { useExpenses } from '@/context/ExpenseContext';
+import { useCurrency } from '@/hooks/useCurrency';
 
 import {
     filterExpensesByPeriod,
@@ -63,6 +63,8 @@ export default function HomeScreen() {
     const placeholder = (action: string) => {
         Alert.alert(action, 'This feature will be implemented soon.');
     };
+
+    const currency = useCurrency();
 
     return (
         <Screen>
@@ -156,7 +158,7 @@ export default function HomeScreen() {
                     </AppText>
 
                     <AppText variant="metric">
-                        {formatMoney(monthlyExpenses)}
+                        {formatMoney(monthlyExpenses, currency.code)}
                     </AppText>
 
                     <AppText

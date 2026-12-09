@@ -2,7 +2,15 @@ import {
     getTodayDate,
     isValidDate,
 } from '@/types/garage';
-import { currencyConfig } from '@/config/currency';
+
+import {
+    getCurrencyConfig,
+    defaultCurrencyCode,
+} from '@/config/currency';
+
+import type {
+    CurrencyCode,
+} from '@/constants/currencies';
 import {useRouter} from "expo-router";
 import {useExpenses} from "@/context/ExpenseContext";
 import {useState} from "react";
@@ -68,7 +76,7 @@ export type ExpenseInput = {
 
 export type Expense = ExpenseInput & {
     id: string;
-    currency: string;
+    currency: CurrencyCode;
 
     source: ExpenseSource;
 
@@ -96,21 +104,33 @@ export function getPaymentMethodLabel(
 
 export function parseExpenseAmount(
     value: string,
+    currency: CurrencyCode,
 ): number | null {
+    const { decimalPlaces } =
+        getCurrencyConfig(currency);
+
     const normalized = value
         .trim()
         .replace(',', '.');
 
-    if (!/^\d+(\.\d{1,2})?$/.test(normalized)) {
+    const pattern =
+        decimalPlaces === 0
+            ? /^\d+$/
+            : new RegExp(
+                `^\\d+(\\.\\d{1,${decimalPlaces}})?$`,
+            );
+
+    if (!pattern.test(normalized)) {
         return null;
     }
 
     const [whole, fraction = ''] =
         normalized.split('.');
 
-    const amountMinor =
-        Number(whole) * 100 +
-        Number(fraction.padEnd(2, '0'));
+    const minorUnits =
+        whole + fraction.padEnd(decimalPlaces, '0');
+
+    const amountMinor = Number(minorUnits);
 
     if (
         !Number.isSafeInteger(amountMinor) ||
@@ -124,18 +144,45 @@ export function parseExpenseAmount(
 
 export function formatMoney(
     amountMinor: number,
-    symbol: string = currencyConfig.symbol,
+    currency: CurrencyCode,
 ): string {
-    return `${symbol}${(amountMinor / 100).toLocaleString(
-        currencyConfig.locale,
-        {
-            minimumFractionDigits:
-            currencyConfig.decimalPlaces,
+    const {
+        locale,
+        decimalPlaces,
+    } = getCurrencyConfig(currency);
 
-            maximumFractionDigits:
-            currencyConfig.decimalPlaces,
-        },
-    )}`;
+    return new Intl.NumberFormat(locale, {
+        style: 'currency',
+        currency,
+
+        minimumFractionDigits: decimalPlaces,
+        maximumFractionDigits: decimalPlaces,
+    }).format(
+        amountMinor / 10 ** decimalPlaces,
+    );
+}
+
+export function formatExpenseAmount(
+    amountMinor: number,
+    currency: CurrencyCode,
+): string {
+    const { decimalPlaces } =
+        getCurrencyConfig(currency);
+
+    const digits = String(amountMinor).padStart(
+        decimalPlaces + 1,
+        '0',
+    );
+
+    if (decimalPlaces === 0) {
+        return digits;
+    }
+
+    return (
+        digits.slice(0, -decimalPlaces) +
+        '.' +
+        digits.slice(-decimalPlaces)
+    );
 }
 
 export function isValidExpense(

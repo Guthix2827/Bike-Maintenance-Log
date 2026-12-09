@@ -2,7 +2,7 @@ import {
     createContext,
     useContext,
     useReducer,
-    type PropsWithChildren,
+    type PropsWithChildren, useRef, useEffect,
 } from 'react';
 
 import {
@@ -10,9 +10,9 @@ import {
     type Expense,
     type ExpenseInput,
 } from '@/types/expense';
-import { currencyConfig } from '@/config/currency';
+import { useSettings } from '@/context/SettingsContext';
 
-import { mockExpenses } from '@/mocks/expenses';
+import { createMockExpenses } from '@/mocks/expenses';
 import { developmentConfig } from '@/config/development';
 
 type ExpenseAction =
@@ -33,6 +33,10 @@ type ExpenseAction =
     payload: {
         id: string;
     };
+}
+    | {
+    type: 'INITIALIZE_EXPENSES';
+    payload: Expense[];
 };
 
 type ExpenseContextValue = {
@@ -106,18 +110,52 @@ function expenseReducer(
             );
         }
 
+        case 'INITIALIZE_EXPENSES':
+            return action.payload;
+
         default:
             return state;
     }
 }
 
 export function ExpenseProvider({children}: PropsWithChildren) {
+    const { settings } = useSettings();
+
     const [expenses, dispatch] = useReducer(
         expenseReducer,
-        developmentConfig.useMockData
-            ? mockExpenses
-            : [],
+        settings.currency,
+        (currency) =>
+            developmentConfig.useMockData &&
+            settings.onboardingCompleted
+                ? createMockExpenses(currency)
+                : [],
     );
+
+    const initialized = useRef(
+        settings.onboardingCompleted,
+    );
+
+    useEffect(() => {
+        if (
+            !settings.onboardingCompleted ||
+            initialized.current
+        ) {
+            return;
+        }
+
+        initialized.current = true;
+
+        dispatch({
+            type: 'INITIALIZE_EXPENSES',
+            payload: developmentConfig.useMockData
+                ? createMockExpenses(settings.currency)
+                : [],
+        });
+    }, [
+        settings.onboardingCompleted,
+        settings.currency,
+    ]);
+
     const addExpense = (
         input: ExpenseInput,
     ): boolean => {
@@ -142,7 +180,7 @@ export function ExpenseProvider({children}: PropsWithChildren) {
             notes:
                 input.notes?.trim() || undefined,
 
-            currency: currencyConfig.code,
+            currency: settings.currency,
 
             source: {
                 type: 'manual',

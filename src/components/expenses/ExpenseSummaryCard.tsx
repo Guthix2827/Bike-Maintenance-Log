@@ -14,6 +14,7 @@ import { Card } from '@/components/ui/Card';
 import { AppText } from '@/components/ui/AppText';
 
 import { formatMoney } from '@/types/expense';
+import { useCurrency } from '@/hooks/useCurrency';
 
 import {
     colors,
@@ -28,15 +29,11 @@ type ExpenseSummaryCardProps = {
     onYearChange: (year: number) => void;
 };
 
-export function ExpenseSummaryCard({
-                                       year,
-                                       totalAmountMinor,
-                                       transactionCount,
-                                       onYearChange,
-                                   }: ExpenseSummaryCardProps) {
+export function ExpenseSummaryCard({year, totalAmountMinor, transactionCount, onYearChange}: ExpenseSummaryCardProps) {
     const currentYear = new Date().getFullYear();
 
     const canGoForward = year < currentYear;
+    const currency = useCurrency();
 
     return (
         <Card style={styles.card}>
@@ -99,7 +96,7 @@ export function ExpenseSummaryCard({
                     numberOfLines={1}
                     adjustsFontSizeToFit
                 >
-                    {formatMoney(totalAmountMinor)}
+                    {formatMoney(totalAmountMinor, currency.code)}
                 </AppText>
 
                 <AppText

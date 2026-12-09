@@ -1,5 +1,5 @@
 import type { DashboardData } from '../types/dashboard';
-import {currencyConfig} from "@/config/currency";
+import { defaultCurrencyCode } from '@/config/currency';
 
 export const mockDashboard: DashboardData = {
   bicycle: {
@@ -13,7 +13,7 @@ export const mockDashboard: DashboardData = {
 
   monthlyExpenses: 245,
   yearlyExpenses: 1845,
-  currency: currencyConfig.code,
+  currency: defaultCurrencyCode,
 
   maintenance: [
     {

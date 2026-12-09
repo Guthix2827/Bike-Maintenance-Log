@@ -119,7 +119,7 @@ export default function ExpenseDetailsScreen() {
 
         Alert.alert(
             'Delete expense?',
-            `You are about to permanently delete the following expense:\n\n${expense.description}\nAmount: ${formatMoney(expense.amountMinor)}\nDate: ${formatDate(expense.date)}\n\nThis action cannot be undone.`,
+            `You are about to permanently delete the following expense:\n\n${expense.description}\nAmount: ${formatMoney(expense.amountMinor,expense.currency)}\nDate: ${formatDate(expense.date)}\n\nThis action cannot be undone.`,
             [
                 {
                     text: 'Cancel',
@@ -229,7 +229,7 @@ export default function ExpenseDetailsScreen() {
                         color={colors.primary}
                         style={styles.heroAmount}
                     >
-                        {formatMoney(expense.amountMinor)}
+                        {formatMoney(expense.amountMinor, expense.currency)}
                     </AppText>
                 </View>
 

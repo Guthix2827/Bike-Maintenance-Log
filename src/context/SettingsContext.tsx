@@ -9,8 +9,10 @@ import {
     getDefaultSettings,
     getDefaultMaintenanceSettings,
     isValidMaintenanceSettings,
+    isValidOnboardingInput,
     type AppSettings,
     type MaintenanceSettings,
+    type OnboardingInput,
 } from '@/types/settings';
 
 type SettingsAction =
@@ -20,6 +22,10 @@ type SettingsAction =
 }
     | {
     type: 'RESET_MAINTENANCE_SETTINGS';
+}
+    | {
+    type: 'COMPLETE_ONBOARDING';
+    payload: OnboardingInput;
 };
 
 type SettingsContextValue = {
@@ -30,10 +36,27 @@ type SettingsContextValue = {
     ) => boolean;
 
     resetMaintenanceSettings: () => void;
+
+    completeOnboarding: (
+        input: OnboardingInput,
+    ) => boolean;
 };
 
 const SettingsContext =
     createContext<SettingsContextValue | null>(null);
+
+function copyMaintenanceSettings(
+    settings: MaintenanceSettings,
+): MaintenanceSettings {
+    return {
+        reminderIntervals: {
+            ...settings.reminderIntervals,
+        },
+
+        warningPercent:
+        settings.warningPercent,
+    };
+}
 
 function settingsReducer(
     state: AppSettings,
@@ -44,14 +67,10 @@ function settingsReducer(
             return {
                 ...state,
 
-                maintenance: {
-                    reminderIntervals: {
-                        ...action.payload.reminderIntervals,
-                    },
-
-                    warningPercent:
-                    action.payload.warningPercent,
-                },
+                maintenance:
+                    copyMaintenanceSettings(
+                        action.payload,
+                    ),
             };
 
         case 'RESET_MAINTENANCE_SETTINGS':
@@ -62,12 +81,33 @@ function settingsReducer(
                     getDefaultMaintenanceSettings(),
             };
 
+        case 'COMPLETE_ONBOARDING':
+            if (state.onboardingCompleted) {
+                return state;
+            }
+
+            return {
+                ...state,
+
+                currency:
+                action.payload.currency,
+
+                maintenance:
+                    copyMaintenanceSettings(
+                        action.payload.maintenance,
+                    ),
+
+                onboardingCompleted: true,
+            };
+
         default:
             return state;
     }
 }
 
-export function SettingsProvider({children}: {
+export function SettingsProvider({
+                                     children,
+                                 }: {
     children: ReactNode;
 }) {
     const [settings, dispatch] = useReducer(
@@ -97,12 +137,31 @@ export function SettingsProvider({children}: {
         });
     };
 
+    const completeOnboarding = (
+        input: OnboardingInput,
+    ): boolean => {
+        if (
+            settings.onboardingCompleted ||
+            !isValidOnboardingInput(input)
+        ) {
+            return false;
+        }
+
+        dispatch({
+            type: 'COMPLETE_ONBOARDING',
+            payload: input,
+        });
+
+        return true;
+    };
+
     return (
         <SettingsContext.Provider
             value={{
                 settings,
                 updateMaintenanceSettings,
                 resetMaintenanceSettings,
+                completeOnboarding,
             }}
         >
             {children}
