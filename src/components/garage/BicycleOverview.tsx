@@ -1,29 +1,21 @@
 import { View, StyleSheet, Pressable } from 'react-native';
-import { Bike, Plus } from 'lucide-react-native';
-import { InfoRow } from '@/components/ui/InfoRow';
-import { formatDate } from '@/types/garage';
+import { Plus } from 'lucide-react-native';
 
 import { Card } from '@/components/ui/Card';
 import { AppText } from '@/components/ui/AppText';
 import { colors, spacing, radius } from '@/theme';
-import type { Bicycle } from '@/types/dashboard';
+import {
+    getBicycleSubtitle,
+    type Bicycle,
+} from '@/types/bicycle';
 
 type BicycleOverviewProps = {
     bicycle: Bicycle;
     onAddKm: () => void;
 };
 
-export function BicycleOverview({
-                                    bicycle,
-                                    onAddKm,
-                                }: BicycleOverviewProps) {
-    const subtitle = [
-        bicycle.brand,
-        bicycle.model,
-    ]
-        .filter((value) => value.trim() !== '')
-        .join(' · ');
-
+export function BicycleOverview({bicycle, onAddKm}: BicycleOverviewProps) {
+    const subtitle = getBicycleSubtitle(bicycle);
     return (
         <Card style={styles.card}>
             <View>

@@ -5,7 +5,6 @@ import {
 
 import {
     getCurrencyConfig,
-    defaultCurrencyCode,
 } from '@/config/currency';
 
 import type {
@@ -44,23 +43,6 @@ export type ExpensePeriod =
     | 'year'
     | 'all';
 
-export type ExpenseSource =
-    | {
-    type: 'manual';
-}
-    | {
-    type: 'service';
-    recordId: string;
-}
-    | {
-    type: 'replacement';
-    recordId: string;
-}
-    | {
-    type: 'part-purchase';
-    recordId: string;
-};
-
 export type ExpenseInput = {
     description: string;
     category: ExpenseCategory;
@@ -77,10 +59,6 @@ export type ExpenseInput = {
 export type Expense = ExpenseInput & {
     id: string;
     currency: CurrencyCode;
-
-    source: ExpenseSource;
-
-    receiptUris: string[];
 
     createdAt: string;
     updatedAt: string;

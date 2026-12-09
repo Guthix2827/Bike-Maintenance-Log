@@ -38,20 +38,10 @@ export default function EditBicycleScreen() {
     const { bicycle } = garage;
 
     const [name, setName] = useState(bicycle.name);
-    const [brand, setBrand] = useState(bicycle.brand);
-    const [model, setModel] = useState(bicycle.model);
-
-    const [serialNumber, setSerialNumber] = useState(
-        bicycle.serialNumber ?? '',
-    );
-
-    const [purchaseDate, setPurchaseDate] = useState(
-        bicycle.purchasedAt ?? '',
-    );
-
-    const [notes, setNotes] = useState(
-        bicycle.notes ?? '',
-    );
+    const [brand, setBrand] = useState(bicycle.brand ?? '');
+    const [model, setModel] = useState(bicycle.model ?? '');
+    const [purchaseDate, setPurchaseDate] = useState(bicycle.purchasedAt ?? '');
+    const [notes, setNotes] = useState(bicycle.notes ?? '');
 
     const handleSave = () => {
         if (name.trim() === '') {
@@ -80,11 +70,9 @@ export default function EditBicycleScreen() {
 
         const saved = updateBicycle({
             name: name.trim(),
-            brand: brand.trim(),
-            model: model.trim(),
 
-            serialNumber:
-                serialNumber.trim() || undefined,
+            brand: brand.trim() || undefined,
+            model: model.trim() || undefined,
 
             purchasedAt:
                 purchaseDate || undefined,
@@ -92,7 +80,6 @@ export default function EditBicycleScreen() {
             notes:
                 notes.trim() || undefined,
         });
-
         if (!saved) {
             Alert.alert(
                 'Unable to save',
@@ -165,17 +152,6 @@ export default function EditBicycleScreen() {
                     onChangeText={setModel}
                     placeholder="Optional"
                     maxLength={80}
-                />
-
-                <FormField
-                    label="Frame serial number"
-                    value={serialNumber}
-                    onChangeText={setSerialNumber}
-                    placeholder="Optional"
-                    autoCapitalize="characters"
-                    autoCorrect={false}
-                    maxLength={100}
-                    hint="Useful for identification in case of theft."
                 />
             </View>
 

@@ -38,7 +38,7 @@ import {
     getComponentKm,
     formatDate,
     formatKm,
-    type ComponentId, getServiceHistory,
+    type ComponentId, getServiceHistory, getBatteryEnergyWh,
 } from '@/types/garage';
 
 import { colors, spacing, radius } from '@/theme';
@@ -97,6 +97,7 @@ export default function ComponentDetailsScreen() {
     }
 
     const Icon = componentIcons[component.id];
+    const energyWh = getBatteryEnergyWh(component);
 
     const totalKm = garage.bicycle.totalMileageKm;
 
@@ -245,18 +246,18 @@ export default function ComponentDetailsScreen() {
                                     : 'Unknown'
                             }
                         />
-                    </>
-                )}
 
-                {component.id === 'motor' && (
-                    <InfoRow
-                        label="Motor power"
-                        value={
-                            component.powerWatts !== undefined
-                                ? `${component.powerWatts} W`
-                                : 'Unknown'
-                        }
-                    />
+                        <InfoRow
+                            label="Nominal energy"
+                            value={
+                                energyWh !== null
+                                    ? `${energyWh.toLocaleString('en-US', {
+                                        maximumFractionDigits: 2,
+                                    })} Wh`
+                                    : 'Unknown'
+                            }
+                        />
+                    </>
                 )}
 
                 {component.notes && (

@@ -125,12 +125,6 @@ function ComponentForm({
             : component.capacityAh?.toString() ?? '',
     );
 
-    const [power, setPower] = useState(
-        replacing
-            ? ''
-            : component.powerWatts?.toString() ?? '',
-    );
-
     const [notes, setNotes] = useState(
         replacing ? '' : component.notes ?? '',
     );
@@ -212,8 +206,7 @@ function ComponentForm({
 
         if (
             !validPositiveNumber(voltage) ||
-            !validPositiveNumber(capacity) ||
-            !validPositiveNumber(power)
+            !validPositiveNumber(capacity)
         ) {
             Alert.alert(
                 'Invalid specification',
@@ -246,12 +239,7 @@ function ComponentForm({
             capacityAh:
                 component.id === 'battery'
                     ? optionalNumber(capacity)
-                    : undefined,
-
-            powerWatts:
-                component.id === 'motor'
-                    ? optionalNumber(power)
-                    : undefined,
+                    : undefined
         };
 
         if (replacing) {
@@ -399,16 +387,6 @@ function ComponentForm({
                             ]}
                         />
                     </>
-                )}
-
-                {component.id === 'motor' && (
-                    <FormField
-                        label="Motor power (W)"
-                        value={power}
-                        onChangeText={setPower}
-                        keyboardType="decimal-pad"
-                        placeholder="Optional"
-                    />
                 )}
             </View>
 

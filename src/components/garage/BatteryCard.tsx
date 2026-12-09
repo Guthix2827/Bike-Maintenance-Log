@@ -11,6 +11,9 @@ import { colors, spacing, radius } from '@/theme';
 
 import {
     getComponentKm,
+    getBatteryEnergyWh,
+    formatDate,
+    formatKm,
     type BikeComponent,
 } from '@/types/garage';
 
@@ -25,17 +28,12 @@ export function BatteryCard({
                                 totalKm,
                                 onPress,
                             }: BatteryCardProps) {
-    const batteryKm = getComponentKm(battery, totalKm);
+    const batteryKm = getComponentKm(
+        battery,
+        totalKm,
+    );
 
-    const installedDate = battery.installedAt
-        ? new Date(
-            `${battery.installedAt}T00:00:00`,
-        ).toLocaleDateString('en-GB', {
-            day: 'numeric',
-            month: 'short',
-            year: 'numeric',
-        })
-        : 'Unknown';
+    const energyWh = getBatteryEnergyWh(battery);
 
     return (
         <Card style={styles.card}>
@@ -60,24 +58,9 @@ export function BatteryCard({
                     </AppText>
 
                     <AppText variant="display">
-                        {battery.voltage !== undefined &&
-                            battery.capacityAh !== undefined && (
-                                <View style={styles.row}>
-                                    <AppText
-                                        variant="caption"
-                                        color={colors.textSecondary}
-                                    >
-                                        Nominal energy
-                                    </AppText>
-
-                                    <AppText variant="label">
-                                        {(battery.voltage * battery.capacityAh)
-                                            .toLocaleString('en-US', {
-                                                maximumFractionDigits: 2,
-                                            })} Wh
-                                    </AppText>
-                                </View>
-                            )}
+                        {battery.voltage !== undefined
+                            ? `${battery.voltage} V`
+                            : 'Unknown'}
                     </AppText>
                 </View>
 
@@ -98,7 +81,7 @@ export function BatteryCard({
                 </AppText>
 
                 <AppText variant="label">
-                    {installedDate}
+                    {formatDate(battery.installedAt)}
                 </AppText>
             </View>
 
@@ -111,9 +94,7 @@ export function BatteryCard({
                 </AppText>
 
                 <AppText variant="label">
-                    {batteryKm !== null
-                        ? `${batteryKm.toLocaleString('en-US')} km`
-                        : 'Unknown'}
+                    {formatKm(batteryKm)}
                 </AppText>
             </View>
 
@@ -128,6 +109,23 @@ export function BatteryCard({
 
                     <AppText variant="label">
                         {battery.capacityAh} Ah
+                    </AppText>
+                </View>
+            )}
+
+            {energyWh !== null && (
+                <View style={styles.row}>
+                    <AppText
+                        variant="caption"
+                        color={colors.textSecondary}
+                    >
+                        Nominal energy
+                    </AppText>
+
+                    <AppText variant="label">
+                        {energyWh.toLocaleString('en-US', {
+                            maximumFractionDigits: 2,
+                        })} Wh
                     </AppText>
                 </View>
             )}

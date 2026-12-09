@@ -14,8 +14,7 @@ import {
 
 import {
     ArrowLeft,
-    Check,
-    Camera,
+    Check
 } from 'lucide-react-native';
 
 import { Screen } from '@/components/ui/Screen';
@@ -44,8 +43,7 @@ import {
 
 import {
     colors,
-    spacing,
-    radius,
+    spacing
 } from '@/theme';
 
 import { getCurrencyConfig } from '@/config/currency';
@@ -68,10 +66,7 @@ export default function ExpenseFormScreen() {
         ? expenses.find((item) => item.id === id)
         : undefined;
 
-    if (
-        id &&
-        (!expense || expense.source.type !== 'manual')
-    ) {
+    if (id && !expense) {
         return (
             <Screen>
                 <Card>
@@ -371,33 +366,6 @@ function ExpenseForm({
             <View style={styles.divider} />
 
             <View style={styles.section}>
-                <AppText variant="h3">
-                    Receipt / Invoice
-                </AppText>
-
-                <View style={styles.receiptPlaceholder}>
-                    <Camera
-                        size={30}
-                        color={colors.textMuted}
-                    />
-
-                    <AppText
-                        variant="label"
-                        color={colors.textSecondary}
-                    >
-                        Attach receipt
-                    </AppText>
-
-                    <AppText
-                        variant="caption"
-                        color={colors.textMuted}
-                    >
-                        Coming soon
-                    </AppText>
-                </View>
-            </View>
-
-            <View style={styles.section}>
                 <FormField
                     label="Notes"
                     value={notes}
@@ -443,22 +411,5 @@ const styles = StyleSheet.create({
     divider: {
         height: 1,
         backgroundColor: colors.divider,
-    },
-
-    receiptPlaceholder: {
-        minHeight: 120,
-
-        borderWidth: 1,
-        borderStyle: 'dashed',
-        borderColor: colors.border,
-        borderRadius: radius.lg,
-
-        backgroundColor: colors.surface,
-
-        alignItems: 'center',
-        justifyContent: 'center',
-
-        gap: spacing.sm,
-        padding: spacing.lg,
-    },
+    }
 });

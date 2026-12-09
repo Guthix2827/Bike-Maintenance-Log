@@ -48,13 +48,6 @@ import {
     radius,
 } from '@/theme';
 
-const sourceLabels = {
-    manual: 'Manual expense',
-    service: 'Service record',
-    replacement: 'Component replacement',
-    'part-purchase': 'Spare part purchase',
-};
-
 const categoryIcons = {
     bicycle: Bike,
     parts: Cog,
@@ -110,13 +103,7 @@ export default function ExpenseDetailsScreen() {
 
     const CategoryIcon = categoryIcons[expense.category];
 
-    const canModify = expense.source.type === 'manual';
-
     const handleDelete = () => {
-        if (!canModify) {
-            return;
-        }
-
         Alert.alert(
             'Delete expense?',
             `You are about to permanently delete the following expense:\n\n${expense.description}\nAmount: ${formatMoney(expense.amountMinor,expense.currency)}\nDate: ${formatDate(expense.date)}\n\nThis action cannot be undone.`,
@@ -175,29 +162,27 @@ export default function ExpenseDetailsScreen() {
                     Expense details
                 </AppText>
 
-                {canModify && (
-                    <Pressable
-                        style={({ pressed }) => [
-                            styles.editButton,
-                            pressed && styles.actionPressed,
-                        ]}
-                        onPress={() =>
-                            router.push({
-                                pathname: '/expenses/add',
-                                params: {
-                                    id: expense.id,
-                                },
-                            })
-                        }
-                        accessibilityRole="button"
-                        accessibilityLabel="Edit expense"
-                    >
-                        <Pencil
-                            size={20}
-                            color={colors.primary}
-                        />
-                    </Pressable>
-                )}
+                <Pressable
+                    style={({ pressed }) => [
+                        styles.editButton,
+                        pressed && styles.actionPressed,
+                    ]}
+                    onPress={() =>
+                        router.push({
+                            pathname: '/expenses/add',
+                            params: {
+                                id: expense.id,
+                            },
+                        })
+                    }
+                    accessibilityRole="button"
+                    accessibilityLabel="Edit expense"
+                >
+                    <Pencil
+                        size={20}
+                        color={colors.primary}
+                    />
+                </Pressable>
             </View>
 
             <Card style={styles.hero}>
@@ -278,37 +263,6 @@ export default function ExpenseDetailsScreen() {
                             expense.paymentMethod,
                         )}
                     />
-
-                    <View style={styles.divider} />
-
-                    <InfoRow
-                        label="Source"
-                        value={sourceLabels[expense.source.type]}
-                    />
-                </Card>
-            </View>
-
-            <View style={styles.section}>
-                <AppText variant="h3">
-                    Receipt / Invoice
-                </AppText>
-
-                <Card style={styles.emptyState}>
-                    <Receipt
-                        size={36}
-                        color={colors.textMuted}
-                    />
-
-                    <AppText color={colors.textSecondary}>
-                        No receipt attached
-                    </AppText>
-
-                    <AppText
-                        variant="caption"
-                        color={colors.textMuted}
-                    >
-                        Receipt attachments coming soon
-                    </AppText>
                 </Card>
             </View>
 
@@ -330,24 +284,22 @@ export default function ExpenseDetailsScreen() {
                 </Card>
             </View>
 
-            {canModify && (
-                <Pressable
-                    style={({ pressed }) => [
-                        styles.deleteButton,
-                        pressed && styles.actionPressed,
-                    ]}
-                    onPress={handleDelete}
-                    accessibilityRole="button"
-                    accessibilityLabel="Delete expense"
+            <Pressable
+                style={({ pressed }) => [
+                    styles.deleteButton,
+                    pressed && styles.actionPressed,
+                ]}
+                onPress={handleDelete}
+                accessibilityRole="button"
+                accessibilityLabel="Delete expense"
+            >
+                <AppText
+                    variant="label"
+                    color={colors.danger}
                 >
-                    <AppText
-                        variant="label"
-                        color={colors.danger}
-                    >
-                        Delete expense
-                    </AppText>
-                </Pressable>
-            )}
+                    Delete expense
+                </AppText>
+            </Pressable>
         </Screen>
     );
 }

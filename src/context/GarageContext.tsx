@@ -19,7 +19,7 @@ import {
 
 import type {
     BicycleUpdateInput,
-} from '@/types/dashboard';
+} from '@/types/bicycle';
 
 type GarageAction =
     | {
@@ -252,16 +252,13 @@ function garageReducer(
                     ...state.bicycle,
 
                     name: input.name.trim(),
-                    brand: input.brand.trim(),
-                    model: input.model.trim(),
 
-                    serialNumber:
-                        input.serialNumber?.trim() || undefined,
+                    brand: input.brand?.trim() || undefined,
+                    model: input.model?.trim() || undefined,
 
                     purchasedAt: input.purchasedAt,
 
-                    notes:
-                        input.notes?.trim() || undefined,
+                    notes: input.notes?.trim() || undefined,
                 },
             };
         }

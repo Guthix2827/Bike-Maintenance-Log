@@ -4,6 +4,7 @@ import {
     useReducer,
     type PropsWithChildren, useRef, useEffect,
 } from 'react';
+import { generateId } from '@/utils/id';
 
 import {
     isValidExpense,
@@ -84,10 +85,7 @@ function expenseReducer(
             }
 
             return state.map((expense) => {
-                if (
-                    expense.id !== id ||
-                    expense.source.type !== 'manual'
-                ) {
+                if (expense.id !== id) {
                     return expense;
                 }
 
@@ -104,9 +102,12 @@ function expenseReducer(
 
         case 'DELETE_EXPENSE': {
             return state.filter(
-                (expense) =>
-                    expense.id !== action.payload.id ||
-                    expense.source.type !== 'manual',
+                (expense) => {
+                    if (!expense) {
+                        return false;
+                    }
+                    return expense.id !== action.payload.id;
+                }
             );
         }
 
@@ -167,27 +168,11 @@ export function ExpenseProvider({children}: PropsWithChildren) {
 
         const expense: Expense = {
             ...input,
-
-            id: `${Date.now()}-${Math.random()
-                .toString(36)
-                .slice(2)}`,
-
+            id: generateId(),
             description: input.description.trim(),
-
-            supplier:
-                input.supplier?.trim() || undefined,
-
-            notes:
-                input.notes?.trim() || undefined,
-
+            supplier: input.supplier?.trim() || undefined,
+            notes: input.notes?.trim() || undefined,
             currency: settings.currency,
-
-            source: {
-                type: 'manual',
-            },
-
-            receiptUris: [],
-
             createdAt: now,
             updatedAt: now,
         };
@@ -208,11 +193,7 @@ export function ExpenseProvider({children}: PropsWithChildren) {
             (item) => item.id === id,
         );
 
-        if (
-            !expense ||
-            expense.source.type !== 'manual' ||
-            !isValidExpense(input)
-        ) {
+        if (!expense || !isValidExpense(input)) {
             return false;
         }
 
@@ -233,10 +214,7 @@ export function ExpenseProvider({children}: PropsWithChildren) {
             (item) => item.id === id,
         );
 
-        if (
-            !expense ||
-            expense.source.type !== 'manual'
-        ) {
+        if (!expense) {
             return false;
         }
 

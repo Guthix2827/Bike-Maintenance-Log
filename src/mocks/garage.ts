@@ -1,8 +1,15 @@
 import type { GarageData } from '@/types/garage';
-import { mockDashboard } from './dashboard';
 
 export const mockGarage: GarageData = {
-    bicycle: { ...mockDashboard.bicycle },
+    bicycle: {
+        id: 'bike-001',
+        name: 'My Electric Bike',
+
+        brand: 'Electric Bicycle',
+        model: 'Daily Rider',
+
+        totalMileageKm: 2480,
+    },
 
     replacementHistory: [],
     serviceHistory: [],

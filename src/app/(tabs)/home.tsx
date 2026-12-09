@@ -12,6 +12,10 @@ import {
 } from 'lucide-react-native';
 
 import {
+    getBicycleSubtitle,
+} from '@/types/bicycle';
+
+import {
     getMaintenanceReminders,
 } from '@/types/maintenance';
 
@@ -38,6 +42,7 @@ export default function HomeScreen() {
 
     const { garage } = useGarage();
     const { bicycle } = garage;
+    const bicycleSubtitle = getBicycleSubtitle(bicycle);
 
     const { settings } = useSettings();
 
@@ -96,11 +101,9 @@ export default function HomeScreen() {
                             {bicycle.name}
                         </AppText>
 
-                        {(bicycle.brand.trim() || bicycle.model.trim()) !== '' && (
+                        {bicycleSubtitle !== '' && (
                             <AppText color={colors.textSecondary}>
-                                {[bicycle.brand, bicycle.model]
-                                    .filter((value) => value.trim() !== '')
-                                    .join(' · ')}
+                                {bicycleSubtitle}
                             </AppText>
                         )}
                     </View>
@@ -280,12 +283,6 @@ const styles = StyleSheet.create({
     bicycleCard: {
         backgroundColor: colors.surfaceHighlight,
         gap: spacing.md,
-    },
-
-    bicycleIllustration: {
-        height: 130,
-        alignItems: 'center',
-        justifyContent: 'center',
     },
 
     bicycleDetails: {

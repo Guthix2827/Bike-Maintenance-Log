@@ -30,12 +30,6 @@ function createMockExpense(
         id,
         currency,
 
-        source: {
-            type: 'manual',
-        },
-
-        receiptUris: [],
-
         createdAt: timestamp,
         updatedAt: timestamp,
     };

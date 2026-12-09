@@ -1,4 +1,4 @@
-import type { Bicycle } from './dashboard';
+import type { Bicycle } from './bicycle';
 
 export type ComponentId =
     | 'front-brakes'
@@ -21,7 +21,6 @@ export type BikeComponent = {
 
     voltage?: number;
     capacityAh?: number;
-    powerWatts?: number;
 };
 
 export type InstallationMethod =
@@ -241,4 +240,28 @@ export function isValidService(
         input.servicedAtKm >= 0 &&
         input.servicedAtKm <= garage.bicycle.totalMileageKm
     );
+}
+
+export function getBatteryEnergyWh(
+    component: BikeComponent,
+): number | null {
+    const { voltage, capacityAh } = component;
+
+    if (
+        component.id !== 'battery' ||
+        voltage === undefined ||
+        capacityAh === undefined ||
+        !Number.isFinite(voltage) ||
+        !Number.isFinite(capacityAh) ||
+        voltage <= 0 ||
+        capacityAh <= 0
+    ) {
+        return null;
+    }
+
+    const energy = voltage * capacityAh;
+
+    return Number.isFinite(energy)
+        ? energy
+        : null;
 }
