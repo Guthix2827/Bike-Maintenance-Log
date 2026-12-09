@@ -44,7 +44,11 @@ export default function ComponentFormScreen() {
         mode: string;
     }>();
 
-    const { garage } = useGarage();
+    const {
+        garage,
+        updateComponent,
+        replaceComponent,
+    } = useGarage();
 
     const component = garage.components.find(
         (item) => item.id === id,
@@ -89,6 +93,7 @@ function ComponentForm({
         garage,
         updateComponent,
         replaceComponent,
+        isSaving
     } = useGarage();
 
     const totalKm = garage.bicycle.totalMileageKm;
@@ -147,7 +152,11 @@ function ComponentForm({
             parseNumber(value) > 0
         );
 
-    const handleSave = () => {
+    const handleSave = async () => {
+        if (isSaving) {
+            return;
+        }
+
         const installationDate = date.trim();
         const installationKm = parseNumber(km);
 
@@ -242,16 +251,25 @@ function ComponentForm({
                     : undefined
         };
 
-        if (replacing) {
-            replaceComponent({
+        const saved = replacing
+            ? await replaceComponent({
                 component: updatedComponent,
                 replacedAt: installationDate,
                 replacedAtKm: installationKm,
                 method,
                 notes: notes.trim() || undefined,
-            });
-        } else {
-            updateComponent(updatedComponent);
+            })
+            : await updateComponent(updatedComponent);
+
+        if (!saved) {
+            Alert.alert(
+                'Unable to save',
+                replacing
+                    ? 'The replacement could not be saved.'
+                    : 'The component could not be updated.',
+            );
+
+            return;
         }
 
         router.back();
@@ -261,6 +279,7 @@ function ComponentForm({
         <Screen>
             <View style={styles.header}>
                 <Pressable
+                    disabled={isSaving}
                     style={styles.backButton}
                     onPress={() => router.back()}
                     accessibilityRole="button"
@@ -321,6 +340,7 @@ function ComponentForm({
                 />
 
                 <FormField
+                    editable={!isSaving}
                     label="Total km at installation"
                     value={km}
                     onChangeText={setKm}
@@ -336,6 +356,7 @@ function ComponentForm({
                 </AppText>
 
                 <FormField
+                    editable={!isSaving}
                     label="Brand"
                     value={brand}
                     onChangeText={setBrand}
@@ -343,6 +364,7 @@ function ComponentForm({
                 />
 
                 <FormField
+                    editable={!isSaving}
                     label="Model"
                     value={model}
                     onChangeText={setModel}
@@ -445,6 +467,7 @@ function ComponentForm({
             )}
 
             <FormField
+                editable={!isSaving}
                 label="Notes"
                 value={notes}
                 onChangeText={setNotes}
@@ -472,12 +495,15 @@ function ComponentForm({
 
             <AppButton
                 title={
-                    replacing
-                        ? 'Save replacement'
-                        : 'Save changes'
+                    isSaving
+                        ? 'Saving...'
+                        : replacing
+                            ? 'Save replacement'
+                            : 'Save changes'
                 }
                 icon={Check}
                 onPress={handleSave}
+                disabled={isSaving}
             />
         </Screen>
     );

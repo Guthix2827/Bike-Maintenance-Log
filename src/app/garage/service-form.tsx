@@ -50,7 +50,7 @@ export default function ServiceFormScreen() {
         id?: string;
     }>();
 
-    const { garage, addService } = useGarage();
+    const { garage, addService, isSaving } = useGarage();
 
     const totalKm = garage.bicycle.totalMileageKm;
 
@@ -117,7 +117,11 @@ export default function ServiceFormScreen() {
         }
     };
 
-    const handleSave = () => {
+    const handleSave = async () => {
+        if (isSaving) {
+            return;
+        }
+
         if (type === 'replacement') {
             const component = garage.components.find(
                 (item) => item.id === componentId,
@@ -182,7 +186,7 @@ export default function ServiceFormScreen() {
             return;
         }
 
-        const saved = addService({
+        const saved = await addService({
             type,
             componentId,
             description: description.trim(),
@@ -379,12 +383,15 @@ export default function ServiceFormScreen() {
 
             <AppButton
                 title={
-                    replacing
-                        ? 'Continue to replacement'
-                        : 'Save service'
+                    isSaving
+                        ? 'Saving...'
+                        : replacing
+                            ? 'Continue to replacement'
+                            : 'Save service'
                 }
                 icon={replacing ? ArrowRight : Check}
                 onPress={handleSave}
+                disabled={isSaving}
             />
         </Screen>
     );

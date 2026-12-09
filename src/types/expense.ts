@@ -10,9 +10,6 @@ import {
 import type {
     CurrencyCode,
 } from '@/constants/currencies';
-import {useRouter} from "expo-router";
-import {useExpenses} from "@/context/ExpenseContext";
-import {useState} from "react";
 
 export const EXPENSE_CATEGORIES = [
     { value: 'bicycle', label: 'Bicycle purchase' },

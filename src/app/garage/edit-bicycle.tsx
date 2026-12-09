@@ -34,7 +34,7 @@ import { colors, spacing, radius } from '@/theme';
 export default function EditBicycleScreen() {
     const router = useRouter();
 
-    const { garage, updateBicycle } = useGarage();
+    const { garage, updateBicycle, isSaving } = useGarage();
     const { bicycle } = garage;
 
     const [name, setName] = useState(bicycle.name);
@@ -43,7 +43,11 @@ export default function EditBicycleScreen() {
     const [purchaseDate, setPurchaseDate] = useState(bicycle.purchasedAt ?? '');
     const [notes, setNotes] = useState(bicycle.notes ?? '');
 
-    const handleSave = () => {
+    const handleSave = async () => {
+        if (isSaving) {
+            return;
+        }
+
         if (name.trim() === '') {
             Alert.alert(
                 'Missing bicycle name',
@@ -68,17 +72,12 @@ export default function EditBicycleScreen() {
             return;
         }
 
-        const saved = updateBicycle({
+        const saved = await updateBicycle({
             name: name.trim(),
-
             brand: brand.trim() || undefined,
             model: model.trim() || undefined,
-
-            purchasedAt:
-                purchaseDate || undefined,
-
-            notes:
-                notes.trim() || undefined,
+            purchasedAt: purchaseDate || undefined,
+            notes: notes.trim() || undefined,
         });
         if (!saved) {
             Alert.alert(
@@ -132,6 +131,7 @@ export default function EditBicycleScreen() {
 
                 <FormField
                     label="Bicycle name"
+                    editable={!isSaving}
                     value={name}
                     onChangeText={setName}
                     placeholder="My Electric Bike"
@@ -140,6 +140,7 @@ export default function EditBicycleScreen() {
 
                 <FormField
                     label="Brand"
+                    editable={!isSaving}
                     value={brand}
                     onChangeText={setBrand}
                     placeholder="Optional"
@@ -148,6 +149,7 @@ export default function EditBicycleScreen() {
 
                 <FormField
                     label="Model"
+                    editable={!isSaving}
                     value={model}
                     onChangeText={setModel}
                     placeholder="Optional"
@@ -180,6 +182,7 @@ export default function EditBicycleScreen() {
 
                 <FormField
                     label="Notes"
+                    editable={!isSaving}
                     value={notes}
                     onChangeText={setNotes}
                     multiline
@@ -188,9 +191,10 @@ export default function EditBicycleScreen() {
             </View>
 
             <AppButton
-                title="Save changes"
+                title={isSaving ? 'Saving...' : 'Save changes'}
                 icon={Check}
                 onPress={handleSave}
+                disabled={isSaving}
             />
         </Screen>
     );

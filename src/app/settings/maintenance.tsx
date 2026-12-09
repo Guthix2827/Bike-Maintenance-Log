@@ -42,6 +42,7 @@ export default function MaintenanceSettingsScreen() {
     const {
         settings,
         updateMaintenanceSettings,
+        isSaving,
     } = useSettings();
 
     const [values, setValues] = useState(
@@ -64,20 +65,24 @@ export default function MaintenanceSettingsScreen() {
             settings.maintenance,
         );
 
-    const saveChanges = () => {
-        if (!valid || !hasChanges) {
+    const saveChanges = async () => {
+        if (
+            !valid ||
+            !hasChanges ||
+            isSaving
+        ) {
             return;
         }
 
         const saved =
-            updateMaintenanceSettings(
+            await updateMaintenanceSettings(
                 parsedSettings,
             );
 
         if (!saved) {
             Alert.alert(
                 'Unable to save',
-                'Please check the maintenance settings.',
+                'Your maintenance settings could not be saved. Please try again.',
             );
 
             return;
@@ -90,9 +95,17 @@ export default function MaintenanceSettingsScreen() {
         <Screen
             footer={
                 <AppButton
-                    title="Save changes"
+                    title={
+                        isSaving
+                            ? 'Saving...'
+                            : 'Save changes'
+                    }
                     onPress={saveChanges}
-                    disabled={!valid || !hasChanges}
+                    disabled={
+                        !valid ||
+                        !hasChanges ||
+                        isSaving
+                    }
                 />
             }
         >
@@ -100,6 +113,7 @@ export default function MaintenanceSettingsScreen() {
                 <Pressable
                     style={styles.iconButton}
                     onPress={() => router.back()}
+                    disabled={isSaving}
                     accessibilityRole="button"
                     accessibilityLabel="Go back"
                     hitSlop={6}

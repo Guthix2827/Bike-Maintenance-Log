@@ -1,164 +1,125 @@
 import {
     createContext,
     useContext,
-    useReducer,
-    type ReactNode,
+    useState,
+    useRef,
+    type PropsWithChildren,
 } from 'react';
 
-import {
-    getDefaultSettings,
-    getDefaultMaintenanceSettings,
-    isValidMaintenanceSettings,
-    isValidOnboardingInput,
-    type AppSettings,
-    type MaintenanceSettings,
-    type OnboardingInput,
-} from '@/types/settings';
+import * as settingsRepository
+    from '@/repositories/settingsRepository';
 
-type SettingsAction =
-    | {
-    type: 'UPDATE_MAINTENANCE_SETTINGS';
-    payload: MaintenanceSettings;
-}
-    | {
-    type: 'RESET_MAINTENANCE_SETTINGS';
-}
-    | {
-    type: 'COMPLETE_ONBOARDING';
-    payload: OnboardingInput;
-};
+import type {
+    AppSettings,
+    MaintenanceSettings,
+    OnboardingInput,
+} from '@/types/settings';
 
 type SettingsContextValue = {
     settings: AppSettings;
 
-    updateMaintenanceSettings: (
-        settings: MaintenanceSettings,
-    ) => boolean;
+    isSaving: boolean;
 
-    resetMaintenanceSettings: () => void;
+    updateMaintenanceSettings: (
+        input: MaintenanceSettings,
+    ) => Promise<boolean>;
+
+    resetMaintenanceSettings:
+        () => Promise<boolean>;
 
     completeOnboarding: (
         input: OnboardingInput,
-    ) => boolean;
+    ) => Promise<boolean>;
 };
 
+type SettingsProviderProps = PropsWithChildren<{
+    initialSettings: AppSettings;
+}>;
+
 const SettingsContext =
-    createContext<SettingsContextValue | null>(null);
-
-function copyMaintenanceSettings(
-    settings: MaintenanceSettings,
-): MaintenanceSettings {
-    return {
-        reminderIntervals: {
-            ...settings.reminderIntervals,
-        },
-
-        warningPercent:
-        settings.warningPercent,
-    };
-}
-
-function settingsReducer(
-    state: AppSettings,
-    action: SettingsAction,
-): AppSettings {
-    switch (action.type) {
-        case 'UPDATE_MAINTENANCE_SETTINGS':
-            return {
-                ...state,
-
-                maintenance:
-                    copyMaintenanceSettings(
-                        action.payload,
-                    ),
-            };
-
-        case 'RESET_MAINTENANCE_SETTINGS':
-            return {
-                ...state,
-
-                maintenance:
-                    getDefaultMaintenanceSettings(),
-            };
-
-        case 'COMPLETE_ONBOARDING':
-            if (state.onboardingCompleted) {
-                return state;
-            }
-
-            return {
-                ...state,
-
-                currency:
-                action.payload.currency,
-
-                maintenance:
-                    copyMaintenanceSettings(
-                        action.payload.maintenance,
-                    ),
-
-                onboardingCompleted: true,
-            };
-
-        default:
-            return state;
-    }
-}
+    createContext<SettingsContextValue | null>(
+        null,
+    );
 
 export function SettingsProvider({
                                      children,
-                                 }: {
-    children: ReactNode;
-}) {
-    const [settings, dispatch] = useReducer(
-        settingsReducer,
-        undefined,
-        getDefaultSettings,
-    );
+                                     initialSettings,
+                                 }: SettingsProviderProps) {
+    const [settings, setSettings] =
+        useState<AppSettings>(
+            initialSettings,
+        );
 
-    const updateMaintenanceSettings = (
+    const [isSaving, setIsSaving] =
+        useState(false);
+
+    const savingRef = useRef(false);
+
+    async function persistSettings(
+        operation: () => Promise<AppSettings>,
+    ): Promise<boolean> {
+        if (savingRef.current) {
+            return false;
+        }
+
+        savingRef.current = true;
+
+        setIsSaving(true);
+
+        try {
+            const persistedSettings =
+                await operation();
+
+            setSettings(persistedSettings);
+
+            return true;
+        } catch (error) {
+            console.error(
+                'Failed to persist application settings:',
+                error,
+            );
+
+            return false;
+        } finally {
+            savingRef.current = false;
+
+            setIsSaving(false);
+        }
+    }
+
+    function updateMaintenanceSettings(
         input: MaintenanceSettings,
-    ): boolean => {
-        if (!isValidMaintenanceSettings(input)) {
-            return false;
-        }
+    ): Promise<boolean> {
+        return persistSettings(
+            () =>
+                settingsRepository
+                    .updateMaintenanceSettings(input),
+        );
+    }
 
-        dispatch({
-            type: 'UPDATE_MAINTENANCE_SETTINGS',
-            payload: input,
-        });
+    function resetMaintenanceSettings(): Promise<boolean> {
+        return persistSettings(
+            () =>
+                settingsRepository
+                    .resetMaintenanceSettings(),
+        );
+    }
 
-        return true;
-    };
-
-    const resetMaintenanceSettings = () => {
-        dispatch({
-            type: 'RESET_MAINTENANCE_SETTINGS',
-        });
-    };
-
-    const completeOnboarding = (
+    function completeOnboarding(
         input: OnboardingInput,
-    ): boolean => {
-        if (
-            settings.onboardingCompleted ||
-            !isValidOnboardingInput(input)
-        ) {
-            return false;
-        }
-
-        dispatch({
-            type: 'COMPLETE_ONBOARDING',
-            payload: input,
-        });
-
-        return true;
-    };
+    ): Promise<boolean> {
+        return persistSettings(
+            () =>
+                settingsRepository
+                    .completeOnboarding(input),
+        );
+    }
 
     return (
         <SettingsContext.Provider
             value={{
                 settings,
+                isSaving,
                 updateMaintenanceSettings,
                 resetMaintenanceSettings,
                 completeOnboarding,

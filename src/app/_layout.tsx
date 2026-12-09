@@ -1,17 +1,47 @@
-import { ThemeProvider } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
+import {
+    ThemeProvider,
+} from 'expo-router';
 
-import { AppProviders } from '@/context/AppProviders';
-import { RootNavigator } from '@/navigation/RootNavigator';
-import { navigationTheme } from '@/theme/navigationTheme';
+import {
+    StatusBar,
+} from 'expo-status-bar';
+
+import * as SplashScreen from 'expo-splash-screen';
+
+import {
+    AppProviders,
+} from '@/context/AppProviders';
+
+import {
+    RootNavigator,
+} from '@/navigation/RootNavigator';
+
+import {
+    navigationTheme,
+} from '@/theme/navigationTheme';
+
+import {
+    AppStartup,
+} from '@/components/startup/AppStartup';
+
+void SplashScreen.preventAutoHideAsync()
+    .catch(console.error);
 
 export default function RootLayout() {
     return (
-        <AppProviders>
-            <ThemeProvider value={navigationTheme}>
-                <StatusBar style="light" />
-                <RootNavigator />
-            </ThemeProvider>
-        </AppProviders>
+        <ThemeProvider value={navigationTheme}>
+            <StatusBar style="light" />
+
+            <AppStartup>
+                {({ settings, garage }) => (
+                    <AppProviders
+                        initialSettings={settings}
+                        initialGarage={garage}
+                    >
+                        <RootNavigator />
+                    </AppProviders>
+                )}
+            </AppStartup>
+        </ThemeProvider>
     );
 }

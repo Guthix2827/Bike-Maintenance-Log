@@ -20,6 +20,11 @@ export type BicycleUpdateInput = Pick<
     | 'notes'
 >;
 
+export type BicycleRegistrationInput =
+    BicycleUpdateInput & {
+    totalMileageKm: number;
+};
+
 export function getBicycleSubtitle(
     bicycle: Bicycle,
 ): string {

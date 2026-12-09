@@ -3,7 +3,7 @@ import {
     View,
     TextInput,
     StyleSheet,
-    Pressable,
+    Pressable, Alert,
 } from 'react-native';
 
 import { useRouter } from 'expo-router';
@@ -21,7 +21,7 @@ const quickDistances = [10, 20, 50, 100];
 export default function AddKmScreen() {
     const router = useRouter();
 
-    const { garage, addKm } = useGarage();
+    const { garage, addKm, isSaving } = useGarage();
 
     const [distance, setDistance] = useState('');
 
@@ -38,20 +38,30 @@ export default function AddKmScreen() {
         ? currentKm + parsedDistance
         : currentKm;
 
-    const handleSave = () => {
-        if (!isValid) {
+    const handleSave = async () => {
+        if (!isValid || isSaving) {
             return;
         }
 
-        addKm(parsedDistance);
+        const saved = await addKm(parsedDistance);
+
+        if (!saved) {
+            Alert.alert(
+                'Unable to save distance',
+                'The mileage could not be saved.',
+            );
+
+            return;
+        }
+
         router.back();
     };
-
     return (
         <Screen>
             <View style={styles.header}>
                 <Pressable
                     style={styles.iconButton}
+                    disabled={isSaving}
                     onPress={() => router.back()}
                     accessibilityRole="button"
                     accessibilityLabel="Go back"
@@ -87,6 +97,7 @@ export default function AddKmScreen() {
                 <View style={styles.inputContainer}>
                     <TextInput
                         style={styles.input}
+                        editable={!isSaving}
                         value={distance}
                         onChangeText={(value) =>
                             setDistance(value.replace(',', '.'))
@@ -115,6 +126,7 @@ export default function AddKmScreen() {
                                 distance === String(km) &&
                                 styles.quickButtonActive,
                             ]}
+                            disabled={isSaving}
                             onPress={() =>
                                 setDistance(String(km))
                             }
@@ -147,9 +159,9 @@ export default function AddKmScreen() {
             <Pressable
                 style={[
                     styles.saveButton,
-                    !isValid && styles.disabled,
+                    (!isValid || isSaving) && styles.disabled,
                 ]}
-                disabled={!isValid}
+                disabled={!isValid || isSaving}
                 onPress={handleSave}
                 accessibilityRole="button"
             >
@@ -162,7 +174,7 @@ export default function AddKmScreen() {
                     variant="h3"
                     color={colors.onPrimary}
                 >
-                    Save distance
+                    {isSaving ? 'Saving...' : 'Save distance'}
                 </AppText>
             </Pressable>
         </Screen>

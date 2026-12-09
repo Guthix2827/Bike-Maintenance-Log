@@ -1,354 +1,241 @@
 import {
     createContext,
     useContext,
-    useReducer,
+    useState,
+    useRef,
     type PropsWithChildren,
 } from 'react';
 
-import { mockGarage } from '@/mocks/garage';
+import * as garageRepository
+    from '@/repositories/garageRepository';
 
 import {
-    getTodayDate,
-    isValidDate,
-    isValidService,
-    type GarageData,
-    type BikeComponent,
-    type ReplacementInput,
-    type ServiceInput,
+    createDefaultGarage,
+} from '@/constants/defaultGarage';
+
+import {
+    developmentConfig,
+} from '@/config/development';
+
+import {
+    mockGarage,
+} from '@/mocks/garage';
+
+import type {
+    GarageData,
+    BikeComponent,
+    ReplacementInput,
+    ServiceInput,
 } from '@/types/garage';
 
 import type {
     BicycleUpdateInput,
 } from '@/types/bicycle';
 
-type GarageAction =
-    | {
-    type: 'ADD_KM';
-    payload: number;
-}
-    | {
-    type: 'UPDATE_COMPONENT';
-    payload: BikeComponent;
-}
-    | {
-    type: 'REPLACE_COMPONENT';
-    payload: ReplacementInput;
-    recordId: string;
-}
-    | {
-    type: 'ADD_SERVICE';
-    payload: ServiceInput;
-    recordId: string;
-}
-    | {
-    type: 'UPDATE_BICYCLE';
-    payload: BicycleUpdateInput;
-};
-
 type GarageContextValue = {
     garage: GarageData;
-    addKm: (km: number) => void;
-    updateComponent: (
-        component: BikeComponent,
-    ) => void;
-    replaceComponent: (
-        input: ReplacementInput,
-    ) => void;
-    addService: (
-        input: ServiceInput,
-    ) => boolean;
+
+    isSaving: boolean;
+
+    addKm: (
+        km: number,
+    ) => Promise<boolean>;
+
     updateBicycle: (
         input: BicycleUpdateInput,
-    ) => boolean;
+    ) => Promise<boolean>;
+
+    updateComponent: (
+        component: BikeComponent,
+    ) => Promise<boolean>;
+
+    replaceComponent: (
+        input: ReplacementInput,
+    ) => Promise<boolean>;
+
+    addService: (
+        input: ServiceInput,
+    ) => Promise<boolean>;
 };
-const GarageContext = createContext<GarageContextValue | null>(
-    null,
-);
 
-function validComponent(
-    component: BikeComponent,
-    totalKm: number,
-): boolean {
-    return (
-        (
-            component.installedAtKm === null ||
-            (
-                Number.isFinite(component.installedAtKm) &&
-                component.installedAtKm >= 0 &&
-                component.installedAtKm <= totalKm
-            )
-        ) &&
-        (
-            component.installedAt === null ||
-            (
-                isValidDate(component.installedAt) &&
-                component.installedAt <= getTodayDate()
-            )
-        )
+type GarageProviderProps = PropsWithChildren<{
+    initialGarage: GarageData | null;
+}>;
+
+const GarageContext =
+    createContext<GarageContextValue | null>(
+        null,
     );
-}
 
-function validBicycleUpdate(
-    input: BicycleUpdateInput,
-): boolean {
-    return (
-        input.name.trim().length > 0 &&
-        (
-            input.purchasedAt === undefined ||
-            (
-                isValidDate(input.purchasedAt) &&
-                input.purchasedAt <= getTodayDate()
-            )
-        )
-    );
-}
-
-function garageReducer(
-    state: GarageData,
-    action: GarageAction,
+function initializeGarage(
+    persistedGarage: GarageData | null,
 ): GarageData {
-    switch (action.type) {
-        case 'ADD_KM': {
-            const km = action.payload;
+    if (persistedGarage) {
+        return persistedGarage;
+    }
 
-            if (!Number.isFinite(km) || km <= 0) {
-                return state;
-            }
+    if (developmentConfig.useMockData) {
+        return mockGarage;
+    }
 
-            const totalKm =
-                state.bicycle.totalMileageKm + km;
+    return createDefaultGarage();
+}
 
-            if (!Number.isFinite(totalKm)) {
-                return state;
-            }
+export function GarageProvider({children, initialGarage}: GarageProviderProps) {
+    const [garage, setGarage] = useState<GarageData>(() => initializeGarage(initialGarage));
+    const [isSaving, setIsSaving] = useState(false);
+    const savingRef = useRef(false);
+    const persistedRef = useRef(initialGarage !== null,);
 
-            return {
-                ...state,
-                bicycle: {
-                    ...state.bicycle,
-                    totalMileageKm: totalKm,
-                },
-            };
+    async function persistGarage<T>(
+        operation: () => Promise<T>,
+
+        applyResult: (
+            current: GarageData,
+            result: T,
+        ) => GarageData,
+    ): Promise<boolean> {
+        if (savingRef.current) {
+            return false;
         }
+        savingRef.current = true;
+        setIsSaving(true);
 
-        case 'UPDATE_COMPONENT': {
-            const component = action.payload;
+        try {
+            const result = await operation();
+            if (!persistedRef.current) {
+                const persistedGarage =
+                    await garageRepository.getGarage();
 
-            if (
-                !validComponent(
+                if (!persistedGarage) {
+                    throw new Error(
+                        'Persisted Garage is unavailable.',
+                    );
+                }
+                setGarage(persistedGarage);
+                persistedRef.current = true;
+            } else {
+                setGarage((current) =>
+                    applyResult(
+                        current,
+                        result,
+                    ),
+                );
+            }
+            return true;
+        } catch (error) {
+            console.error('Failed to persist Garage:', error,);
+            return false;
+        } finally {
+            savingRef.current = false;
+
+            setIsSaving(false);
+        }
+    }
+
+    function addKm(
+        km: number,
+    ): Promise<boolean> {
+        return persistGarage(
+            () =>
+                garageRepository.addMileage(km),
+            (current, bicycle) => ({
+                ...current,
+                bicycle,
+            }),
+        );
+    }
+
+    function updateBicycle(
+        input: BicycleUpdateInput,
+    ): Promise<boolean> {
+        return persistGarage(
+            () =>
+                garageRepository.updateBicycle(input),
+            (current, bicycle) => ({
+                ...current,
+                bicycle,
+            }),
+        );
+    }
+
+    function updateComponent(
+        component: BikeComponent,
+    ): Promise<boolean> {
+        return persistGarage(
+            () =>
+                garageRepository.updateComponent(
                     component,
-                    state.bicycle.totalMileageKm,
-                )
-            ) {
-                return state;
-            }
-
-            return {
-                ...state,
-                components: state.components.map(
-                    (current) =>
-                        current.id === component.id
-                            ? component
-                            : current,
                 ),
-            };
-        }
+            (current, updatedComponent) => ({
+                ...current,
+                components:
+                    current.components.map(
+                        (item) =>
+                            item.id === updatedComponent.id
+                                ? updatedComponent
+                                : item,
+                    ),
+            }),
+        );
+    }
 
-        case 'REPLACE_COMPONENT': {
-            const input = action.payload;
-
-            const previousComponent = state.components.find(
-                (component) =>
-                    component.id === input.component.id,
-            );
-
-            if (!previousComponent) {
-                return state;
-            }
-
-            const newComponent: BikeComponent = {
-                ...input.component,
-                installedAt: input.replacedAt,
-                installedAtKm: input.replacedAtKm,
-            };
-
-            if (
-                !validComponent(
-                    newComponent,
-                    state.bicycle.totalMileageKm,
-                ) ||
-                (
-                    previousComponent.installedAt !== null &&
-                    input.replacedAt < previousComponent.installedAt
-                ) ||
-                (
-                    previousComponent.installedAtKm !== null &&
-                    input.replacedAtKm <
-                    previousComponent.installedAtKm
-                )
-            ) {
-                return state;
-            }
-
-            return {
-                ...state,
-
-                components: state.components.map(
-                    (component) =>
-                        component.id === newComponent.id
-                            ? newComponent
-                            : component,
+    function replaceComponent(
+        input: ReplacementInput,
+    ): Promise<boolean> {
+        return persistGarage(
+            () =>
+                garageRepository.replaceComponent(
+                    input,
                 ),
 
+            (current, record) => ({
+                ...current,
+                components:
+                    current.components.map(
+                        (component) =>
+                            component.id === record.componentId
+                                ? record.newComponent
+                                : component,
+                    ),
                 replacementHistory: [
-                    {
-                        id: action.recordId,
-                        componentId: newComponent.id,
-                        previousComponent,
-                        newComponent,
-                        replacedAt: input.replacedAt,
-                        replacedAtKm: input.replacedAtKm,
-                        method: input.method,
-                        notes: input.notes,
-                    },
-                    ...state.replacementHistory,
+                    record,
+
+                    ...current.replacementHistory,
                 ],
-            };
-        }
+            }),
+        );
+    }
 
-        case 'ADD_SERVICE': {
-            const input = action.payload;
+    function addService(
+        input: ServiceInput,
+    ): Promise<boolean> {
+        return persistGarage(
+            () =>
+                garageRepository.addService(input),
 
-            if (!isValidService(input, state)) {
-                return state;
-            }
-
-            return {
-                ...state,
+            (current, record) => ({
+                ...current,
 
                 serviceHistory: [
-                    {
-                        ...input,
-                        id: action.recordId,
-                        description: input.description.trim(),
-                        notes: input.notes?.trim() || undefined,
-                    },
-                    ...state.serviceHistory,
+                    record,
+
+                    ...current.serviceHistory,
                 ],
-            };
-        }
-
-        case 'UPDATE_BICYCLE': {
-            const input = action.payload;
-
-            if (!validBicycleUpdate(input)) {
-                return state;
-            }
-
-            return {
-                ...state,
-
-                bicycle: {
-                    ...state.bicycle,
-
-                    name: input.name.trim(),
-
-                    brand: input.brand?.trim() || undefined,
-                    model: input.model?.trim() || undefined,
-
-                    purchasedAt: input.purchasedAt,
-
-                    notes: input.notes?.trim() || undefined,
-                },
-            };
-        }
-
-        default:
-            return state;
+            }),
+        );
     }
-}
-
-export function GarageProvider({children}: PropsWithChildren) {
-    const [garage, dispatch] = useReducer(
-        garageReducer,
-        mockGarage,
-    );
-
-    const addKm = (km: number) => {
-        dispatch({
-            type: 'ADD_KM',
-            payload: km,
-        });
-    };
-
-    const updateComponent = (component: BikeComponent) => {
-        dispatch({
-            type: 'UPDATE_COMPONENT',
-            payload: component,
-        });
-    };
-
-    const replaceComponent = (input: ReplacementInput) => {
-        dispatch({
-            type: 'REPLACE_COMPONENT',
-            payload: input,
-            recordId: `${Date.now()}-${Math.random()
-                .toString(36)
-                .slice(2)}`,
-        });
-    };
-
-    const addService = (
-        input: ServiceInput,
-    ): boolean => {
-        if (!isValidService(input, garage)) {
-            return false;
-        }
-
-        dispatch({
-            type: 'ADD_SERVICE',
-            payload: input,
-            recordId: `${Date.now()}-${Math.random()
-                .toString(36)
-                .slice(2)}`,
-        });
-
-        return true;
-    };
-
-    const updateBicycle = (
-        input: BicycleUpdateInput,
-    ): boolean => {
-        if (!validBicycleUpdate(input)) {
-            return false;
-        }
-
-        dispatch({
-            type: 'UPDATE_BICYCLE',
-            payload: input,
-        });
-
-        return true;
-    };
 
     return (
-        <GarageContext.Provider
-            value={{
-                garage,
-                addKm,
-                updateComponent,
-                replaceComponent,
-                addService,
-                updateBicycle
-            }}
-        >
+        <GarageContext.Provider value={{garage, isSaving, addKm, updateBicycle, updateComponent, replaceComponent, addService}}>
             {children}
         </GarageContext.Provider>
     );
 }
 
-export function useGarage() {
-    const context = useContext(GarageContext);
+export function useGarage(): GarageContextValue {
+    const context =
+        useContext(GarageContext);
 
     if (!context) {
         throw new Error(

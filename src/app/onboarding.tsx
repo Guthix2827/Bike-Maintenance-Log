@@ -8,8 +8,6 @@ import {
     BackHandler,
 } from 'react-native';
 
-import {useRouter} from 'expo-router';
-
 import { Screen } from '@/components/ui/Screen';
 import { AppButton } from '@/components/ui/AppButton';
 
@@ -56,6 +54,7 @@ export default function OnboardingScreen() {
     const {
         settings,
         completeOnboarding,
+        isSaving
     } = useSettings();
 
     const [step, setStep] = useState(0);
@@ -89,13 +88,17 @@ export default function OnboardingScreen() {
         step !== 2 || maintenanceValid;
 
     const goBack = useCallback(() => {
+        if (isSaving) {
+            return;
+        }
+
         setStep((previous) =>
             Math.max(0, previous - 1),
         );
-    }, []);
+    }, [isSaving]);
 
-    const handleContinue = () => {
-        if (!canContinue) {
+    const handleContinue = async () => {
+        if (!canContinue || isSaving) {
             return;
         }
 
@@ -110,18 +113,17 @@ export default function OnboardingScreen() {
             return;
         }
 
-        const completed = completeOnboarding({
-            currency,
-            maintenance,
-        });
+        const completed =
+            await completeOnboarding({
+                currency,
+                maintenance,
+            });
 
         if (!completed) {
             Alert.alert(
                 'Unable to complete setup',
-                'Please check your application preferences.',
+                'Your preferences could not be saved. Please try again.',
             );
-
-            return;
         }
     };
 
@@ -167,12 +169,14 @@ export default function OnboardingScreen() {
             footer={
                 <AppButton
                     title={
-                        isLastStep
-                            ? 'Start using app'
-                            : 'Continue'
+                        isSaving
+                            ? 'Saving...'
+                            : isLastStep
+                                ? 'Start using app'
+                                : 'Continue'
                     }
                     onPress={handleContinue}
-                    disabled={!canContinue}
+                    disabled={!canContinue || isSaving}
                 />
             }
         >
