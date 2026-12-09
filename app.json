@@ -1,14 +1,15 @@
 {
   "expo": {
     "name": "Bike-Maintenance-Log",
-    "slug": "Bike-Maintenance-Log",
+    "slug": "bike-maintenance-log",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "Bike-Maintenance-Log",
+    "scheme": "bikemaintenancelog",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "icon": "./assets/expo.icon"
+      "icon": "./assets/expo.icon",
+      "bundleIdentifier": "com.anonymous.bikemaintenancelog"
     },
     "android": {
       "adaptiveIcon": {
@@ -18,7 +19,7 @@
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "com.anonymous.Bike-Maintenance-Log"
+      "package": "com.anonymous.bikemaintenancelog"
     },
     "web": {
       "output": "server",
