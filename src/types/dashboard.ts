@@ -3,13 +3,11 @@ export type Bicycle = {
   name: string;
   brand: string;
   model: string;
-
   totalMileageKm: number;
   imageUri: string | null;
 
   serialNumber?: string;
   purchasedAt?: string;
-  purchasePrice?: number;
   notes?: string;
 };
 
@@ -20,7 +18,6 @@ export type BicycleUpdateInput = Pick<
     | 'model'
     | 'serialNumber'
     | 'purchasedAt'
-    | 'purchasePrice'
     | 'notes'
 >;
 

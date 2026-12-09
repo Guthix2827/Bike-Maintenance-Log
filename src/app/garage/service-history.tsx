@@ -33,7 +33,6 @@ import {
 } from '@/types/garage';
 
 import { colors, spacing } from '@/theme';
-import {currencyConfig} from "@/config/currency";
 
 type HistoryFilter =
     | 'all'
@@ -54,16 +53,6 @@ export default function ServiceHistoryScreen() {
             filter === 'all' ||
             record.type === filter,
     );
-
-    const totalCost = history.reduce(
-        (total, record) =>
-            total + (record.cost ?? 0),
-        0,
-    );
-
-    const unknownCosts = history.filter(
-        (record) => record.cost === null,
-    ).length;
 
     const repairCount = history.filter(
         (record) => record.type === 'repair',
@@ -102,24 +91,15 @@ export default function ServiceHistoryScreen() {
 
             <Card style={styles.summary}>
                 <AppText color={colors.textSecondary}>
-                    Total recorded service costs
+                    Total service records
                 </AppText>
 
                 <AppText
                     variant="display"
                     color={colors.primary}
                 >
-                    ${currencyConfig.symbol}{totalCost.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2,})}
+                    {history.length}
                 </AppText>
-
-                {unknownCosts > 0 && (
-                    <AppText
-                        variant="caption"
-                        color={colors.textSecondary}
-                    >
-                        {unknownCosts} record(s) with unknown cost
-                    </AppText>
-                )}
 
                 <View style={styles.divider} />
 

@@ -333,7 +333,7 @@ const styles = StyleSheet.create({
     },
 
     divider: {
-        height: 1,
+        height: StyleSheet.hairlineWidth,
         backgroundColor: colors.border,
     },
 

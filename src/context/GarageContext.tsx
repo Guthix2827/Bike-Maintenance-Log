@@ -99,13 +99,6 @@ function validBicycleUpdate(
                 isValidDate(input.purchasedAt) &&
                 input.purchasedAt <= getTodayDate()
             )
-        ) &&
-        (
-            input.purchasePrice === undefined ||
-            (
-                Number.isFinite(input.purchasePrice) &&
-                input.purchasePrice >= 0
-            )
         )
     );
 }
@@ -192,13 +185,6 @@ function garageReducer(
                     previousComponent.installedAtKm !== null &&
                     input.replacedAtKm <
                     previousComponent.installedAtKm
-                ) ||
-                (
-                    input.cost !== null &&
-                    (
-                        !Number.isFinite(input.cost) ||
-                        input.cost < 0
-                    )
                 )
             ) {
                 return state;
@@ -223,7 +209,6 @@ function garageReducer(
                         replacedAt: input.replacedAt,
                         replacedAtKm: input.replacedAtKm,
                         method: input.method,
-                        cost: input.cost,
                         notes: input.notes,
                     },
                     ...state.replacementHistory,
@@ -274,7 +259,6 @@ function garageReducer(
                         input.serialNumber?.trim() || undefined,
 
                     purchasedAt: input.purchasedAt,
-                    purchasePrice: input.purchasePrice,
 
                     notes:
                         input.notes?.trim() || undefined,

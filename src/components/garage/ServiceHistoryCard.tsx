@@ -17,7 +17,6 @@ import {
 } from '@/types/garage';
 
 import { colors, spacing, radius } from '@/theme';
-import {currencyConfig} from "@/config/currency";
 
 type ServiceHistoryCardProps = {
     record: ServiceHistoryEntry;
@@ -64,15 +63,6 @@ export function ServiceHistoryCard({
                         {formatDate(record.date)}
                     </AppText>
                 </View>
-
-                <AppText variant="label">
-                    {record.cost === null
-                        ? 'Unknown'
-                        : record.cost === 0
-                            ? 'Free'
-                            : `${currencyConfig.symbol}${record.cost.toFixed(2)}`
-                    }
-                </AppText>
             </View>
 
             <View style={styles.divider} />

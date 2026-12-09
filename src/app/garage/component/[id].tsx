@@ -3,6 +3,7 @@ import {
     StyleSheet,
     Pressable,
 } from 'react-native';
+import { useState } from 'react';
 
 import {
     ServiceHistoryCard,
@@ -41,7 +42,7 @@ import {
 } from '@/types/garage';
 
 import { colors, spacing, radius } from '@/theme';
-import {currencyConfig} from "@/config/currency";
+import {ReplacementHistoryCard} from "@/components/garage/ReplacementHistoryCard";
 
 const componentIcons: Record<ComponentId, LucideIcon> = {
     'front-brakes': Disc,
@@ -52,6 +53,10 @@ const componentIcons: Record<ComponentId, LucideIcon> = {
     battery: BatteryCharging,
 };
 
+type HistoryTab = 'service' | 'replacement';
+
+const HISTORY_PAGE_SIZE = 5;
+
 export default function ComponentDetailsScreen() {
     const router = useRouter();
 
@@ -60,6 +65,17 @@ export default function ComponentDetailsScreen() {
     }>();
 
     const { garage } = useGarage();
+
+    const [historyTab, setHistoryTab] =
+        useState<HistoryTab>('service');
+
+    const [visibleCount, setVisibleCount] =
+        useState(HISTORY_PAGE_SIZE);
+
+    const changeHistoryTab = (tab: HistoryTab) => {
+        setHistoryTab(tab);
+        setVisibleCount(HISTORY_PAGE_SIZE);
+    };
 
     const component = garage.components.find(
         (item) => item.id === id,
@@ -96,10 +112,21 @@ export default function ComponentDetailsScreen() {
                 record.type !== 'replacement',
         );
 
-    const history = garage.replacementHistory.filter(
-        (record) =>
-            record.componentId === component.id,
-    );
+    const history = garage.replacementHistory
+        .filter(
+            (record) =>
+                record.componentId === component.id,
+        )
+        .sort(
+            (a, b) =>
+                b.replacedAt.localeCompare(a.replacedAt) ||
+                b.replacedAtKm - a.replacedAtKm,
+        );
+
+    const activeHistoryLength =
+        historyTab === 'service'
+            ? serviceHistory.length
+            : history.length;
 
     const openEditor = (
         mode: 'edit' | 'replace',
@@ -281,135 +308,135 @@ export default function ComponentDetailsScreen() {
 
             <View style={styles.section}>
                 <AppText variant="h2">
-                    Repairs & maintenance
+                    History
                 </AppText>
 
-                {serviceHistory.length === 0 ? (
-                    <Card style={styles.empty}>
-                        <Wrench
-                            size={32}
-                            color={colors.textMuted}
-                        />
-
-                        <AppText variant="h3">
-                            No service records
-                        </AppText>
-
+                <View style={styles.historyTabs}>
+                    <Pressable
+                        style={[
+                            styles.historyTab,
+                            historyTab === 'service' &&
+                            styles.historyTabActive,
+                        ]}
+                        onPress={() => changeHistoryTab('service')}
+                        accessibilityRole="tab"
+                        accessibilityState={{
+                            selected: historyTab === 'service',
+                        }}
+                    >
                         <AppText
-                            color={colors.textSecondary}
-                            style={styles.centered}
+                            variant="label"
+                            color={
+                                historyTab === 'service'
+                                    ? colors.primary
+                                    : colors.textSecondary
+                            }
+                            style={styles.historyTabText}
                         >
-                            Repairs and maintenance performed
-                            on this component will appear here.
+                            Repairs & maintenance
                         </AppText>
-                    </Card>
-                ) : (
-                    serviceHistory.map((record) => (
-                        <ServiceHistoryCard
-                            key={record.id}
-                            record={record}
-                            componentName={component.name}
-                        />
-                    ))
-                )}
-            </View>
+                    </Pressable>
 
-            <View style={styles.section}>
-                <AppText variant="h2">
-                    Replacement history
-                </AppText>
-
-                {history.length === 0 ? (
-                    <Card style={styles.empty}>
-                        <History
-                            size={32}
-                            color={colors.textMuted}
-                        />
-
-                        <AppText variant="h3">
-                            No replacements yet
-                        </AppText>
-
+                    <Pressable
+                        style={[
+                            styles.historyTab,
+                            historyTab === 'replacement' &&
+                            styles.historyTabActive,
+                        ]}
+                        onPress={() => changeHistoryTab('replacement')}
+                        accessibilityRole="tab"
+                        accessibilityState={{
+                            selected: historyTab === 'replacement',
+                        }}
+                    >
                         <AppText
-                            color={colors.textSecondary}
-                            style={styles.centered}
+                            variant="label"
+                            color={
+                                historyTab === 'replacement'
+                                    ? colors.primary
+                                    : colors.textSecondary
+                            }
+                            style={styles.historyTabText}
                         >
-                            Previous components will appear
-                            here after recording a replacement.
+                            Replacements
                         </AppText>
-                    </Card>
-                ) : (
-                    history.map((record) => (
-                        <Card
-                            key={record.id}
-                            style={styles.card}
-                        >
-                            <View style={styles.historyHeader}>
-                                <History
-                                    size={22}
-                                    color={colors.primary}
-                                />
+                    </Pressable>
+                </View>
 
-                                <View style={styles.flex}>
-                                    <AppText variant="h3">
-                                        Component replaced
-                                    </AppText>
-
-                                    <AppText
-                                        variant="caption"
-                                        color={colors.textSecondary}
-                                    >
-                                        {formatDate(record.replacedAt)}
-                                    </AppText>
-                                </View>
-
-                                {record.cost !== null && (
-                                    <AppText variant="h3">
-                                        ${currencyConfig.symbol}{record.cost.toFixed(2)}
-                                    </AppText>
-                                )}
-                            </View>
-
-                            <View style={styles.divider} />
-
-                            <InfoRow
-                                label="Previous installation"
-                                value={formatDate(
-                                    record.previousComponent.installedAt,
-                                )}
+                {historyTab === 'service' ? (
+                    serviceHistory.length === 0 ? (
+                        <Card style={styles.empty}>
+                            <Wrench
+                                size={32}
+                                color={colors.textMuted}
                             />
 
-                            <InfoRow
-                                label="Distance in service"
-                                value={formatKm(
-                                    getComponentKm(
-                                        record.previousComponent,
-                                        record.replacedAtKm,
-                                    ),
-                                )}
-                            />
+                            <AppText variant="h3">
+                                No service records
+                            </AppText>
 
-                            <InfoRow
-                                label="Replaced at"
-                                value={formatKm(record.replacedAtKm)}
-                            />
-
-                            <InfoRow
-                                label="Installed by"
-                                value={
-                                    record.method === 'self'
-                                        ? 'Self-installed'
-                                        : 'Repair shop'
-                                }
-                            />
-
-                            {record.notes && (
-                                <AppText color={colors.textSecondary}>
-                                    {record.notes}
-                                </AppText>
-                            )}
+                            <AppText
+                                color={colors.textSecondary}
+                                style={styles.centered}
+                            >
+                                Repairs and maintenance performed
+                                on this component will appear here.
+                            </AppText>
                         </Card>
-                    ))
+                    ) : (
+                        serviceHistory
+                            .slice(0, visibleCount)
+                            .map((record) => (
+                                <ServiceHistoryCard
+                                    key={record.id}
+                                    record={record}
+                                    componentName={component.name}
+                                />
+                            ))
+                    )
+                ) : (
+                    history.length === 0 ? (
+                        <Card style={styles.empty}>
+                            <History
+                                size={32}
+                                color={colors.textMuted}
+                            />
+
+                            <AppText variant="h3">
+                                No replacements yet
+                            </AppText>
+
+                            <AppText
+                                color={colors.textSecondary}
+                                style={styles.centered}
+                            >
+                                Previous components will appear
+                                here after recording a replacement.
+                            </AppText>
+                        </Card>
+                    ) : (
+                        history
+                            .slice(0, visibleCount)
+                            .map((record) => (
+                                <ReplacementHistoryCard
+                                    key={record.id}
+                                    record={record}
+                                />
+                            ))
+                    )
+                )}
+
+                {activeHistoryLength > visibleCount && (
+                    <AppButton
+                        title="Load more"
+                        variant="secondary"
+                        onPress={() =>
+                            setVisibleCount(
+                                (previous) =>
+                                    previous + HISTORY_PAGE_SIZE,
+                            )
+                        }
+                    />
                 )}
             </View>
         </Screen>
@@ -478,9 +505,29 @@ const styles = StyleSheet.create({
         textAlign: 'center',
     },
 
-    historyHeader: {
+    historyTabs: {
         flexDirection: 'row',
+        backgroundColor: colors.surface,
+        borderRadius: radius.md,
+        padding: spacing.xs,
+        gap: spacing.xs,
+    },
+
+    historyTab: {
+        flex: 1,
+        minHeight: 48,
         alignItems: 'center',
-        gap: spacing.md,
+        justifyContent: 'center',
+        paddingHorizontal: spacing.sm,
+        paddingVertical: spacing.sm,
+        borderRadius: radius.sm,
+    },
+
+    historyTabActive: {
+        backgroundColor: colors.primaryMuted,
+    },
+
+    historyTabText: {
+        textAlign: 'center',
     },
 });

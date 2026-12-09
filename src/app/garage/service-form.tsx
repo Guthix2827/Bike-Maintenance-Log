@@ -38,7 +38,6 @@ import {
 } from '@/types/garage';
 
 import { colors, spacing, radius } from '@/theme';
-import {currencyConfig} from "@/config/currency";
 
 type FormServiceType =
     | ServiceType
@@ -68,7 +67,6 @@ export default function ServiceFormScreen() {
     const [description, setDescription] = useState('');
     const [date, setDate] = useState(getTodayDate);
     const [km, setKm] = useState(String(totalKm));
-    const [cost, setCost] = useState('');
     const [notes, setNotes] = useState('');
 
     const [method, setMethod] =
@@ -184,26 +182,6 @@ export default function ServiceFormScreen() {
             return;
         }
 
-        const serviceCost =
-            cost.trim() === ''
-                ? null
-                : Number(cost.replace(',', '.'));
-
-        if (
-            serviceCost !== null &&
-            (
-                !Number.isFinite(serviceCost) ||
-                serviceCost < 0
-            )
-        ) {
-            Alert.alert(
-                'Invalid cost',
-                'Enter a valid non-negative cost.',
-            );
-
-            return;
-        }
-
         const saved = addService({
             type,
             componentId,
@@ -211,7 +189,6 @@ export default function ServiceFormScreen() {
             servicedAt: date,
             servicedAtKm: serviceKm,
             method,
-            cost: serviceCost,
             notes: notes.trim() || undefined,
         });
 
@@ -373,15 +350,6 @@ export default function ServiceFormScreen() {
                             ))}
                         </View>
                     </View>
-
-                    <FormField
-                        label={`Service cost (${currencyConfig.symbol})`}
-                        value={cost}
-                        onChangeText={setCost}
-                        keyboardType="decimal-pad"
-                        placeholder="Optional"
-                        hint="Leave empty if unknown, or enter 0 if free."
-                    />
 
                     <FormField
                         label="Notes"

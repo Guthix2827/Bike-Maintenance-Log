@@ -39,7 +39,6 @@ export type ReplacementRecord = {
     replacedAtKm: number;
 
     method: InstallationMethod;
-    cost: number | null;
     notes?: string;
 };
 
@@ -48,7 +47,6 @@ export type ReplacementInput = {
     replacedAt: string;
     replacedAtKm: number;
     method: InstallationMethod;
-    cost: number | null;
     notes?: string;
 };
 
@@ -78,7 +76,6 @@ export type ServiceInput = {
     servicedAtKm: number;
 
     method: InstallationMethod;
-    cost: number | null;
 
     notes?: string;
 };
@@ -99,7 +96,6 @@ export type ServiceHistoryEntry = {
     km: number;
 
     method: InstallationMethod;
-    cost: number | null;
 
     notes?: string;
 };
@@ -194,7 +190,6 @@ export function getServiceHistory(
             date: record.replacedAt,
             km: record.replacedAtKm,
             method: record.method,
-            cost: record.cost,
             notes: record.notes,
         }));
 
@@ -207,7 +202,6 @@ export function getServiceHistory(
             date: record.servicedAt,
             km: record.servicedAtKm,
             method: record.method,
-            cost: record.cost,
             notes: record.notes,
         }));
 
@@ -245,13 +239,6 @@ export function isValidService(
         input.servicedAt <= getTodayDate() &&
         Number.isFinite(input.servicedAtKm) &&
         input.servicedAtKm >= 0 &&
-        input.servicedAtKm <= garage.bicycle.totalMileageKm &&
-        (
-            input.cost === null ||
-            (
-                Number.isFinite(input.cost) &&
-                input.cost >= 0
-            )
-        )
+        input.servicedAtKm <= garage.bicycle.totalMileageKm
     );
 }

@@ -7,7 +7,6 @@ import { Card } from '@/components/ui/Card';
 import { AppText } from '@/components/ui/AppText';
 import { colors, spacing, radius } from '@/theme';
 import type { Bicycle } from '@/types/dashboard';
-import {currencyConfig} from "@/config/currency";
 
 type BicycleOverviewProps = {
     bicycle: Bicycle;
@@ -24,11 +23,6 @@ export function BicycleOverview({
     ]
         .filter((value) => value.trim() !== '')
         .join(' · ');
-
-    const hasPurchaseInformation =
-        bicycle.purchasedAt !== undefined ||
-        bicycle.purchasePrice !== undefined ||
-        Boolean(bicycle.serialNumber);
 
     return (
         <Card style={styles.card}>
@@ -84,40 +78,6 @@ export function BicycleOverview({
                     </AppText>
                 </Pressable>
             </View>
-
-            {hasPurchaseInformation && (
-                <>
-                    <View style={styles.divider} />
-
-                    <View style={styles.details}>
-                        {bicycle.purchasedAt && (
-                            <InfoRow
-                                label="Purchased on"
-                                value={formatDate(
-                                    bicycle.purchasedAt,
-                                )}
-                            />
-                        )}
-
-                        {bicycle.purchasePrice !== undefined && (
-                            <InfoRow
-                                label="Purchase price"
-                                value={`
-                                    ${currencyConfig.symbol}
-                                    ${bicycle.purchasePrice.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2,})}
-                                `}
-                            />
-                        )}
-
-                        {bicycle.serialNumber && (
-                            <InfoRow
-                                label="Serial number"
-                                value={bicycle.serialNumber}
-                            />
-                        )}
-                    </View>
-                </>
-            )}
 
             {bicycle.notes && (
                 <>

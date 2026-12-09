@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { currencyConfig } from '@/config/currency';
 import { DateField } from '@/components/ui/DateField';
 import {
     View,
@@ -136,8 +135,6 @@ function ComponentForm({
         replacing ? '' : component.notes ?? '',
     );
 
-    const [cost, setCost] = useState('');
-
     const [method, setMethod] =
         useState<InstallationMethod>('self');
 
@@ -226,26 +223,6 @@ function ComponentForm({
             return;
         }
 
-        const replacementCost =
-            cost.trim() === ''
-                ? null
-                : parseNumber(cost);
-
-        if (
-            replacementCost !== null &&
-            (
-                !Number.isFinite(replacementCost) ||
-                replacementCost < 0
-            )
-        ) {
-            Alert.alert(
-                'Invalid cost',
-                'Enter a valid non-negative cost.',
-            );
-
-            return;
-        }
-
         const updatedComponent: BikeComponent = {
             id: component.id,
             name: component.name,
@@ -283,7 +260,6 @@ function ComponentForm({
                 replacedAt: installationDate,
                 replacedAtKm: installationKm,
                 method,
-                cost: replacementCost,
                 notes: notes.trim() || undefined,
             });
         } else {
@@ -487,14 +463,6 @@ function ComponentForm({
                             </Pressable>
                         ))}
                     </View>
-
-                    <FormField
-                        label={`Replacement cost (${currencyConfig.symbol})`}
-                        value={cost}
-                        onChangeText={setCost}
-                        keyboardType="decimal-pad"
-                        placeholder="Optional"
-                    />
                 </View>
             )}
 

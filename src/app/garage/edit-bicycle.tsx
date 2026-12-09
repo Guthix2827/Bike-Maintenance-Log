@@ -30,7 +30,6 @@ import {
 } from '@/types/garage';
 
 import { colors, spacing, radius } from '@/theme';
-import {currencyConfig} from "@/config/currency";
 
 export default function EditBicycleScreen() {
     const router = useRouter();
@@ -48,10 +47,6 @@ export default function EditBicycleScreen() {
 
     const [purchaseDate, setPurchaseDate] = useState(
         bicycle.purchasedAt ?? '',
-    );
-
-    const [purchasePrice, setPurchasePrice] = useState(
-        bicycle.purchasePrice?.toString() ?? '',
     );
 
     const [notes, setNotes] = useState(
@@ -83,28 +78,6 @@ export default function EditBicycleScreen() {
             return;
         }
 
-        const price =
-            purchasePrice.trim() === ''
-                ? undefined
-                : Number(
-                    purchasePrice.replace(',', '.'),
-                );
-
-        if (
-            price !== undefined &&
-            (
-                !Number.isFinite(price) ||
-                price < 0
-            )
-        ) {
-            Alert.alert(
-                'Invalid purchase price',
-                'Enter a valid non-negative price.',
-            );
-
-            return;
-        }
-
         const saved = updateBicycle({
             name: name.trim(),
             brand: brand.trim(),
@@ -115,8 +88,6 @@ export default function EditBicycleScreen() {
 
             purchasedAt:
                 purchaseDate || undefined,
-
-            purchasePrice: price,
 
             notes:
                 notes.trim() || undefined,
@@ -221,15 +192,6 @@ export default function EditBicycleScreen() {
                     onChange={setPurchaseDate}
                     maximumDate={new Date()}
                     clearable
-                />
-
-                <FormField
-                    label={`Purchase price (${currencyConfig.symbol})`}
-                    value={purchasePrice}
-                    onChangeText={setPurchasePrice}
-                    keyboardType="decimal-pad"
-                    placeholder="Optional"
-                    hint="Original purchase price of the bicycle."
                 />
             </View>
 
