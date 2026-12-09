@@ -28,9 +28,9 @@ The current prototype tracks front and rear brakes, front and rear wheels, motor
 
 ### Repairs and preventive maintenance
 
-Not every service requires a replacement. Riders can record repairs and routine maintenance separately, including the date, mileage, description, cost, notes and whether the work was performed personally or by a repair shop.
+Not every service requires a replacement. Riders can record repairs and routine maintenance separately, including the date, mileage, description, notes and whether the work was performed personally or by a repair shop.
 
-Future maintenance reminders will help riders identify components that need inspection or servicing. These reminders will support, rather than guarantee, safe riding.
+Mileage-based maintenance reminders use configurable component intervals and a warning percentage to identify when inspections are approaching or due. Reminders are derived from installation mileage and current bicycle mileage; recording a replacement starts a new component lifecycle. These reminders support, rather than guarantee, safe riding.
 
 ### Expenses and financial records
 
@@ -38,7 +38,7 @@ Delivery work involves recurring expenses, from replacement brake pads and tires
 
 An important design goal is to avoid counting the same purchase twice. For example, buying brake pads for ₪80 and installing them personally should result in an expense of ₪80, not two separate charges. If a shop subsequently charges ₪40 for installation, the combined expense should be ₪120.
 
-Garage and expense records are currently independent; linking them safely is the next development milestone. Receipt attachments and annual PDF reports are planned to make it easier to organize financial records for accountant review. The application is not accounting or tax advice.
+Garage and expense records are intentionally independent. The Garage records mechanical events, while Expenses is the sole source of financial records. Service and replacement records do not automatically create expenses. Receipt attachments and annual PDF reports are planned to make it easier to organize financial records for accountant review. The application is not accounting or tax advice.
 
 ### Offline-first design
 
@@ -52,14 +52,17 @@ The project is a functional development prototype, not a production-ready applic
 
 Implemented features:
 
-- Home dashboard with bicycle overview, mileage and quick actions; maintenance indicators are still prototype data.
+- Home dashboard with bicycle overview, mileage, quick actions and mileage-based maintenance reminders.
 - Single-bicycle Garage with editable bicycle information and mileage tracking.
 - Component installation records, specifications and replacement history.
 - Repair and maintenance recording with combined service history.
 - Annual expense totals, year navigation and month-grouped transaction history.
 - Manual expense creation, editing and deletion with confirmation.
 - Reusable form controls, native date selection and optional sticky form footers.
-- Configurable currency and development expense mock data.
+- Environment-configured currency and development expense mock data.
+- Application settings with editable maintenance intervals, warning threshold and restore defaults.
+- About screen with application version and source code link.
+- Searchable offline application and third-party license viewer with automated license collection.
 
 Receipt controls and unfinished screens are placeholders. Android is the current testing platform; iOS support is intended but not yet verified.
 
@@ -72,6 +75,7 @@ Receipt controls and unfinished screens are placeholders. Android is the current
 | Navigation | Expo Router |
 | UI | React Native StyleSheet, Lucide React Native, react-native-svg |
 | State management | React Context and reducers |
+| License generation | Node.js filesystem APIs and npm lockfile |
 | Date selection | React Native Community DateTimePicker |
 | Development | Expo development client, Android emulator, scrcpy |
 | Planned local database | SQLite with Drizzle |
@@ -84,7 +88,7 @@ Install Node.js, npm, a compatible JDK, Android SDK and Android emulator. The cu
 From the repository root:
 
 ```bash
-npm install
+npm ci
 cp .env.example .env
 ```
 
@@ -108,15 +112,35 @@ Run the TypeScript check with:
 npx tsc --noEmit
 ```
 
+### Generated license registry
+
+The `postinstall` npm script generates `src/generated/licenses.json` from installed production dependencies, `package-lock.json` and the application LICENSE file. The generated registry is excluded from Git and bundled with the application for offline viewing.
+
+To regenerate it manually, run:
+
+```bash
+npm run generate:licenses
+```
+
+Regenerate after dependency changes or if installation scripts were disabled (for example, `npm ci --ignore-scripts`). The registry must exist before TypeScript checks, starting Expo or building the application. Build environments must run license generation if they skip npm lifecycle scripts.
+
+The generator reports missing license files and unknown license identifiers for review. It is an npm dependency inventory, not a complete distribution compliance audit. Native dependencies, bundled assets and additional notices must also be reviewed before release.
+
 ### Environment configuration
 
 ```dotenv
 EXPO_PUBLIC_CURRENCY_SYMBOL=$
 EXPO_PUBLIC_CURRENCY_CODE=USD
 EXPO_PUBLIC_USE_MOCK_DATA=true
+EXPO_PUBLIC_FRONT_BRAKES_REMINDER_KM=1500
+EXPO_PUBLIC_REAR_BRAKES_REMINDER_KM=2000
+EXPO_PUBLIC_FRONT_WHEEL_REMINDER_KM=4000
+EXPO_PUBLIC_REAR_WHEEL_REMINDER_KM=2500
+EXPO_PUBLIC_MOTOR_REMINDER_KM=10000
+EXPO_PUBLIC_MAINTENANCE_WARNING_PERCENT=80
 ```
 
-The mock-data flag currently controls expense seed data in development builds; the Garage still uses prototype data. Currency configuration is not exchange-rate conversion. Never put secrets in `EXPO_PUBLIC_` variables.
+The mock-data flag currently controls expense seed data in development builds; the Garage still uses prototype data. Maintenance environment variables provide initial defaults that can be customized in Settings during the current session. Currency configuration is not exchange-rate conversion. Never put secrets in `EXPO_PUBLIC_` variables.
 
 ## Optional Linux development workflow
 
@@ -223,12 +247,15 @@ The `bike-dev` alias replaces the original `ebike-dev` shortcut to match the ren
 src/
   app/          Expo Router screens and navigation
   components/   Shared UI and feature components
-  config/       Environment-based configuration
+  config/       Application configuration and license registry access
   constants/    Feature constants
-  context/      Garage and expense state providers
+  context/      Settings, Garage and expense state providers
+  generated/    Generated license registry (not tracked in Git)
   mocks/        Development seed data
   theme/        Colors, spacing and typography
   types/        Domain models and helper functions
+scripts/
+  generate-licenses.mjs  Third-party license collection
 ```
 
 ## Development roadmap
@@ -239,14 +266,15 @@ src/
 - [x] Component lifecycle and replacement history
 - [x] Repair and maintenance recording
 - [x] Annual expense history and manual expense management
-- [ ] Integrate Garage and Expenses
-- [ ] Define linked-record editing and deletion behavior
-- [ ] Spare parts inventory
-- [ ] Maintenance reminders and application settings
+- [x] Independent Garage and expense records
+- [x] Mileage-based maintenance reminders and application settings
+- [x] Offline application and third-party license viewer
+- [ ] First-launch onboarding for currency and maintenance preferences
 
 ### Local storage and reporting
 
 - [ ] SQLite persistence and schema migrations
+- [ ] Persist application preferences and onboarding completion
 - [ ] Receipt and invoice photo attachments
 - [ ] Persistent reminders and notifications
 - [ ] Annual expense reports and PDF export
@@ -258,6 +286,7 @@ src/
 - [ ] Accessibility, keyboard and small-screen testing
 - [ ] Android release testing and iOS validation
 - [ ] Privacy, error handling and recovery review
+- [ ] Third-party license and native dependency compliance review
 
 ### Optional cloud services
 
@@ -270,4 +299,4 @@ The application is intended to remain usable without a server. Transaction histo
 
 ## License
 
-Bike Maintenance Log is a source-available educational and portfolio project. It is not licensed as open-source software under the Open Source Initiative definition. See [LICENSE](LICENSE) for permissions and restrictions. Third-party dependencies remain subject to their respective licenses.
+Bike Maintenance Log is a source-available educational and portfolio project. It is not licensed as open-source software under the Open Source Initiative definition. See [LICENSE](LICENSE) for permissions and restrictions. Third-party dependencies remain subject to their respective licenses. The application includes an offline license viewer under Settings → About → Licenses. See the generated license registry instructions above for development setup.
