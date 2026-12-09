@@ -25,14 +25,6 @@ export const mockDashboard: DashboardData = {
       status: 'overdue',
     },
     {
-      id: 'maintenance-002',
-      bicycleId: 'bike-001',
-      name: 'Chain lubrication',
-      description: 'Due in 120 km',
-      progress: 76,
-      status: 'due-soon',
-    },
-    {
       id: 'maintenance-003',
       bicycleId: 'bike-001',
       name: 'Rear tire',

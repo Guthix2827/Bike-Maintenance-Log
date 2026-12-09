@@ -96,14 +96,6 @@ export const mockExpenses: Expense[] = [
         paymentMethod: 'card',
     }),
 
-    createMockExpense('expense-009', {
-        description: 'Chain lubricant',
-        category: 'maintenance',
-        amountMinor: 3500,
-        date: '2026-07-12',
-        paymentMethod: 'cash',
-    }),
-
     createMockExpense('expense-010', {
         description: 'Front tire',
         category: 'parts',

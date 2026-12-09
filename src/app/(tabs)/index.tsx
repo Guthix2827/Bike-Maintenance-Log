@@ -2,21 +2,26 @@ import { useGarage } from '@/context/GarageContext';
 import { View, StyleSheet, Pressable, Alert } from 'react-native';
 import { useRouter } from 'expo-router';
 import {
-    Bike,
     Bell,
     Plus,
     Wallet,
     Wrench,
     Receipt,
     PackagePlus,
-    ChevronRight,
-    Link, Disc3,
+    ChevronRight
 } from 'lucide-react-native';
+
+import {
+    getMaintenanceReminders,
+} from '@/types/maintenance';
+
+import {
+    MaintenanceReminderCard,
+} from '@/components/maintenance/MaintenanceReminderCard';
 
 import { Screen } from '@/components/ui/Screen';
 import { Card } from '@/components/ui/Card';
 import { AppText } from '@/components/ui/AppText';
-import { ProgressBar } from '@/components/ui/ProgressBar';
 import { useExpenses } from '@/context/ExpenseContext';
 
 import {
@@ -26,7 +31,6 @@ import {
 } from '@/types/expense';
 
 import { colors, spacing, radius } from '@/theme';
-import { mockDashboard } from '@/mocks/dashboard';
 
 export default function HomeScreen() {
     const router = useRouter();
@@ -34,7 +38,7 @@ export default function HomeScreen() {
     const { garage } = useGarage();
     const { bicycle } = garage;
 
-    const { maintenance } = mockDashboard;
+    const maintenance = getMaintenanceReminders(garage);
 
     const { expenses } = useExpenses();
 
@@ -46,9 +50,10 @@ export default function HomeScreen() {
     );
 
     const upcomingMaintenance = maintenance.filter(
-        (item) => item.status !== 'good',
+        (item) =>
+            item.status === 'due-soon' ||
+            item.status === 'due',
     );
-
     const placeholder = (action: string) => {
         Alert.alert(action, 'This feature will be implemented soon.');
     };
@@ -167,7 +172,7 @@ export default function HomeScreen() {
                     </AppText>
 
                     <AppText variant="metric">
-                        {upcomingMaintenance.length} due
+                        {upcomingMaintenance.length}
                     </AppText>
 
                     <AppText
@@ -179,76 +184,26 @@ export default function HomeScreen() {
                 </Card>
             </View>
 
-            {/* Upcoming maintenance */}
+            {/* Maintenance reminders */}
             <View style={styles.section}>
-                <View style={styles.sectionHeader}>
-                    <AppText variant="h3">
-                        Upcoming maintenance
-                    </AppText>
+                <AppText variant="h3">
+                    Maintenance reminders
+                </AppText>
 
-                    <Pressable
-                        onPress={() => router.push('/garage')}
-                        style={styles.sectionLink}
-                        accessibilityRole="button"
-                    >
-                        <AppText variant="label" color={colors.primary}>
-                            View all
-                        </AppText>
-                    </Pressable>
-                </View>
-
-                <Card style={styles.maintenanceCard}>
-                    {upcomingMaintenance.map((item, index) => {
-                        const overdue = item.status === 'overdue';
-
-                        const statusColor = overdue
-                            ? colors.danger
-                            : colors.warning;
-
-                        const Icon = overdue ? Disc3 : Link;
-
-                        return (
-                            <View key={item.id}>
-                                {index > 0 && (
-                                    <View style={styles.maintenanceDivider} />
-                                )}
-
-                                <View style={styles.maintenanceRow}>
-                                    <View
-                                        style={[
-                                            styles.maintenanceIcon,
-                                            {
-                                                backgroundColor: overdue
-                                                    ? colors.dangerMuted
-                                                    : colors.warningMuted,
-                                            },
-                                        ]}
-                                    >
-                                        <Icon size={22} color={statusColor} />
-                                    </View>
-
-                                    <View style={styles.maintenanceDetails}>
-                                        <AppText variant="h3">
-                                            {item.name}
-                                        </AppText>
-
-                                        <AppText
-                                            variant="caption"
-                                            color={statusColor}
-                                        >
-                                            {item.description}
-                                        </AppText>
-
-                                        <ProgressBar
-                                            progress={item.progress}
-                                            color={statusColor}
-                                        />
-                                    </View>
-                                </View>
-                            </View>
-                        );
-                    })}
-                </Card>
+                {maintenance.map((reminder) => (
+                    <MaintenanceReminderCard
+                        key={reminder.componentId}
+                        reminder={reminder}
+                        onPress={() =>
+                            router.push({
+                                pathname: '/maintenance/[id]',
+                                params: {
+                                    id: reminder.componentId,
+                                },
+                            })
+                        }
+                    />
+                ))}
             </View>
 
             {/* Quick actions */}
@@ -259,7 +214,6 @@ export default function HomeScreen() {
                     {[
                         { label: 'Expense', icon: Receipt },
                         { label: 'Repair', icon: Wrench },
-                        { label: 'Part', icon: PackagePlus },
                     ].map(({ label, icon: Icon }) => (
                         <Pressable
                             key={label}
@@ -368,47 +322,6 @@ const styles = StyleSheet.create({
 
     section: {
         gap: spacing.md,
-    },
-
-    sectionHeader: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        gap: spacing.sm,
-    },
-
-    sectionLink: {
-        minHeight: 48,
-        justifyContent: 'center',
-    },
-
-    maintenanceCard: {
-        padding: spacing.md,
-    },
-
-    maintenanceRow: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: spacing.md,
-    },
-
-    maintenanceIcon: {
-        width: 44,
-        height: 44,
-        borderRadius: radius.md,
-        alignItems: 'center',
-        justifyContent: 'center',
-    },
-
-    maintenanceDetails: {
-        flex: 1,
-        gap: spacing.xs,
-    },
-
-    maintenanceDivider: {
-        height: 1,
-        backgroundColor: colors.divider,
-        marginVertical: spacing.md,
     },
 
     actionsRow: {
