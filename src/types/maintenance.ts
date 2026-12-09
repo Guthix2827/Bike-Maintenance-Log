@@ -1,7 +1,10 @@
-import {
-    maintenanceConfig,
-    type MaintenanceComponentId,
+import type {
+    MaintenanceComponentId,
 } from '@/config/maintenance';
+
+import type {
+    MaintenanceSettings,
+} from './settings';
 
 import {
     getComponentKm,
@@ -37,6 +40,7 @@ export type MaintenanceReminder = {
 
 export function getMaintenanceStatus(
     progress: number | null,
+    warningPercent: number,
 ): MaintenanceReminderStatus {
     if (progress === null) {
         return 'unknown';
@@ -46,7 +50,7 @@ export function getMaintenanceStatus(
         return 'due';
     }
 
-    if (progress >= maintenanceConfig.warningPercent) {
+    if (progress >= warningPercent) {
         return 'due-soon';
     }
 
@@ -56,13 +60,14 @@ export function getMaintenanceStatus(
 export function getMaintenanceReminder(
     component: BikeComponent,
     totalMileageKm: number,
+    settings: MaintenanceSettings,
 ): MaintenanceReminder | null {
     if (component.id === 'battery') {
         return null;
     }
 
     const intervalKm =
-        maintenanceConfig.reminderIntervals[component.id];
+        settings.reminderIntervals[component.id];
 
     const componentKm = getComponentKm(
         component,
@@ -118,18 +123,23 @@ export function getMaintenanceReminder(
                 ),
 
         progress,
-        status: getMaintenanceStatus(progress),
+        status: getMaintenanceStatus(
+            progress,
+            settings.warningPercent,
+        ),
     };
 }
 
 export function getMaintenanceReminders(
     garage: GarageData,
+    settings: MaintenanceSettings,
 ): MaintenanceReminder[] {
     return garage.components
         .map((component) =>
             getMaintenanceReminder(
                 component,
                 garage.bicycle.totalMileageKm,
+                settings,
             ),
         )
         .filter(

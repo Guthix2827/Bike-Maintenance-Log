@@ -7,9 +7,7 @@ import {
 import { StatusBar } from 'expo-status-bar';
 
 import { colors } from '@/theme';
-
-import { GarageProvider } from '@/context/GarageContext';
-import { ExpenseProvider } from '@/context/ExpenseContext';
+import { AppProviders } from '@/context/AppProviders';
 
 const automotiveTheme = {
     ...DarkTheme,
@@ -28,32 +26,30 @@ const automotiveTheme = {
 
 export default function RootLayout() {
     return (
-        <GarageProvider>
-            <ExpenseProvider>
-                <ThemeProvider value={automotiveTheme}>
-                    <StatusBar style="light" />
+        <AppProviders>
+            <ThemeProvider value={automotiveTheme}>
+                <StatusBar style="light" />
 
-                    <Stack
-                        screenOptions={{
-                            headerShown: false,
+                <Stack
+                    screenOptions={{
+                        headerShown: false,
 
-                            contentStyle: {
-                                backgroundColor:
-                                colors.background,
-                            },
+                        contentStyle: {
+                            backgroundColor:
+                            colors.background,
+                        },
+                    }}
+                >
+                    <Stack.Screen name="(tabs)" />
+
+                    <Stack.Screen
+                        name="garage/add-km"
+                        options={{
+                            presentation: 'modal',
                         }}
-                    >
-                        <Stack.Screen name="(tabs)" />
-
-                        <Stack.Screen
-                            name="garage/add-km"
-                            options={{
-                                presentation: 'modal',
-                            }}
-                        />
-                    </Stack>
-                </ThemeProvider>
-            </ExpenseProvider>
-        </GarageProvider>
+                    />
+                </Stack>
+            </ThemeProvider>
+        </AppProviders>
     );
 }

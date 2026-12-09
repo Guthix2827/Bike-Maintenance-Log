@@ -111,9 +111,7 @@ function expenseReducer(
     }
 }
 
-export function ExpenseProvider({
-                                    children,
-                                }: PropsWithChildren) {
+export function ExpenseProvider({children}: PropsWithChildren) {
     const [expenses, dispatch] = useReducer(
         expenseReducer,
         developmentConfig.useMockData

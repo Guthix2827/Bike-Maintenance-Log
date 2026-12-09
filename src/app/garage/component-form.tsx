@@ -513,9 +513,9 @@ const styles = StyleSheet.create({
     },
 
     backButton: {
-        width: 48,
+        width: 36,
         height: 48,
-        alignItems: 'center',
+        alignItems: 'flex-start',
         justifyContent: 'center',
     },
 

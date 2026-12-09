@@ -1,6 +1,7 @@
 import { useGarage } from '@/context/GarageContext';
 import { View, StyleSheet, Pressable, Alert } from 'react-native';
 import { useRouter } from 'expo-router';
+import { useSettings } from '@/context/SettingsContext';
 import {
     Bell,
     Plus,
@@ -38,7 +39,12 @@ export default function HomeScreen() {
     const { garage } = useGarage();
     const { bicycle } = garage;
 
-    const maintenance = getMaintenanceReminders(garage);
+    const { settings } = useSettings();
+
+    const maintenance = getMaintenanceReminders(
+        garage,
+        settings.maintenance,
+    );
 
     const { expenses } = useExpenses();
 
@@ -263,9 +269,9 @@ const styles = StyleSheet.create({
     },
 
     iconButton: {
-        width: 48,
+        width: 36,
         height: 48,
-        alignItems: 'center',
+        alignItems: 'flex-start',
         justifyContent: 'center',
     },
 

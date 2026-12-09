@@ -21,6 +21,7 @@ import { InfoRow } from '@/components/ui/InfoRow';
 import { ProgressBar } from '@/components/ui/ProgressBar';
 
 import { useGarage } from '@/context/GarageContext';
+import { useSettings } from '@/context/SettingsContext';
 
 import {
     getMaintenanceReminders,
@@ -49,8 +50,12 @@ export default function MaintenanceDetailsScreen() {
 
     const { garage } = useGarage();
 
-    const reminder = getMaintenanceReminders(garage)
-        .find((item) => item.componentId === id);
+    const { settings } = useSettings();
+
+    const reminder = getMaintenanceReminders(
+        garage,
+        settings.maintenance,
+    ).find((item) => item.componentId === id);
 
     if (!reminder) {
         return (
@@ -240,9 +245,9 @@ const styles = StyleSheet.create({
     },
 
     iconButton: {
-        width: 48,
+        width: 36,
         height: 48,
-        alignItems: 'center',
+        alignItems: 'flex-start',
         justifyContent: 'center',
     },
 

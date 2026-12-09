@@ -7,7 +7,7 @@ import {
 } from 'react-native';
 
 import { useRouter } from 'expo-router';
-import { X, Gauge, Check } from 'lucide-react-native';
+import { ArrowLeft, Gauge, Check } from 'lucide-react-native';
 
 import { Screen } from '@/components/ui/Screen';
 import { Card } from '@/components/ui/Card';
@@ -50,20 +50,20 @@ export default function AddKmScreen() {
     return (
         <Screen>
             <View style={styles.header}>
-                <AppText variant="h1">
-                    Add km
-                </AppText>
-
                 <Pressable
-                    style={styles.closeButton}
+                    style={styles.iconButton}
                     onPress={() => router.back()}
                     accessibilityRole="button"
-                    accessibilityLabel="Close"
+                    accessibilityLabel="Go back"
+                    hitSlop={6}
                 >
-                    <X size={24} color={colors.text} />
+                    <ArrowLeft size={24} color={colors.text} />
                 </Pressable>
-            </View>
 
+                <AppText variant="h1" style={styles.flex}>
+                    Add km
+                </AppText>
+            </View>
             <Card style={styles.currentCard}>
                 <Gauge
                     size={28}
@@ -173,13 +173,17 @@ const styles = StyleSheet.create({
     header: {
         flexDirection: 'row',
         alignItems: 'center',
-        justifyContent: 'space-between',
+        gap: spacing.sm,
     },
 
-    closeButton: {
-        width: 48,
+    flex: {
+        flex: 1,
+    },
+
+    iconButton: {
+        width: 36,
         height: 48,
-        alignItems: 'center',
+        alignItems: 'flex-start',
         justifyContent: 'center',
     },
 

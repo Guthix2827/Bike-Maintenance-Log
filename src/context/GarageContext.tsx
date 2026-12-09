@@ -271,9 +271,7 @@ function garageReducer(
     }
 }
 
-export function GarageProvider({
-                                   children,
-                               }: PropsWithChildren) {
+export function GarageProvider({children}: PropsWithChildren) {
     const [garage, dispatch] = useReducer(
         garageReducer,
         mockGarage,
