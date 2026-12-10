@@ -42,7 +42,7 @@ Reminders are estimates, not guarantees of safe riding. System notifications are
 
 The Expenses section provides annual totals, year navigation, month-grouped transactions and individual expense details. Riders can create, edit and delete expenses.
 
-Garage and financial records are intentionally independent. Buying brake pads for ₪80 and installing them personally should result in an expense of ₪80, not two charges. If a shop subsequently charges ₪40 for installation, the combined expense should be ₪120. Service and replacement records do not automatically create financial transactions.
+Garage and financial records are intentionally independent. Buying brake pads for $80 and installing them personally should result in an expense of $80, not two charges. If a shop subsequently charges $40 for installation, the combined expense should be $120. Service and replacement records do not automatically create financial transactions.
 
 Amounts are stored as integer minor units in the selected currency, including currencies with zero or three decimal places. No exchange-rate conversion or multi-currency accounting is implemented. The application is not accounting or tax advice and does not replace original receipts.
 
@@ -68,7 +68,7 @@ Local backup and restore are planned after the UI/UX redesign. Until implemented
 
 ## Current development status
 
-The project is a functional development prototype. Core workflows and local persistence have been implemented; comprehensive runtime testing and a dedicated end-to-end UI/UX redesign remain planned before release.
+The project is a functional development prototype. Core workflows and local persistence have been implemented; the full application screen redesign has been designed and approved, but its implementation and comprehensive runtime testing remain outstanding before release.
 
 Implemented features:
 
@@ -91,6 +91,16 @@ Implemented features:
 
 Android is the current development platform. Annual PDF saving has been demonstrated on the Android emulator. **Saving PDF reports on iPhone (iOS) is not implemented yet** and is deferred until cross-platform release preparation. Backup/restore remains planned; system notifications are deferred. Comprehensive testing remains outstanding.
 
+## UI/UX design
+
+The Phase 4 visual design milestone is complete. Approved interactive HTML screen prototypes and design system documentation are maintained in [docs/design/](docs/design/). See the [design README](docs/design/README.md) for the visual specifications and implementation guidelines.
+
+The redesign covers the main tabs, bicycle and component management, service history, maintenance reminders, expense forms and details, reports, settings, onboarding, privacy policy, licenses and startup error recovery.
+
+The approved design uses a light color palette, Plus Jakarta Sans typography, Noto Sans for currency symbols, and Phosphor Regular icons. The HTML prototypes may load fonts and icons from external services; the mobile application is intended to bundle these assets locally to preserve offline operation.
+
+The prototypes are design references, not production application screens. Implementation will preserve existing persistence, validation and navigation behavior wherever possible. Shared UI states and accessibility details will be finalized during implementation, with comprehensive verification in Phase 6. The privacy policy screen is designed, but the final policy text and public policy URL remain outstanding.
+
 ## Technology stack
 
 | Area | Technology |
@@ -98,7 +108,8 @@ Android is the current development platform. Annual PDF saving has been demonstr
 | Mobile application | React Native, Expo SDK 58 |
 | Language | TypeScript |
 | Navigation | Expo Router |
-| UI | React Native StyleSheet, Lucide React Native, react-native-svg |
+| UI (current implementation) | React Native StyleSheet, Lucide React Native, react-native-svg |
+| UI (approved redesign, pending implementation) | Phosphor React Native, locally bundled Plus Jakarta Sans and Noto Sans |
 | State management | React Context and state hooks |
 | Local database | Expo SQLite, Drizzle ORM |
 | Schema migrations | Drizzle Kit |
@@ -331,6 +342,8 @@ src/
 scripts/
   generate-licenses.mjs
 drizzle/        SQL migrations and migration metadata
+docs/
+  design/       Approved HTML screen prototypes and design system documentation
 ```
 
 ## Development roadmap
@@ -364,8 +377,15 @@ drizzle/        SQL migrations and migration metadata
 
 ### Phase 4 — Production UI/UX redesign
 
-- [ ] Dedicated full application redesign
+- [x] Full application screen design and approval
+- [x] Design system, typography, iconography and accessibility approach
+- [x] Document approved design references in `docs/design/`
+- [ ] Implement design tokens, bundled fonts and Phosphor icons
+- [ ] Redesign shared UI components, dialogs and loading, empty and error states
+- [ ] Implement navigation and approved screen designs
+- [ ] Add the mileage confirmation dialog and privacy policy screen
 - [ ] Accessibility, keyboard and small-screen improvements
+- [ ] TypeScript validation and removal of obsolete styling
 
 ### Phase 5 — Backup and restore
 
@@ -380,7 +400,9 @@ drizzle/        SQL migrations and migration metadata
 - [ ] Automated unit, database integration, component and end-to-end tests
 - [ ] Backup and restore integrity testing
 - [ ] Android release testing and iOS validation
-- [ ] Privacy, error handling and recovery review
+- [ ] Finalize and publish the privacy policy; review privacy, error handling and recovery
+- [ ] Verify accessibility, contrast, font scaling and screen-reader behavior
+- [ ] Verify production packaging excludes design-only artifacts
 - [ ] Third-party license and native dependency compliance review
 
 Optional future cloud backup or synchronization may be explored separately. The application is intended to remain usable without a server. Transaction history, rather than a category breakdown chart, is the primary financial view.
