@@ -25,7 +25,6 @@ export default function SettingsScreen() {
     return (
         <Screen>
             {/* Preferences */}
-
             <View style={styles.section}>
                 <SectionHeader title="Preferences" />
 
@@ -52,8 +51,23 @@ export default function SettingsScreen() {
                 </Card>
             </View>
 
-            {/* Application */}
+            {/* Data */}
+            <View style={styles.section}>
+                <SectionHeader title="Data" />
 
+                <Card style={styles.card}>
+                    <SettingsRow
+                        title="Backup and restore"
+                        description="Export or restore your application data"
+                        icon="database"
+                        onPress={() =>
+                            router.push('/settings/backup')
+                        }
+                    />
+                </Card>
+            </View>
+
+            {/* Application */}
             <View style={styles.section}>
                 <SectionHeader title="Application" />
 

@@ -1,5 +1,7 @@
 import {
+    useCallback,
     useEffect,
+    useRef,
     useState,
     type ReactNode,
 } from 'react';
@@ -8,6 +10,10 @@ import {
     StyleSheet,
     View,
 } from 'react-native';
+
+import {
+    AppReloadContext,
+} from '@/context/AppReloadContext';
 
 import * as SplashScreen from 'expo-splash-screen';
 
@@ -87,12 +93,17 @@ export function AppStartup({
     const [attempt, setAttempt] =
         useState(0);
 
+    const databaseInitialized = useRef(false);
+
     useEffect(() => {
         let active = true;
 
         async function initialize() {
             try {
-                await initializeDatabase();
+                if (!databaseInitialized.current) {
+                    await initializeDatabase();
+                    databaseInitialized.current = true;
+                }
                 const [settings, garage, expenses,] = await Promise.all([
                     getSettings(), getGarage(), getExpenses()
                 ]);
@@ -142,7 +153,7 @@ export function AppStartup({
         };
     }, [state.status]);
 
-    function retry() {
+    const reloadApplication = useCallback(() => {
         setState({
             status: 'loading',
         });
@@ -150,7 +161,7 @@ export function AppStartup({
         setAttempt(
             (current) => current + 1,
         );
-    }
+    }, []);
 
     return (
         <View style={[styles.container, { direction }]}>
@@ -160,12 +171,20 @@ export function AppStartup({
 
             {state.status === 'error' && (
                 <StartupErrorScreen
-                    onRetry={retry}
+                    onRetry={reloadApplication}
                 />
             )}
 
-            {state.status === 'ready' &&
-                children(state.data)}
+            {state.status === 'ready' && (
+                <AppReloadContext.Provider
+                    key={attempt}
+                    value={{
+                        reloadApplication,
+                    }}
+                >
+                    {children(state.data)}
+                </AppReloadContext.Provider>
+            )}
         </View>
     );
 }
