@@ -37,8 +37,5 @@ const styles = StyleSheet.create({
     },
     label: { flex: 1 },
     value: { flexShrink: 1, maxWidth: '60%', fontWeight: '500' },
-    divider: {
-        borderBottomWidth: StyleSheet.hairlineWidth,
-        borderBottomColor: colors.divider,
-    },
+    divider: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.divider },
 });

@@ -306,12 +306,6 @@ const styles = StyleSheet.create({
         borderRadius: radius.md,
     },
     historyTabActive: { backgroundColor: colors.primaryTrack },
-    historyTabText: {
-        fontSize: 12,
-        lineHeight: 17,
-        fontWeight: '400',
-        textAlign: 'center',
-        includeFontPadding: false,
-    },
+    historyTabText: { fontSize: 12, lineHeight: 17, fontWeight: '400', textAlign: 'center', includeFontPadding: false },
     historyTabTextActive: { fontWeight: '600' },
 });

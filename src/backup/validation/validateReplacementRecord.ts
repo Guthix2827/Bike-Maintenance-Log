@@ -45,6 +45,15 @@ export function validateReplacementRecord(value: unknown, path: string): BackupR
         );
     }
 
+    const previousInstalledAt = previousComponent.component.installedAt;
+    if (previousInstalledAt !== null && previousInstalledAt > replacedAt) {
+        throw new BackupValidationError(
+            'invalid-relationship',
+            'Replacement date precedes the previous installation date.',
+            `${path}.replacedAt`,
+        );
+    }
+
     return {
         id: requireNonEmptyString(record.id, `${path}.id`),
         componentId: requireNonEmptyString(record.componentId, `${path}.componentId`),

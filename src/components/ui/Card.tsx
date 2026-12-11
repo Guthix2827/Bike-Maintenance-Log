@@ -13,11 +13,6 @@ export function Card({ children, style, elevated = false, ...props }: CardProps)
 }
 
 const styles = StyleSheet.create({
-    card: {
-        backgroundColor: colors.surface,
-        borderRadius: radius.lg,
-        padding: layout.cardPadding,
-        ...shadows.card,
-    },
+    card: { backgroundColor: colors.surface, borderRadius: radius.lg, padding: layout.cardPadding, ...shadows.card },
     elevated: { ...shadows.elevated },
 });

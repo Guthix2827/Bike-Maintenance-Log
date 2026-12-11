@@ -1,13 +1,11 @@
 import Constants from 'expo-constants';
-import { Directory, File, Paths } from 'expo-file-system';
-import { BACKUP_FORMAT, BACKUP_FORMAT_VERSION, type BackupFileV1 } from '../types/backup';
-import { readBackupData } from '../repositories/backupRepository';
 import * as FileSystem from 'expo-file-system/legacy';
 import { Platform } from 'react-native';
+import { BACKUP_FORMAT, BACKUP_FORMAT_VERSION, type BackupFileV1 } from '../types/backup';
+import { readBackupData } from '../repositories/backupRepository';
 import { validateBackup } from '../validation/validateBackup';
 import { MAX_BACKUP_SIZE_BYTES } from '@/backup/config';
 
-const BACKUP_CACHE_DIRECTORY = 'backups';
 const SAF = FileSystem.StorageAccessFramework;
 let exportInProgress = false;
 
@@ -15,7 +13,6 @@ export type BackupExportResult = 'saved' | 'cancelled';
 
 export function createBackupFilename(date: Date = new Date()): string {
     const timestamp = date.toISOString().slice(0, 19).replace('T', '_').replace(/:/g, '-');
-
     return `bike-maintenance-backup-${timestamp}.json`;
 }
 
@@ -33,42 +30,6 @@ export function createBackup(date: Date = new Date()): BackupFileV1 {
         createdAt: date.toISOString(),
         data: readBackupData(),
     };
-}
-
-export function createBackupFile(): File {
-    const now = new Date();
-    const backup = createBackup(now);
-    const filename = createBackupFilename(now);
-    const content = JSON.stringify(backup, null, 2);
-    const directory = new Directory(Paths.cache, BACKUP_CACHE_DIRECTORY);
-    directory.create({ intermediates: true, idempotent: true });
-
-    const file = new File(directory, filename);
-
-    try {
-        file.create({ overwrite: true });
-        file.write(content);
-
-        if (!file.exists || file.size <= 0) {
-            throw new Error('The generated backup is empty or missing.');
-        }
-
-        return file;
-    } catch (error) {
-        deleteTemporaryBackup(file);
-
-        throw error;
-    }
-}
-
-export function deleteTemporaryBackup(file: File): void {
-    try {
-        if (file.exists) {
-            file.delete();
-        }
-    } catch (error) {
-        console.warn('Failed to delete temporary backup:', error);
-    }
 }
 
 export async function exportBackup(): Promise<BackupExportResult> {

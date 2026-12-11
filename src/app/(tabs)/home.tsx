@@ -113,12 +113,7 @@ export default function HomeScreen() {
 
 const styles = StyleSheet.create({
     bicycleCard: { gap: spacing.md },
-    bicycleHeader: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        minHeight: 48,
-        gap: spacing.sm,
-    },
+    bicycleHeader: { flexDirection: 'row', alignItems: 'center', minHeight: 48, gap: spacing.sm },
     bicycleName: { flex: 1, fontSize: 16, fontWeight: '500' },
     mileageRow: {
         flexDirection: 'row',
@@ -133,13 +128,7 @@ const styles = StyleSheet.create({
     maintenanceSection: { gap: spacing.md, marginTop: spacing.xs },
     maintenanceHeader: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
     sectionTitle: { flex: 1, minWidth: 0 },
-    attention: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        flexShrink: 1,
-        maxWidth: '50%',
-        gap: spacing.xs,
-    },
+    attention: { flexDirection: 'row', alignItems: 'center', flexShrink: 1, maxWidth: '50%', gap: spacing.xs },
     attentionText: { flexShrink: 1, fontSize: 11 },
     maintenanceCard: { paddingVertical: 0 },
     pressed: { opacity: 0.7 },

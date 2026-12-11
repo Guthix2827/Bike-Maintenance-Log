@@ -96,13 +96,7 @@ function insertBicycle(tx: GarageTransaction, input: BicycleRegistrationInput): 
     const now = Date.now();
     const row = tx
         .insert(bicycles)
-        .values({
-            ...values,
-            id: bicycleId,
-            totalMileageM,
-            createdAt: now,
-            updatedAt: now,
-        })
+        .values({ ...values, id: bicycleId, totalMileageM, createdAt: now, updatedAt: now })
         .returning()
         .get();
 
@@ -157,10 +151,7 @@ function ensureBicycle(tx: GarageTransaction): BicycleRow {
         for (const component of initialGarage.components) {
             const values = mapComponentInput(component, bicycle.totalMileageM);
             tx.update(components)
-                .set({
-                    ...values,
-                    updatedAt: Date.now(),
-                })
+                .set({ ...values, updatedAt: Date.now() })
                 .where(
                     and(
                         eq(components.bicycleId, bicycle.id),
@@ -182,10 +173,7 @@ export async function updateBicycle(input: BicycleUpdateInput): Promise<GarageDa
         const bicycle = ensureBicycle(tx);
         const row = tx
             .update(bicycles)
-            .set({
-                ...values,
-                updatedAt: Date.now(),
-            })
+            .set({ ...values, updatedAt: Date.now() })
             .where(eq(bicycles.id, bicycle.id))
             .returning()
             .get();
@@ -215,10 +203,7 @@ export async function addMileage(distanceKm: number): Promise<GarageData> {
 
         const row = tx
             .update(bicycles)
-            .set({
-                totalMileageM,
-                updatedAt: Date.now(),
-            })
+            .set({ totalMileageM, updatedAt: Date.now() })
             .where(eq(bicycles.id, bicycle.id))
             .returning()
             .get();
@@ -324,10 +309,7 @@ export async function updateComponent(component: BikeComponent): Promise<GarageD
         const values = mapComponentInput(component, bicycle.totalMileageM);
         const row = tx
             .update(components)
-            .set({
-                ...values,
-                updatedAt: Date.now(),
-            })
+            .set({ ...values, updatedAt: Date.now() })
             .where(
                 and(
                     eq(components.bicycleId, bicycle.id),
@@ -347,10 +329,7 @@ export async function updateComponent(component: BikeComponent): Promise<GarageD
 }
 
 function createComponentSnapshot(component: BikeComponent): ComponentSnapshot {
-    return {
-        version: 1,
-        component: { ...component },
-    };
+    return { version: 1, component: { ...component } };
 }
 
 function readComponentSnapshot(snapshot: ComponentSnapshot, componentId: ComponentId): BikeComponent {
@@ -457,20 +436,13 @@ export async function replaceComponent(input: ReplacementInput): Promise<GarageD
 
         const previousComponent = mapComponentRow(current);
         const values = mapComponentInput(
-            {
-                ...input.component,
-                installedAt: input.replacedAt,
-                installedAtKm: input.replacedAtKm,
-            },
+            { ...input.component, installedAt: input.replacedAt, installedAtKm: input.replacedAtKm },
             bicycle.totalMileageM,
         );
         const now = Date.now();
         const updated = tx
             .update(components)
-            .set({
-                ...values,
-                updatedAt: now,
-            })
+            .set({ ...values, updatedAt: now })
             .where(eq(components.id, current.id))
             .returning()
             .get();
@@ -506,10 +478,7 @@ export async function replaceComponent(input: ReplacementInput): Promise<GarageD
 
 function readReplacementHistory(tx: GarageTransaction, bicycleId: string): ReplacementRecord[] {
     const rows = tx
-        .select({
-            record: replacementRecords,
-            componentType: components.componentType,
-        })
+        .select({ record: replacementRecords, componentType: components.componentType })
         .from(replacementRecords)
         .innerJoin(
             components,

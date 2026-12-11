@@ -117,10 +117,7 @@ export async function prepareBackupImport(): Promise<BackupPreparationResult> {
 
         return {
             status: 'ready',
-            backup: {
-                content,
-                preview: createBackupPreview(backup, asset.name, fileSizeBytes),
-            },
+            backup: { content, preview: createBackupPreview(backup, asset.name, fileSizeBytes) },
         };
     } finally {
         deleteTemporaryImport(temporaryFile);

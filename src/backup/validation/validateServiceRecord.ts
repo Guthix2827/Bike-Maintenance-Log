@@ -1,4 +1,5 @@
-import type { ServiceComponentId, ServiceType } from '@/types/garage';
+import { getTodayDate, type ServiceComponentId, type ServiceType } from '@/types/garage';
+import { BackupValidationError } from './backupValidationError';
 import type { BackupServiceRecord } from '../types/backup';
 import {
     requireObject,
@@ -21,6 +22,11 @@ const BACKUP_SERVICE_TYPES = ['repair', 'maintenance'] as const satisfies readon
 
 export function validateServiceRecord(value: unknown, path: string): BackupServiceRecord {
     const record = requireObject(value, path);
+    const servicedAt = requireDate(record.servicedAt, `${path}.servicedAt`);
+
+    if (servicedAt > getTodayDate()) {
+        throw new BackupValidationError('invalid-value', 'Service date cannot be in the future.', `${path}.servicedAt`);
+    }
 
     return {
         id: requireNonEmptyString(record.id, `${path}.id`),
@@ -28,7 +34,7 @@ export function validateServiceRecord(value: unknown, path: string): BackupServi
         componentType: requireEnum(record.componentType, BACKUP_SERVICE_COMPONENT_TYPES, `${path}.componentType`),
         type: requireEnum(record.type, BACKUP_SERVICE_TYPES, `${path}.type`),
         description: requireNonEmptyString(record.description, `${path}.description`),
-        servicedAt: requireDate(record.servicedAt, `${path}.servicedAt`),
+        servicedAt,
         servicedAtM: requireNonNegativeInteger(record.servicedAtM, `${path}.servicedAtM`),
         method: requireEnum(record.method, BACKUP_INSTALLATION_METHODS, `${path}.method`),
         notes: requireNullableString(record.notes, `${path}.notes`),

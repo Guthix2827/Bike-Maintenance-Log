@@ -128,7 +128,4 @@ export default function EditBicycleScreen() {
     );
 }
 
-const styles = StyleSheet.create({
-    section: { gap: spacing.md },
-    form: { gap: spacing.lg },
-});
+const styles = StyleSheet.create({ section: { gap: spacing.md }, form: { gap: spacing.lg } });

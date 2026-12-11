@@ -71,10 +71,7 @@ export async function addExpense(input: ExpenseInput): Promise<Expense[]> {
 
     return getDatabase().transaction(tx => {
         const settings = tx
-            .select({
-                currency: appSettings.currency,
-                onboardingCompleted: appSettings.onboardingCompleted,
-            })
+            .select({ currency: appSettings.currency, onboardingCompleted: appSettings.onboardingCompleted })
             .from(appSettings)
             .where(eq(appSettings.id, 1))
             .get();
@@ -94,13 +91,7 @@ export async function addExpense(input: ExpenseInput): Promise<Expense[]> {
         const now = Date.now();
         const row = tx
             .insert(expenses)
-            .values({
-                ...values,
-                id: generateId(),
-                currency: settings.currency,
-                createdAt: now,
-                updatedAt: now,
-            })
+            .values({ ...values, id: generateId(), currency: settings.currency, createdAt: now, updatedAt: now })
             .returning()
             .get();
 
@@ -118,10 +109,7 @@ export async function updateExpense(expenseId: string, input: ExpenseInput): Pro
     return getDatabase().transaction(tx => {
         const row = tx
             .update(expenses)
-            .set({
-                ...values,
-                updatedAt: Date.now(),
-            })
+            .set({ ...values, updatedAt: Date.now() })
             .where(eq(expenses.id, expenseId))
             .returning()
             .get();

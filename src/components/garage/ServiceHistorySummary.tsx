@@ -77,19 +77,9 @@ const styles = StyleSheet.create({
         includeFontPadding: false,
     },
     totalLabel: { ...typography.bodyMedium, includeFontPadding: false },
-    statistics: {
-        flex: 1,
-        minWidth: 0,
-        paddingStart: spacing.md,
-        gap: spacing.md,
-    },
+    statistics: { flex: 1, minWidth: 0, paddingStart: spacing.md, gap: spacing.md },
     statistic: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-    statisticLabel: {
-        flex: 1,
-        minWidth: 0,
-        ...typography.bodyMedium,
-        includeFontPadding: false,
-    },
+    statisticLabel: { flex: 1, minWidth: 0, ...typography.bodyMedium, includeFontPadding: false },
     statisticValue: {
         fontSize: 22,
         lineHeight: 28,

@@ -56,10 +56,7 @@ function mapMaintenanceSettings(settings: MaintenanceSettings) {
         throw new RangeError('Maintenance intervals must be at least one meter.');
     }
 
-    return {
-        ...values,
-        warningPercent: settings.warningPercent,
-    };
+    return { ...values, warningPercent: settings.warningPercent };
 }
 
 export async function getSettings(): Promise<AppSettings> {
@@ -76,10 +73,7 @@ export async function updateMaintenanceSettings(input: MaintenanceSettings): Pro
     const values = mapMaintenanceSettings(input);
     const row = getDatabase()
         .update(appSettings)
-        .set({
-            ...values,
-            updatedAt: Date.now(),
-        })
+        .set({ ...values, updatedAt: Date.now() })
         .where(eq(appSettings.id, SETTINGS_ID))
         .returning()
         .get();

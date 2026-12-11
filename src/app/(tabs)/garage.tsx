@@ -62,7 +62,4 @@ export default function GarageScreen() {
     );
 }
 
-const styles = StyleSheet.create({
-    section: { gap: spacing.md },
-    componentsCard: { paddingVertical: 0 },
-});
+const styles = StyleSheet.create({ section: { gap: spacing.md }, componentsCard: { paddingVertical: 0 } });

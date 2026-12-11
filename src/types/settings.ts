@@ -16,11 +16,7 @@ export function getDefaultMaintenanceSettings(): MaintenanceSettings {
 }
 
 export function getDefaultSettings(): AppSettings {
-    return {
-        currency: defaultCurrencyCode,
-        maintenance: getDefaultMaintenanceSettings(),
-        onboardingCompleted: false,
-    };
+    return { currency: defaultCurrencyCode, maintenance: getDefaultMaintenanceSettings(), onboardingCompleted: false };
 }
 
 export function isValidMaintenanceSettings(settings: MaintenanceSettings): boolean {

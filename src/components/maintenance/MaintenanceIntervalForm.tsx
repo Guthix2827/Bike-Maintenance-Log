@@ -39,10 +39,7 @@ export function MaintenanceIntervalForm({ values, onChange, disabled = false }: 
     const largeText = fontScale > 1.3;
     const parsedSettings = parseMaintenanceFormValues(values);
     const updateInterval = (id: MaintenanceComponentId, value: string) => {
-        onChange({
-            ...values,
-            reminderIntervals: { ...values.reminderIntervals, [id]: value },
-        });
+        onChange({ ...values, reminderIntervals: { ...values.reminderIntervals, [id]: value } });
     };
     const updateWarningPercent = (value: string) => {
         onChange({ ...values, warningPercent: value });
@@ -179,12 +176,7 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         justifyContent: 'center',
     },
-    label: {
-        flex: 1,
-        minWidth: 0,
-        ...typography.bodyMedium,
-        includeFontPadding: false,
-    },
+    label: { flex: 1, minWidth: 0, ...typography.bodyMedium, includeFontPadding: false },
     warningCard: { gap: spacing.mdPlus },
     supportingText: {
         fontSize: typography.captionCompact.fontSize,

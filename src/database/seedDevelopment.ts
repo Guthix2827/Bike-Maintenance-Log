@@ -28,10 +28,7 @@ export function seedMockExpenses(tx: DevelopmentTransaction): void {
     }
 
     const settings = tx
-        .select({
-            currency: appSettings.currency,
-            onboardingCompleted: appSettings.onboardingCompleted,
-        })
+        .select({ currency: appSettings.currency, onboardingCompleted: appSettings.onboardingCompleted })
         .from(appSettings)
         .where(eq(appSettings.id, 1))
         .get();
@@ -77,12 +74,7 @@ export function seedMockExpenses(tx: DevelopmentTransaction): void {
         }
     }
 
-    tx.insert(developmentSeeds)
-        .values({
-            key: MOCK_EXPENSES_SEED_KEY,
-            seededAt: Date.now(),
-        })
-        .run();
+    tx.insert(developmentSeeds).values({ key: MOCK_EXPENSES_SEED_KEY, seededAt: Date.now() }).run();
 }
 
 export function seedDevelopmentData(): void {

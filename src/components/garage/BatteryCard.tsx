@@ -65,9 +65,6 @@ const styles = StyleSheet.create({
         paddingHorizontal: spacing.xs,
         gap: spacing.xs,
     },
-    separated: {
-        borderStartWidth: StyleSheet.hairlineWidth,
-        borderStartColor: colors.divider,
-    },
+    separated: { borderStartWidth: StyleSheet.hairlineWidth, borderStartColor: colors.divider },
     centered: { textAlign: 'center' },
 });

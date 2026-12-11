@@ -28,8 +28,17 @@ function validateComponentData(
     componentType: ComponentId,
     path: string,
 ): BackupComponentData {
+    const installedAt = requireNullableDate(component.installedAt, `${path}.installedAt`);
     const voltage = requireNullablePositiveNumber(component.voltage, `${path}.voltage`);
     const capacityAh = requireNullablePositiveNumber(component.capacityAh, `${path}.capacityAh`);
+
+    if (installedAt !== null && installedAt > getTodayDate()) {
+        throw new BackupValidationError(
+            'invalid-value',
+            'Installation date cannot be in the future.',
+            `${path}.installedAt`,
+        );
+    }
 
     if (componentType !== 'battery' && (voltage !== null || capacityAh !== null)) {
         throw new BackupValidationError('invalid-value', 'Only batteries may contain battery specifications.', path);
@@ -37,7 +46,7 @@ function validateComponentData(
 
     return {
         name: requireNonEmptyString(component.name, `${path}.name`),
-        installedAt: requireNullableDate(component.installedAt, `${path}.installedAt`),
+        installedAt,
         installedAtM: requireNullableNonNegativeInteger(component.installedAtM, `${path}.installedAtM`),
         brand: requireNullableString(component.brand, `${path}.brand`),
         model: requireNullableString(component.model, `${path}.model`),
@@ -75,14 +84,6 @@ export function validateComponentSnapshot(value: unknown, path: string): BackupC
     const component = requireObject(snapshot.component, `${path}.component`);
     const componentType = requireEnum(component.id, BACKUP_COMPONENT_TYPES, `${path}.component.id`);
     const componentData = validateComponentData(component, componentType, `${path}.component`);
-
-    if (componentData.installedAt !== null && componentData.installedAt > getTodayDate()) {
-        throw new BackupValidationError(
-            'invalid-value',
-            'Snapshot installation date cannot be in the future.',
-            `${path}.component.installedAt`,
-        );
-    }
 
     return { version: 1, component: { id: componentType, ...componentData } };
 }

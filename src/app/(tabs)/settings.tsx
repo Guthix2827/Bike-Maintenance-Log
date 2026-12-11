@@ -68,7 +68,4 @@ export default function SettingsScreen() {
     );
 }
 
-const styles = StyleSheet.create({
-    section: { gap: spacing.md },
-    card: { paddingVertical: 0, gap: 0 },
-});
+const styles = StyleSheet.create({ section: { gap: spacing.md }, card: { paddingVertical: 0, gap: 0 } });

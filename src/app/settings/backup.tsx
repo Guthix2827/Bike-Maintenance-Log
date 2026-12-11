@@ -40,14 +40,15 @@ export default function BackupSettingsScreen() {
     const isApplicationSaving = isSavingSettings || isSavingGarage || isSavingExpenses;
     useEffect(() => {
         const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
-            if (exportLock.current || importLock.current) {
-                return true;
-            } else if (preparedBackup) {
-                setPreparedBackup(null);
-                return true;
-            } else if (exportLock.current || importLock.current || restoreLock.current || confirmationLock.current) {
+            if (exportLock.current || importLock.current || restoreLock.current || confirmationLock.current) {
                 return true;
             }
+
+            if (preparedBackup) {
+                setPreparedBackup(null);
+                return true;
+            }
+
             return false;
         });
 
