@@ -97,7 +97,10 @@ export default function PrivacyPolicyScreen() {
                         <Divider />
 
                         <View style={styles.section}>
-                            <AppText style={styles.sectionTitle}>
+                            <AppText
+                                accessibilityRole="header"
+                                style={styles.sectionTitle}
+                            >
                                 {section.title}
                             </AppText>
 

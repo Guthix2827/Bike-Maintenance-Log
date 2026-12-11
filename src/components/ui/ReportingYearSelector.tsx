@@ -2,6 +2,7 @@ import {
     View,
     Pressable,
     StyleSheet,
+    useWindowDimensions,
 } from 'react-native';
 
 import { AppText } from '@/components/ui/AppText';
@@ -33,10 +34,12 @@ export function ReportingYearSelector({
                                           canSelectNextYear,
                                       }: ReportingYearSelectorProps) {
     const { direction } = useLocalization();
+    const { fontScale } = useWindowDimensions();
+    const largeText = fontScale > 1.3;
 
     return (
-        <View style={[styles.container, { direction }]}>
-            <View style={styles.labelContainer}>
+        <View style={[styles.container, { direction }, largeText && styles.stacked]}>
+            <View style={[styles.labelContainer, largeText && styles.stackedLabel]}>
                 <AppIcon
                     name="calendar"
                     size={22}
@@ -48,7 +51,7 @@ export function ReportingYearSelector({
                 </AppText>
             </View>
 
-            <View style={styles.controls}>
+            <View style={[styles.controls, largeText && { justifyContent: 'space-between' }]}>
                 <Pressable
                     accessibilityRole="button"
                     accessibilityLabel="Previous reporting year"
@@ -132,6 +135,15 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         justifyContent: 'space-between',
         gap: spacing.xs,
+    },
+
+    stacked: {
+        flexDirection: 'column',
+        alignItems: 'stretch',
+    },
+
+    stackedLabel: {
+        flex: 0,
     },
 
     labelContainer: {

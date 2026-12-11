@@ -83,6 +83,7 @@ export function CurrencyAmountField({
                 </AppText>
 
                 <TextInput
+                    allowFontScaling
                     value={value}
                     onChangeText={onChangeText}
                     editable={editable}
@@ -165,6 +166,7 @@ const styles = StyleSheet.create({
         lineHeight: 40,
         fontWeight: '700',
         includeFontPadding: false,
+        writingDirection: 'ltr',
     },
 
     input: {
@@ -187,6 +189,7 @@ const styles = StyleSheet.create({
     currencyCode: {
         ...typography.captionCompact,
         includeFontPadding: false,
+        writingDirection: 'ltr',
     },
 
     disabled: {

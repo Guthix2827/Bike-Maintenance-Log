@@ -65,6 +65,7 @@ export function CurrencyStep({
             <View style={styles.heading}>
                 <AppText
                     variant="h1"
+                    accessibilityRole="header"
                     color={colors.textStrong}
                     style={styles.title}
                 >
@@ -110,7 +111,15 @@ export function CurrencyStep({
                     title="Expense preview"
                 />
 
-                <Card style={styles.preview}>
+                <Card
+                    accessible
+                    accessibilityLabel={
+                        `Example expense: ${
+                            formatCurrencyAmount(exampleAmount, currency)
+                        }, ${config.name}, ${currency}`
+                    }
+                    style={styles.preview}
+                >
                     <AppText
                         color={colors.textSecondary}
                         style={styles.previewLabel}

@@ -68,6 +68,11 @@ export function DistanceConfirmation({
                 >
                     <View
                         accessibilityViewIsModal
+                        onAccessibilityEscape={() => {
+                            if (!isSaving) {
+                                onCancel();
+                            }
+                        }}
                         style={[
                             styles.dialog,
                             { direction },
@@ -92,7 +97,13 @@ export function DistanceConfirmation({
                         <View style={styles.summary}>
                             <Divider />
 
-                            <View style={styles.row}>
+                            <View
+                                accessible
+                                accessibilityLabel={
+                                    `Current total: ${format(currentKm)} kilometers`
+                                }
+                                style={styles.row}
+                            >
                                 <AppText
                                     color={colors.textSecondary}
                                     style={styles.label}
@@ -105,7 +116,13 @@ export function DistanceConfirmation({
                                 </AppText>
                             </View>
 
-                            <View style={styles.row}>
+                            <View
+                                accessible
+                                accessibilityLabel={
+                                    `Distance to add: ${format(distance)} kilometers`
+                                }
+                                style={styles.row}
+                            >
                                 <AppText
                                     color={colors.textSecondary}
                                     style={styles.label}
@@ -123,7 +140,13 @@ export function DistanceConfirmation({
 
                             <Divider />
 
-                            <View style={styles.row}>
+                            <View
+                                accessible
+                                accessibilityLabel={
+                                    `New total: ${format(currentKm + distance)} kilometers`
+                                }
+                                style={styles.row}
+                            >
                                 <AppText style={styles.label}>
                                     New total
                                 </AppText>

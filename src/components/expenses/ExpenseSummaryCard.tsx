@@ -50,6 +50,7 @@ export function ExpenseSummaryCard({
 
             <CurrencyAmountSummary
                 label="Total expenses"
+                currencyCode={currency.code}
                 amount={formatCurrencyAmount(
                     totalAmountMinor,
                     currency.code,

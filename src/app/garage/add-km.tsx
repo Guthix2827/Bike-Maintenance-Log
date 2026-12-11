@@ -155,6 +155,10 @@ export default function AddKmScreen() {
                 {/* Current mileage */}
 
                 <View
+                    accessible
+                    accessibilityLabel={
+                        `Current total mileage: ${format(currentKm)} kilometers`
+                    }
                     style={[
                         styles.currentMileage,
                         { direction },
@@ -228,6 +232,11 @@ export default function AddKmScreen() {
                             ]}
                             editable={!isSaving}
                             value={distance}
+                            allowFontScaling
+                            accessibilityState={{
+                                disabled: isSaving,
+                            }}
+                            accessibilityHint="Enter the distance travelled in kilometers."
                             onChangeText={(value) =>
                                 setDistance(
                                     value.replace(',', '.'),
@@ -292,6 +301,10 @@ export default function AddKmScreen() {
                 {/* New mileage preview */}
 
                 <View
+                    accessible
+                    accessibilityLabel={
+                        `New total mileage: ${format(newTotalKm)} kilometers`
+                    }
                     style={[
                         styles.totalPreview,
                         { direction },

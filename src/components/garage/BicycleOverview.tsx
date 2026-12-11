@@ -47,7 +47,10 @@ export function BicycleOverview({
                     { direction },
                 ]}
             >
-                <AppText style={styles.name}>
+                <AppText
+                    accessibilityRole="header"
+                    style={styles.name}
+                >
                     {bicycle.name}
                 </AppText>
 
@@ -88,6 +91,10 @@ export function BicycleOverview({
             <Divider />
 
             <View
+                accessible
+                accessibilityLabel={
+                    `Total mileage: ${mileage} kilometers`
+                }
                 style={[
                     styles.mileageRow,
                     { direction },

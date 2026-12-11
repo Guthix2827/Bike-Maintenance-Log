@@ -7,6 +7,7 @@ import {
 
 import type { LucideIcon } from 'lucide-react-native';
 
+import { useReducedMotion } from '@/hooks/useReducedMotion';
 import { AppText } from './AppText';
 import { AppIcon } from './AppIcon';
 
@@ -47,6 +48,7 @@ export function AppButton({
                               loading = false,
                           }: AppButtonProps) {
     const { direction } = useLocalization();
+    const reduceMotion = useReducedMotion();
 
     const inactive = disabled || loading;
 
@@ -64,6 +66,16 @@ export function AppButton({
 
     function renderIcon() {
         if (loading) {
+            if (reduceMotion) {
+                return (
+                    <AppIcon
+                        name="clock"
+                        size={showSegment ? 32 : 24}
+                        color={foreground}
+                    />
+                );
+            }
+
             return (
                 <ActivityIndicator
                     size="small"

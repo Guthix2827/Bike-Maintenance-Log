@@ -210,7 +210,13 @@ export default function ComponentDetailsScreen() {
                         }
                     />
                 ) : (
-                    <View style={styles.batteryDistance}>
+                    <View
+                        accessible
+                        accessibilityLabel={
+                            `Distance travelled: ${formatKm(componentKm)}`
+                        }
+                        style={styles.batteryDistance}
+                    >
                         <AppText
                             color={colors.textSecondary}
                             style={styles.heroCaption}
@@ -343,7 +349,10 @@ export default function ComponentDetailsScreen() {
             </View>
 
             <View style={styles.section}>
-                <AppText variant="h2">
+                <AppText
+                    variant="h2"
+                    accessibilityRole="header"
+                >
                     History
                 </AppText>
 
@@ -361,6 +370,7 @@ export default function ComponentDetailsScreen() {
                         ]}
                         onPress={() => changeHistoryTab('service')}
                         accessibilityRole="tab"
+                        accessibilityLabel="Repairs and maintenance"
                         accessibilityState={{
                             selected: historyTab === 'service',
                         }}
@@ -390,6 +400,7 @@ export default function ComponentDetailsScreen() {
                         ]}
                         onPress={() => changeHistoryTab('replacement')}
                         accessibilityRole="tab"
+                        accessibilityLabel="Replacements"
                         accessibilityState={{
                             selected: historyTab === 'replacement',
                         }}

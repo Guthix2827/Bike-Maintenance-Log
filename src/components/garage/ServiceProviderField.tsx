@@ -76,7 +76,7 @@ export function ServiceProviderField({
                                 onChange(option.value)
                             }
                             accessibilityRole="radio"
-                            accessibilityLabel={optionLabel}
+                            accessibilityLabel={`${label}, ${optionLabel}, required`}
                             accessibilityState={{
                                 checked: selected,
                                 disabled,

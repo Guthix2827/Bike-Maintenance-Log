@@ -4,6 +4,7 @@ import {
     View,
     TextInput,
     StyleSheet,
+    useWindowDimensions,
 } from 'react-native';
 
 import { isLoaded } from 'expo-font';
@@ -43,6 +44,7 @@ export function NumericUnitField({
                                      invalid = false,
                                  }: NumericUnitFieldProps) {
     const { locale } = useLocalization();
+    const { fontScale } = useWindowDimensions();
 
     const [focused, setFocused] = useState(false);
 
@@ -55,13 +57,14 @@ export function NumericUnitField({
         <View
             style={[
                 styles.field,
-                { width },
+                { width: fontScale > 1.3 ? '100%' : width },
                 focused && styles.focused,
                 invalid && styles.invalid,
                 !editable && styles.disabled,
             ]}
         >
             <TextInput
+                allowFontScaling
                 value={value}
                 onChangeText={onChangeText}
                 editable={editable}

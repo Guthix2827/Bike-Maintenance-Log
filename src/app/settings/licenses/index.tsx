@@ -204,7 +204,10 @@ export default function LicensesScreen() {
                             />
                         </View>
 
-                        <AppText style={styles.emptyTitle}>
+                        <AppText
+                            accessibilityRole="header"
+                            style={styles.emptyTitle}
+                        >
                             No packages found
                         </AppText>
 

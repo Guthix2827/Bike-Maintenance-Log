@@ -2,6 +2,7 @@ import {
     View,
     StyleSheet,
     Pressable,
+    useWindowDimensions
 } from 'react-native';
 
 import { useRouter } from 'expo-router';
@@ -61,6 +62,9 @@ export function ExpenseRow({
         expense.currency,
     );
 
+    const { fontScale } = useWindowDimensions();
+    const largeText = fontScale > 1.3;
+
     return (
         <Pressable
             style={({ pressed }) => [
@@ -95,7 +99,7 @@ export function ExpenseRow({
             <View style={styles.details}>
                 <AppText
                     style={styles.description}
-                    numberOfLines={2}
+                    numberOfLines={largeText ? undefined : 2}
                 >
                     {expense.description}
                 </AppText>

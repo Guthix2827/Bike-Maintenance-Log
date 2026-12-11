@@ -80,7 +80,7 @@ export default function ComponentFormScreen() {
     if (!component) {
         return (
             <Screen>
-                <AppText variant="h1">
+                <AppText variant="h1" accessibilityRole="header">
                     Component not found
                 </AppText>
 

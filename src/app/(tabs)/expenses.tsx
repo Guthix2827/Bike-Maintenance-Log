@@ -83,7 +83,10 @@ export default function ExpensesScreen() {
                             color={colors.textMuted}
                         />
 
-                        <AppText variant="h3">
+                        <AppText
+                            variant="h3"
+                            accessibilityRole="header"
+                        >
                             No expenses recorded
                         </AppText>
 
@@ -103,6 +106,7 @@ export default function ExpensesScreen() {
                                 style={styles.monthGroup}
                             >
                                 <AppText
+                                    accessibilityRole="header"
                                     color={colors.textSecondary}
                                     style={styles.monthLabel}
                                 >

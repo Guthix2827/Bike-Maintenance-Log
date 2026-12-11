@@ -18,16 +18,24 @@ import {
 type CurrencyAmountSummaryProps = {
     label: string;
     amount: string;
+    currencyCode?: string;
 };
 
 export function CurrencyAmountSummary({
                                           label,
                                           amount,
+                                          currencyCode,
                                       }: CurrencyAmountSummaryProps) {
     const { direction } = useLocalization();
 
     return (
-        <View style={[styles.container, { direction }]}>
+        <View
+            accessible
+            accessibilityLabel={
+                `${label}: ${amount}${currencyCode ? ` ${currencyCode}` : ''}`
+            }
+            style={[styles.container, { direction }]}
+        >
             <View style={styles.iconContainer}>
                 <AppIcon
                     name="calculator"
@@ -48,8 +56,6 @@ export function CurrencyAmountSummary({
                     currency
                     color={colors.primary}
                     style={styles.amount}
-                    numberOfLines={1}
-                    adjustsFontSizeToFit
                 >
                     {amount}
                 </AppText>
@@ -96,5 +102,6 @@ const styles = StyleSheet.create({
         fontWeight: '700',
         fontVariant: ['tabular-nums'],
         includeFontPadding: false,
+        writingDirection: 'ltr',
     },
 });

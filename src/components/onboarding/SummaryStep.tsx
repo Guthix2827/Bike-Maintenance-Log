@@ -79,6 +79,7 @@ export function SummaryStep({
 
                 <View style={styles.heading}>
                     <AppText
+                        accessibilityRole="header"
                         color={colors.textStrong}
                         style={styles.title}
                     >
@@ -103,7 +104,13 @@ export function SummaryStep({
                 />
 
                 <Card style={styles.currencyCard}>
-                    <View style={styles.currencyRow}>
+                    <View
+                        accessible
+                        accessibilityLabel={
+                            `Selected currency: ${config.name}, ${config.code}`
+                        }
+                        style={styles.currencyRow}
+                    >
                         <View style={styles.currencyIcon}>
                             <AppIcon
                                 name="coins"
@@ -176,8 +183,16 @@ export function SummaryStep({
                         ({ id, label }, index) => (
                             <Fragment key={id}>
                                 {index > 0 && <Divider />}
-
-                                <View style={styles.summaryRow}>
+                                <View
+                                    accessible
+                                    accessibilityLabel={
+                                        `${label}: ${
+                                            maintenance.reminderIntervals[id]
+                                                .toLocaleString('en-US')
+                                        } kilometers`
+                                    }
+                                    style={styles.summaryRow}
+                                >
                                     <View style={styles.summaryIcon}>
                                         <AppIcon
                                             name={componentIcons[id]}
@@ -213,7 +228,13 @@ export function SummaryStep({
 
                     {/* Warning threshold */}
 
-                    <View style={styles.summaryRow}>
+                    <View
+                        accessible
+                        accessibilityLabel={
+                            `Warning threshold: ${maintenance.warningPercent}%`
+                        }
+                        style={styles.summaryRow}
+                    >
                         <View
                             style={[
                                 styles.summaryIcon,

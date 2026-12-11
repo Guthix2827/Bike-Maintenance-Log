@@ -3,6 +3,7 @@ import { useState } from 'react';
 import {
     View,
     StyleSheet,
+    useWindowDimensions,
     type GestureResponderEvent,
 } from 'react-native';
 
@@ -34,19 +35,9 @@ type DistanceSliderProps = {
     disabled?: boolean;
 };
 
-function CyclingIllustration({
-                                 mirrored,
-                             }: {
-    mirrored: boolean;
-}) {
+function CyclingIllustration() {
     return (
-        <View
-            style={{
-                transform: [
-                    { scaleX: mirrored ? -1 : 1 },
-                ],
-            }}
-        >
+        <View>
             <Svg
                 width={40}
                 height={32}
@@ -97,8 +88,9 @@ export function DistanceSlider({
                                    onChange,
                                    disabled = false,
                                }: DistanceSliderProps) {
-    const { locale, isRTL } =
-        useLocalization();
+    const { locale } = useLocalization();
+    const { fontScale } = useWindowDimensions();
+    const largeText = fontScale > 1.3;
 
     const [width, setWidth] = useState(0);
 
@@ -119,10 +111,7 @@ export function DistanceSlider({
         width - THUMB_SIZE,
     );
 
-    const position = isRTL
-        ? 1 - progress
-        : progress;
-
+    const position = progress;
     const thumbCenter =
         THUMB_SIZE / 2 +
         position * trackWidth;
@@ -154,8 +143,7 @@ export function DistanceSlider({
         );
 
         const nextValue = Math.round(
-            (isRTL ? 1 - ratio : ratio) *
-            MAX_DISTANCE,
+            ratio * MAX_DISTANCE,
         );
 
         onChange(nextValue);
@@ -176,7 +164,7 @@ export function DistanceSlider({
             {/* Value bubble and cycling illustration */}
 
             <View
-                style={styles.markerArea}
+                style={[styles.markerArea, largeText && styles.largeMarkerArea]}
                 pointerEvents="none"
                 accessible={false}
                 accessibilityElementsHidden
@@ -189,7 +177,7 @@ export function DistanceSlider({
                         <View
                             style={[
                                 styles.marker,
-                                {
+                                largeText ? styles.largeMarker : {
                                     left:
                                         thumbCenter - 40,
                                 },
@@ -204,9 +192,7 @@ export function DistanceSlider({
                                 </AppText>
                             </View>
 
-                            <CyclingIllustration
-                                mirrored={isRTL}
-                            />
+                            <CyclingIllustration/>
                         </View>
                     )}
             </View>
@@ -284,12 +270,7 @@ export function DistanceSlider({
                             styles.fill,
                             {
                                 width: `${progress * 100}%`,
-                                left: isRTL
-                                    ? undefined
-                                    : 0,
-                                right: isRTL
-                                    ? 0
-                                    : undefined,
+                                left: 0
                             },
                         ]}
                     />
@@ -313,7 +294,7 @@ export function DistanceSlider({
             {/* Tick marks */}
 
             <View
-                style={styles.ticks}
+                style={[styles.ticks, largeText && styles.largeTicks]}
                 pointerEvents="none"
                 accessible={false}
                 accessibilityElementsHidden
@@ -322,23 +303,16 @@ export function DistanceSlider({
                 }
             >
                 {width > 0 &&
-                    ticks.map((tick) => {
+                    (largeText ? [0, MAX_DISTANCE] : ticks).map((tick) => {
                         const ratio =
                             tick / MAX_DISTANCE;
-
-                        const tickPosition =
-                            THUMB_SIZE / 2 +
-                            (isRTL
-                                ? 1 - ratio
-                                : ratio) *
-                            trackWidth;
-
+                        const tickPosition = THUMB_SIZE / 2 + ratio * trackWidth;
                         return (
                             <View
                                 key={tick}
                                 style={[
                                     styles.tick,
-                                    {
+                                    largeText ? styles.largeTick : {
                                         left:
                                             tickPosition -
                                             20,
@@ -374,6 +348,17 @@ const styles = StyleSheet.create({
     markerArea: {
         height: 42,
         position: 'relative',
+    },
+
+    largeMarkerArea: {
+        height: 'auto',
+        minHeight: 42,
+        alignItems: 'center',
+    },
+
+    largeMarker: {
+        position: 'relative',
+        width: '100%',
     },
 
     marker: {
@@ -436,6 +421,17 @@ const styles = StyleSheet.create({
         position: 'relative',
         minHeight: 24,
         marginTop: -10,
+    },
+
+    largeTicks: {
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        marginTop: 0,
+    },
+
+    largeTick: {
+        position: 'relative',
+        width: 'auto',
     },
 
     tick: {

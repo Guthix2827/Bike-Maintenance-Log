@@ -57,6 +57,7 @@ export function WelcomeStep() {
 
                 <AppText
                     variant="h1"
+                    accessibilityRole="header"
                     color={colors.textStrong}
                     style={styles.title}
                 >

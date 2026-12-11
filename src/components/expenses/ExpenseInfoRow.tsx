@@ -17,17 +17,25 @@ type ExpenseInfoRowProps = {
     label: string;
     value: string;
     currency?: boolean;
+    currencyCode?: string;
 };
 
 export function ExpenseInfoRow({
                                    label,
                                    value,
                                    currency = false,
+                                   currencyCode,
                                }: ExpenseInfoRowProps) {
     const { direction, isRTL } = useLocalization();
 
     return (
-        <View style={[styles.row, { direction }]}>
+        <View
+            accessible
+            accessibilityLabel={
+                `${label}: ${value}${currencyCode ? ` ${currencyCode}` : ''}`
+            }
+            style={[styles.row, { direction }]}
+        >
             <AppText
                 color={colors.textStrong}
                 style={styles.label}

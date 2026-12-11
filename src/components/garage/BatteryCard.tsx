@@ -40,6 +40,10 @@ function BatteryMetric({
                        }: BatteryMetricProps) {
     return (
         <View
+            accessible
+            accessibilityLabel={
+                `${label}: ${value === '—' ? 'Unknown' : value}`
+            }
             style={[
                 styles.metric,
                 separated && styles.separated,

@@ -22,13 +22,14 @@ type LocalizationProviderProps = PropsWithChildren<{
     locale?: AppLocale;
 }>;
 
+const defaultDirection = getLayoutDirection(defaultLocale);
+
 const LocalizationContext =
     createContext<LocalizationContextValue>({
         locale: defaultLocale,
-        direction: 'ltr',
-        isRTL: false,
+        direction: defaultDirection,
+        isRTL: defaultDirection === 'rtl',
     });
-
 export function LocalizationProvider({
                                          locale = defaultLocale,
                                          children,

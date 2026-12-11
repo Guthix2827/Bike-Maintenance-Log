@@ -108,7 +108,7 @@ export default function LicenseDetailsScreen() {
                     </View>
 
                     <View style={styles.packageDetails}>
-                        <AppText style={styles.packageName}>
+                        <AppText style={styles.packageName} accessibilityRole="header">
                             {license.name}
                         </AppText>
 
@@ -124,7 +124,11 @@ export default function LicenseDetailsScreen() {
                 <Divider />
 
                 <View style={styles.metadata}>
-                    <View style={styles.infoRow}>
+                    <View
+                        accessible
+                        accessibilityLabel={`Version: ${license.version}`}
+                        style={styles.infoRow}
+                    >
                         <AppText style={styles.infoLabel}>
                             Version
                         </AppText>
@@ -134,7 +138,11 @@ export default function LicenseDetailsScreen() {
                         </AppText>
                     </View>
 
-                    <View style={styles.infoRow}>
+                    <View
+                        accessible
+                        accessibilityLabel={`License: ${license.license}`}
+                        style={styles.infoRow}
+                    >
                         <AppText style={styles.infoLabel}>
                             License
                         </AppText>
@@ -150,6 +158,7 @@ export default function LicenseDetailsScreen() {
                         <Divider />
 
                         <Pressable
+                            accessibilityHint="Opens an external link"
                             accessibilityRole="link"
                             accessibilityLabel="Source code"
                             onPress={() =>
@@ -196,7 +205,7 @@ export default function LicenseDetailsScreen() {
                             key={`${file.filename}-${index}`}
                             style={styles.licenseCard}
                         >
-                            <AppText style={styles.filename}>
+                            <AppText style={styles.filename} accessibilityRole="header">
                                 {file.filename}
                             </AppText>
 
@@ -221,7 +230,7 @@ export default function LicenseDetailsScreen() {
                     />
 
                     <View style={styles.noticeDetails}>
-                        <AppText style={styles.noticeTitle}>
+                        <AppText style={styles.noticeTitle} accessibilityRole="header">
                             License text unavailable
                         </AppText>
 

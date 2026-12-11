@@ -20,6 +20,7 @@ import { AppIcon } from './AppIcon';
 import { IconButton } from './IconButton';
 import { FieldLabel } from './FieldLabel';
 import { FieldFeedback } from './FieldFeedback';
+import { useReducedMotion } from '@/hooks/useReducedMotion';
 import {
     getFieldAccessibilityLabel,
 } from '@/utils/accessibility';
@@ -82,6 +83,7 @@ export function SelectField({
     const restoreFocusPending = useRef(false);
 
     const { direction } = useLocalization();
+    const reduceMotion = useReducedMotion();
 
     const selected = options.find(
         (option) => option.value === value,
@@ -215,7 +217,7 @@ export function SelectField({
             <Modal
                 visible={visible}
                 transparent
-                animationType="fade"
+                animationType={reduceMotion ? 'none' : 'fade'}
                 onRequestClose={close}
                 onShow={focusDialogTitle}
                 onDismiss={() => {
@@ -245,22 +247,24 @@ export function SelectField({
                         onAccessibilityEscape={close}
                     >
 
-                        <View
-                            ref={dialogTitleRef}
-                            style={styles.flex}
-                            accessible
-                            accessibilityRole="header"
-                            accessibilityLabel={
-                                label ||
-                                accessibilityLabel ||
-                                'Select an option'
-                            }
-                        >
-                            <AppText variant="h2">
-                                {label ||
+                        <View style={styles.header}>
+                            <View
+                                ref={dialogTitleRef}
+                                style={styles.flex}
+                                accessible
+                                accessibilityRole="header"
+                                accessibilityLabel={
+                                    label ||
                                     accessibilityLabel ||
-                                    'Select an option'}
-                            </AppText>
+                                    'Select an option'
+                                }
+                            >
+                                <AppText variant="h2">
+                                    {label ||
+                                        accessibilityLabel ||
+                                        'Select an option'}
+                                </AppText>
+                            </View>
 
                             <IconButton
                                 icon="close"

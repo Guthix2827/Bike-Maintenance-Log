@@ -183,7 +183,10 @@ export default function ReportsScreen() {
                     </View>
 
                     <View style={styles.reportDetails}>
-                        <AppText style={styles.reportTitle}>
+                        <AppText
+                            accessibilityRole="header"
+                            style={styles.reportTitle}
+                        >
                             Annual expense report
                         </AppText>
 
@@ -215,6 +218,7 @@ export default function ReportsScreen() {
                 {report ? (
                     <CurrencyAmountSummary
                         label="Total annual expenses"
+                        currencyCode={report.currency}
                         amount={formatCurrencyAmount(
                             report.totalAmountMinor,
                             report.currency,
@@ -246,7 +250,10 @@ export default function ReportsScreen() {
                 <Divider />
 
                 <View style={styles.contents}>
-                    <AppText style={styles.contentsTitle}>
+                    <AppText
+                        accessibilityRole="header"
+                        style={styles.contentsTitle}
+                    >
                         Report contents
                     </AppText>
 

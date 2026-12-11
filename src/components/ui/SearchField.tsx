@@ -64,6 +64,7 @@ export function SearchField({
                 />
 
                 <TextInput
+                    allowFontScaling
                     value={value}
                     onChangeText={onChangeText}
                     placeholder={placeholder}

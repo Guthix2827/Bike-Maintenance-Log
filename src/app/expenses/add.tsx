@@ -12,11 +12,6 @@ import {
     useLocalSearchParams,
 } from 'expo-router';
 
-import {
-    ArrowLeft,
-    Check
-} from 'lucide-react-native';
-
 import { Screen } from '@/components/ui/Screen';
 import { Card } from '@/components/ui/Card';
 import { AppText } from '@/components/ui/AppText';
@@ -73,7 +68,10 @@ export default function ExpenseFormScreen() {
         return (
             <Screen>
                 <Card>
-                    <AppText variant="h2">
+                    <AppText
+                        variant="h2"
+                        accessibilityRole="header"
+                    >
                         Expense unavailable
                     </AppText>
 

@@ -5,15 +5,7 @@ import {
     useWindowDimensions,
 } from 'react-native';
 
-import {
-    useEffect,
-    useState,
-} from 'react';
-
-import {
-    AccessibilityInfo,
-} from 'react-native';
-
+import { useReducedMotion } from '@/hooks/useReducedMotion';
 import { AppText } from '@/components/ui/AppText';
 
 import {
@@ -24,34 +16,8 @@ import {
 } from '@/theme';
 
 export function StartupLoadingScreen() {
-    const [reduceMotion, setReduceMotion] =
-        useState(true);
-
+    const reduceMotion = useReducedMotion();
     const { fontScale } = useWindowDimensions();
-
-    useEffect(() => {
-        let active = true;
-
-        void AccessibilityInfo
-            .isReduceMotionEnabled()
-            .then((enabled) => {
-                if (active) {
-                    setReduceMotion(enabled);
-                }
-            })
-            .catch(console.error);
-
-        const subscription =
-            AccessibilityInfo.addEventListener(
-                'reduceMotionChanged',
-                setReduceMotion,
-            );
-
-        return () => {
-            active = false;
-            subscription.remove();
-        };
-    }, []);
 
     return (
         <View

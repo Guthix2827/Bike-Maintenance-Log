@@ -4,6 +4,7 @@ import {
     View,
     Pressable,
     StyleSheet,
+    useWindowDimensions,
 } from 'react-native';
 
 import { Card } from '@/components/ui/Card';
@@ -73,6 +74,8 @@ export function MaintenanceIntervalForm({
                                             disabled = false,
                                         }: MaintenanceIntervalFormProps) {
     const { direction } = useLocalization();
+    const { fontScale } = useWindowDimensions();
+    const largeText = fontScale > 1.3;
 
     const parsedSettings =
         parseMaintenanceFormValues(values);
@@ -156,6 +159,7 @@ export function MaintenanceIntervalForm({
                                         <View
                                             style={[
                                                 styles.row,
+                                                largeText && styles.wrappedRow,
                                                 { direction },
                                             ]}
                                         >
@@ -227,6 +231,7 @@ export function MaintenanceIntervalForm({
                     <View
                         style={[
                             styles.row,
+                            largeText && styles.wrappedRow,
                             { direction },
                         ]}
                     >
@@ -384,6 +389,10 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         alignItems: 'center',
         gap: spacing.smPlus,
+    },
+
+    wrappedRow: {
+        flexWrap: 'wrap',
     },
 
     iconContainer: {

@@ -32,7 +32,7 @@ export function AppText({
                             children,
                             ...props
                         }: AppTextProps) {
-    const { locale, direction } = useLocalization();
+    const { locale, direction, isRTL } = useLocalization();
     const defaultStyle: TextStyle = {
         ...typography[variant],
         color,
@@ -45,6 +45,7 @@ export function AppText({
     const resolvedStyle = {
         ...defaultStyle,
         ...StyleSheet.flatten(style),
+        ...(isRTL ? { letterSpacing: 0 } : {}),
     };
     const weight = resolveFontWeight(
         resolvedStyle.fontWeight,
@@ -58,6 +59,7 @@ export function AppText({
 
     return (
         <Text
+            allowFontScaling
             {...props}
             style={[
                 resolvedStyle,

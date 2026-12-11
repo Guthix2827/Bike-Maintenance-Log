@@ -3,6 +3,7 @@ import { useState } from 'react';
 import {
     View,
     StyleSheet,
+    useWindowDimensions,
 } from 'react-native';
 
 import { AppText } from '@/components/ui/AppText';
@@ -30,9 +31,9 @@ export function MaintenanceDistanceProgress({
                                                 reminder,
                                                 warningPercent,
                                             }: MaintenanceDistanceProgressProps) {
-    const { locale, direction, isRTL } =
-        useLocalization();
-
+    const { locale, direction } = useLocalization();
+    const { fontScale } = useWindowDimensions();
+    const largeText = fontScale > 1.3;
     const [width, setWidth] = useState(0);
 
     const format = (value: number) =>
@@ -93,18 +94,14 @@ export function MaintenanceDistanceProgress({
             ? colors.warningMuted
             : colors.primaryMuted;
 
-    const position = isRTL
-        ? 100 - progress
-        : progress;
+    const position = progress;
 
     const threshold = Math.max(
         0,
         Math.min(100, warningPercent),
     );
 
-    const thresholdPosition = isRTL
-        ? 100 - threshold
-        : threshold;
+    const thresholdPosition = threshold;
 
     const markerCenter =
         width * position / 100;
@@ -144,8 +141,9 @@ export function MaintenanceDistanceProgress({
                     max: 100,
                     now: progress,
                     text:
-                        `${format(distance)} km of ` +
-                        `${format(reminder.intervalKm)} km`,
+                        `${format(distance)} kilometers of ` +
+                        `${format(reminder.intervalKm)} kilometers. ` +
+                        `${Math.round(reminder.progress)}% of maintenance interval.`,
                 }}
                 style={styles.progress}
                 onLayout={(event) =>
@@ -159,7 +157,7 @@ export function MaintenanceDistanceProgress({
                         <View
                             style={[
                                 styles.bubblePosition,
-                                {
+                                largeText ? styles.largeBubblePosition : {
                                     left: bubbleLeft,
                                     width: bubbleWidth,
                                 },
@@ -181,7 +179,7 @@ export function MaintenanceDistanceProgress({
                                     {format(distance)} km
                                 </AppText>
 
-                                <View
+                                {!largeText && <View
                                     style={[
                                         styles.bubbleArrow,
                                         {
@@ -189,7 +187,7 @@ export function MaintenanceDistanceProgress({
                                             foreground,
                                         },
                                     ]}
-                                />
+                                />}
                             </View>
                         </View>
                     )}
@@ -204,14 +202,7 @@ export function MaintenanceDistanceProgress({
                                     width: `${progress}%`,
                                     backgroundColor:
                                     trackColor,
-
-                                    left: isRTL
-                                        ? undefined
-                                        : 0,
-
-                                    right: isRTL
-                                        ? 0
-                                        : undefined,
+                                    left: 0,
                                 },
                             ]}
                         />
@@ -240,12 +231,7 @@ export function MaintenanceDistanceProgress({
                     )}
                 </View>
 
-                <View
-                    style={[
-                        styles.scale,
-                        { direction },
-                    ]}
-                >
+                <View style={styles.scale}>
                     <AppText
                         color={colors.textSecondary}
                         style={styles.scaleText}
@@ -263,6 +249,11 @@ export function MaintenanceDistanceProgress({
             </View>
 
             <View
+                accessible
+                accessibilityLabel={
+                    `${remainingLabel}: ` +
+                    `${format(remainingValue)} kilometers`
+                }
                 style={[
                     styles.remaining,
                     {
@@ -307,6 +298,12 @@ const styles = StyleSheet.create({
     bubbleArea: {
         minHeight: 45,
         position: 'relative',
+    },
+
+    largeBubblePosition: {
+        position: 'relative',
+        width: '100%',
+        paddingBottom: spacing.sm,
     },
 
     bubblePosition: {

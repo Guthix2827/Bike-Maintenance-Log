@@ -39,7 +39,7 @@ import {
     getMaintenanceDescription,
 } from '@/components/maintenance/maintenancePresentation';
 
-import { colors, spacing, radius } from '@/theme';
+import {colors, spacing, radius, layout} from '@/theme';
 import {Divider} from "@/components/ui/Divider";
 
 export default function MaintenanceDetailsScreen() {
@@ -77,6 +77,7 @@ export default function MaintenanceDetailsScreen() {
                     <AppText
                         variant="h1"
                         style={styles.flex}
+                        accessibilityRole="header"
                     >
                         Reminder not found
                     </AppText>
@@ -114,6 +115,7 @@ export default function MaintenanceDetailsScreen() {
 
                 <AppText
                     variant="h1"
+                    accessibilityRole="header"
                     style={styles.flex}
                 >
                     {reminder.name}
@@ -122,7 +124,13 @@ export default function MaintenanceDetailsScreen() {
 
             {/* Maintenance overview */}
             <Card style={styles.card}>
-                <View style={styles.hero}>
+                <View
+                    accessible
+                    accessibilityLabel={
+                        `${statusLabel}. ${description}`
+                    }
+                    style={styles.hero}
+                >
                     <View style={styles.componentIcon}>
                         <Icon
                             size={44}
@@ -246,8 +254,8 @@ const styles = StyleSheet.create({
     },
 
     iconButton: {
-        width: 36,
-        height: 48,
+        minWidth: layout.minTouchTarget,
+        minHeight: layout.minTouchTarget,
         alignItems: 'flex-start',
         justifyContent: 'center',
     },

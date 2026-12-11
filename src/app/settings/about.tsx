@@ -56,7 +56,10 @@ export default function AboutScreen() {
 
             <Card style={styles.identityCard}>
                 <View style={styles.identity}>
-                    <AppText style={styles.appName}>
+                    <AppText
+                        accessibilityRole="header"
+                        style={styles.appName}
+                    >
                         {applicationConfig.name}
                     </AppText>
 

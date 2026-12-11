@@ -117,6 +117,10 @@ export default function HomeScreen() {
                 <Divider />
 
                 <View
+                    accessible
+                    accessibilityLabel={
+                        `Total mileage: ${formattedMileage} kilometers`
+                    }
                     style={[
                         styles.mileageRow,
                         { direction },
@@ -199,6 +203,11 @@ export default function HomeScreen() {
 
                     {attentionCount > 0 && (
                         <View
+                            accessible
+                            accessibilityLiveRegion="polite"
+                            accessibilityLabel={
+                                `${attentionCount} components need maintenance attention`
+                            }
                             style={styles.attention}
                         >
                             <AppIcon

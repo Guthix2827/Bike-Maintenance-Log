@@ -100,7 +100,19 @@ export function SettingsRow({
 
     if (!onPress) {
         return (
-            <View style={[styles.row, { direction }, compact && styles.compactRow]}>
+            <View
+                accessible
+                accessibilityLabel={
+                    description
+                        ? `${title}: ${description}`
+                        : title
+                }
+                style={[
+                    styles.row,
+                    { direction },
+                    compact && styles.compactRow,
+                ]}
+            >
                 {content}
             </View>
         );

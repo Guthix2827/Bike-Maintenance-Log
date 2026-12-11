@@ -1,10 +1,10 @@
 import type { PropsWithChildren } from 'react';
 
 import {
-  View,
-  StyleSheet,
-  type ViewStyle,
-  type StyleProp,
+    View,
+    StyleSheet,
+    type ViewStyle,
+    type StyleProp, ViewProps,
 } from 'react-native';
 
 import {
@@ -14,27 +14,30 @@ import {
   shadows,
 } from '@/theme';
 
-type CardProps = PropsWithChildren<{
-  style?: StyleProp<ViewStyle>;
-  elevated?: boolean;
-}>;
+type CardProps = PropsWithChildren<
+    ViewProps & {
+    elevated?: boolean;
+}
+>;
 
 export function Card({
-                       children,
-                       style,
-                       elevated = false,
+                         children,
+                         style,
+                         elevated = false,
+                         ...props
                      }: CardProps) {
-  return (
-      <View
-          style={[
-            styles.card,
-            elevated && styles.elevated,
-            style,
-          ]}
-      >
-        {children}
-      </View>
-  );
+    return (
+        <View
+            {...props}
+            style={[
+                styles.card,
+                elevated && styles.elevated,
+                style,
+            ]}
+        >
+            {children}
+        </View>
+    );
 }
 
 const styles = StyleSheet.create({

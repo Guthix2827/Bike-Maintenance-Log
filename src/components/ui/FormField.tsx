@@ -112,6 +112,7 @@ export function FormField({
                 ]}
             >
                 <TextInput
+                    allowFontScaling
                     {...props}
                     accessibilityLabel={
                         getFieldAccessibilityLabel(

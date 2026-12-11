@@ -82,6 +82,7 @@ export default function ExpenseDetailsScreen() {
 
                     <AppText
                         variant="h3"
+                        accessibilityRole="header"
                         style={styles.centered}
                     >
                         Expense not found
@@ -197,7 +198,10 @@ export default function ExpenseDetailsScreen() {
                     </View>
 
                     <View style={styles.heroDetails}>
-                        <AppText style={styles.heroTitle}>
+                        <AppText
+                            accessibilityRole="header"
+                            style={styles.heroTitle}
+                        >
                             {expense.description}
                         </AppText>
 
@@ -219,6 +223,7 @@ export default function ExpenseDetailsScreen() {
                         label="Expense amount"
                         value={amount}
                         currency
+                        currencyCode={expense.currency}
                     />
 
                     <ExpenseInfoRow

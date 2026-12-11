@@ -63,19 +63,17 @@ export function OnboardingProgress({
                 <AppText
                     color={colors.textSecondary}
                     style={styles.stepCount}
+                    accessible
+                    accessibilityLabel={`Setup, step ${step + 1} of ${totalSteps}`}
                 >
                     Step {step + 1} of {totalSteps}
                 </AppText>
             </View>
 
             <View
-                accessibilityRole="progressbar"
-                accessibilityLabel="Setup progress"
-                accessibilityValue={{
-                    min: 0,
-                    max: totalSteps,
-                    now: step + 1,
-                }}
+                accessible={false}
+                accessibilityElementsHidden
+                importantForAccessibility="no-hide-descendants"
                 style={[
                     styles.progress,
                     { direction },
