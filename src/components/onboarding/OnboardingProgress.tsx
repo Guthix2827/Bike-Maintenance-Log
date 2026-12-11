@@ -10,6 +10,7 @@ import { AppIcon } from '@/components/ui/AppIcon';
 import { useLocalization } from '@/localization';
 
 import {
+    spacing,
     typography,
     colors,
     radius,
@@ -100,7 +101,7 @@ export function OnboardingProgress({
 
 const styles = StyleSheet.create({
     container: {
-        gap: 10,
+        gap: spacing.smPlus,
     },
 
     header: {
@@ -132,7 +133,7 @@ const styles = StyleSheet.create({
 
     progress: {
         flexDirection: 'row',
-        gap: 6,
+        gap: spacing.xsPlus,
     },
 
     segment: {

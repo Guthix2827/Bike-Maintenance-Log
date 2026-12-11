@@ -393,8 +393,8 @@ const styles = StyleSheet.create({
     notice: {
         flexDirection: 'row',
         alignItems: 'flex-start',
-        gap: 10,
-        paddingHorizontal: 2,
+        gap: spacing.smPlus,
+        paddingHorizontal: spacing.xxs,
     },
 
     noticeText: {

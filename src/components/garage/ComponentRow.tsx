@@ -163,8 +163,8 @@ const styles = StyleSheet.create({
 
         minHeight: 84,
 
-        gap: 12,
-        paddingVertical: 12,
+        gap: spacing.md,
+        paddingVertical: spacing.md,
     },
 
     compact: {
@@ -195,7 +195,7 @@ const styles = StyleSheet.create({
         fontSize: 14,
         fontWeight: '500',
         lineHeight: 16,
-        marginBottom: 6,
+        marginBottom: spacing.xsPlus,
         includeFontPadding: false,
     },
 

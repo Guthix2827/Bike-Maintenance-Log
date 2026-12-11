@@ -13,7 +13,7 @@ import type {
     MaintenanceFormValues,
 } from '@/types/maintenanceForm';
 
-import { typography, colors } from '@/theme';
+import { spacing, typography, colors } from '@/theme';
 
 type MaintenanceStepProps = {
     values: MaintenanceFormValues;
@@ -55,8 +55,8 @@ export function MaintenanceStep({
 
 const styles = StyleSheet.create({
     heading: {
-        gap: 10,
-        paddingTop: 6,
+        gap: spacing.smPlus,
+        paddingTop: spacing.xsPlus,
     },
 
     title: {

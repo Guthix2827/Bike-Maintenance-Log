@@ -233,11 +233,11 @@ const styles = StyleSheet.create({
 
     listHeader: {
         gap: 22,
-        marginBottom: 10,
+        marginBottom: spacing.smPlus,
     },
 
     section: {
-        gap: 12,
+        gap: spacing.md,
     },
 
     description: {
@@ -258,24 +258,24 @@ const styles = StyleSheet.create({
 
     packageRow: {
         backgroundColor: colors.surface,
-        paddingHorizontal: 14,
+        paddingHorizontal: spacing.mdPlus,
     },
 
     firstRow: {
         borderTopStartRadius: radius.lg,
         borderTopEndRadius: radius.lg,
-        paddingTop: 2,
+        paddingTop: spacing.xxs,
     },
 
     lastRow: {
         borderBottomStartRadius: radius.lg,
         borderBottomEndRadius: radius.lg,
-        paddingBottom: 2,
+        paddingBottom: spacing.xxs,
     },
 
     separator: {
         backgroundColor: colors.surface,
-        paddingHorizontal: 14,
+        paddingHorizontal: spacing.mdPlus,
     },
 
     empty: {
@@ -291,7 +291,7 @@ const styles = StyleSheet.create({
         backgroundColor: colors.inputBackground,
         alignItems: 'center',
         justifyContent: 'center',
-        marginBottom: 6,
+        marginBottom: spacing.xsPlus,
     },
 
     emptyTitle: {

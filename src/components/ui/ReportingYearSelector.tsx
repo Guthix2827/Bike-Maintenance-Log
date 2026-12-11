@@ -151,7 +151,7 @@ const styles = StyleSheet.create({
     controls: {
         flexDirection: 'row',
         alignItems: 'center',
-        gap: 2,
+        gap: spacing.xxs,
     },
 
     button: {

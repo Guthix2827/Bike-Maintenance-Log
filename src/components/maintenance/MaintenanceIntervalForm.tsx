@@ -39,6 +39,7 @@ import type {
 import { useLocalization } from '@/localization';
 
 import {
+    layout,
     typography,
     colors,
     spacing,
@@ -366,7 +367,7 @@ export function MaintenanceIntervalForm({
 
 const styles = StyleSheet.create({
     section: {
-        gap: 12,
+        gap: spacing.md,
     },
 
     componentCard: {
@@ -375,14 +376,14 @@ const styles = StyleSheet.create({
     },
 
     componentItem: {
-        paddingVertical: 12,
+        paddingVertical: spacing.md,
         gap: spacing.sm,
     },
 
     row: {
         flexDirection: 'row',
         alignItems: 'center',
-        gap: 10,
+        gap: spacing.smPlus,
     },
 
     iconContainer: {
@@ -406,7 +407,7 @@ const styles = StyleSheet.create({
     },
 
     warningCard: {
-        gap: 14,
+        gap: spacing.mdPlus,
     },
 
     supportingText: {
@@ -416,7 +417,7 @@ const styles = StyleSheet.create({
     },
 
     progressContainer: {
-        gap: 6,
+        gap: spacing.xsPlus,
     },
 
     progressLabels: {
@@ -431,7 +432,7 @@ const styles = StyleSheet.create({
     },
 
     restoreButton: {
-        minHeight: 48,
+        minHeight: layout.minTouchTarget,
 
         flexDirection: 'row',
         alignItems: 'center',
@@ -452,7 +453,7 @@ const styles = StyleSheet.create({
     notice: {
         flexDirection: 'row',
         alignItems: 'flex-start',
-        gap: 10,
+        gap: spacing.smPlus,
         paddingHorizontal: spacing.xs,
     },
 

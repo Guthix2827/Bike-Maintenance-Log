@@ -139,7 +139,7 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         alignItems: 'center',
         gap: spacing.md,
-        paddingVertical: 14,
+        paddingVertical: spacing.mdPlus,
         minHeight: 88,
     },
 
@@ -158,7 +158,7 @@ const styles = StyleSheet.create({
     details: {
         flex: 1,
         minWidth: 0,
-        gap: 6,
+        gap: spacing.xsPlus,
     },
 
     title: {
@@ -178,7 +178,7 @@ const styles = StyleSheet.create({
 
     compactRow: {
         minHeight: 76,
-        paddingVertical: 12,
+        paddingVertical: spacing.md,
     },
 
     compactIconContainer: {

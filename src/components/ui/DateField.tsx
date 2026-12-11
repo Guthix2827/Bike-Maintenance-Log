@@ -299,8 +299,8 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         alignItems: 'center',
 
-        gap: 10,
-        paddingVertical: 8,
+        gap: spacing.smPlus,
+        paddingVertical: spacing.sm,
     },
 
     value: {

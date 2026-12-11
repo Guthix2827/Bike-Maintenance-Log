@@ -300,7 +300,7 @@ const styles = StyleSheet.create({
     },
 
     progress: {
-        marginHorizontal: 4,
+        marginHorizontal: spacing.xs,
         direction: 'ltr',
     },
 
@@ -317,8 +317,8 @@ const styles = StyleSheet.create({
 
     bubble: {
         borderRadius: radius.md,
-        paddingHorizontal: 12,
-        paddingVertical: 8,
+        paddingHorizontal: spacing.md,
+        paddingVertical: spacing.sm,
         alignItems: 'center',
     },
 

@@ -297,7 +297,7 @@ const styles = StyleSheet.create({
     },
 
     hero: {
-        gap: 14,
+        gap: spacing.mdPlus,
     },
 
     heroOverview: {
@@ -321,7 +321,7 @@ const styles = StyleSheet.create({
     heroDetails: {
         flex: 1,
         minWidth: 0,
-        gap: 6,
+        gap: spacing.xsPlus,
     },
 
     heroTitle: {

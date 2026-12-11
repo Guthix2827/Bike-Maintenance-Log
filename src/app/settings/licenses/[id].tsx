@@ -24,6 +24,7 @@ import { getLicenseById } from '@/config/licenses';
 import { useLocalization } from '@/localization';
 
 import {
+    layout,
     typography,
     colors,
     spacing,
@@ -242,7 +243,7 @@ export default function LicenseDetailsScreen() {
 
 const styles = StyleSheet.create({
     packageCard: {
-        gap: 14,
+        gap: spacing.mdPlus,
     },
 
     packageHeader: {
@@ -266,7 +267,7 @@ const styles = StyleSheet.create({
     packageDetails: {
         flex: 1,
         minWidth: 0,
-        gap: 6,
+        gap: spacing.xsPlus,
     },
 
     packageName: {
@@ -309,7 +310,7 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         alignItems: 'center',
         gap: spacing.md,
-        minHeight: 48,
+        minHeight: layout.minTouchTarget,
     },
 
     sourceIcon: {
@@ -336,7 +337,7 @@ const styles = StyleSheet.create({
 
     licenseCard: {
         paddingVertical: 18,
-        gap: 14,
+        gap: spacing.mdPlus,
     },
 
     filename: {

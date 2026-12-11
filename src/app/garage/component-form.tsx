@@ -572,7 +572,7 @@ const styles = StyleSheet.create({
     overviewDetails: {
         flex: 1,
         minWidth: 0,
-        gap: 6,
+        gap: spacing.xsPlus,
     },
 
     componentName: {
@@ -597,8 +597,8 @@ const styles = StyleSheet.create({
     notice: {
         flexDirection: 'row',
         alignItems: 'flex-start',
-        gap: 10,
-        paddingHorizontal: 2,
+        gap: spacing.smPlus,
+        paddingHorizontal: spacing.xxs,
     },
 
     noticeText: {

@@ -184,7 +184,7 @@ const styles = StyleSheet.create({
         backgroundColor: colors.confirmationBackdrop,
         justifyContent: 'center',
         paddingHorizontal: 22,
-        paddingVertical: 24,
+        paddingVertical: spacing.xl,
     },
 
     scroll: {
@@ -199,7 +199,7 @@ const styles = StyleSheet.create({
         width: '100%',
         maxWidth: 420,
         backgroundColor: colors.surface,
-        borderRadius: 16,
+        borderRadius: radius.dialog,
         padding: 20,
         gap: spacing.md,
 
@@ -258,7 +258,7 @@ const styles = StyleSheet.create({
 
     actions: {
         flexDirection: 'row',
-        gap: 10,
+        gap: spacing.smPlus,
     },
 
     action: {

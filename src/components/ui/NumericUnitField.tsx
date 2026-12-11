@@ -16,6 +16,7 @@ import {
 } from '@/utils/accessibility';
 
 import {
+    spacing,
     typography,
     colors,
     radius,
@@ -113,7 +114,7 @@ const styles = StyleSheet.create({
         flexShrink: 0,
 
         minHeight: layout.minTouchTarget,
-        paddingHorizontal: 10,
+        paddingHorizontal: spacing.smPlus,
         gap: 5,
 
         backgroundColor: colors.inputBackground,

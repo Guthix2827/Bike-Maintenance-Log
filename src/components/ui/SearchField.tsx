@@ -16,6 +16,7 @@ import { useLocalization } from '@/localization';
 import { getFontFamily } from '@/theme/fonts';
 
 import {
+    layout,
     typography,
     colors,
     spacing,
@@ -113,10 +114,10 @@ const styles = StyleSheet.create({
     field: {
         flexDirection: 'row',
         alignItems: 'center',
-        minHeight: 52,
+        minHeight: layout.searchFieldHeight,
 
-        paddingStart: 12,
-        paddingEnd: 2,
+        paddingStart: spacing.md,
+        paddingEnd: spacing.xxs,
         gap: spacing.sm,
 
         backgroundColor: colors.inputBackground,
@@ -133,7 +134,7 @@ const styles = StyleSheet.create({
     input: {
         flex: 1,
         minWidth: 0,
-        minHeight: 48,
+        minHeight: layout.inputHeight,
 
         paddingVertical: 0,
         paddingHorizontal: 0,
@@ -145,7 +146,7 @@ const styles = StyleSheet.create({
     },
 
     clearButton: {
-        minWidth: 48,
-        minHeight: 48,
+        minWidth: layout.minTouchTarget,
+        minHeight: layout.minTouchTarget,
     },
 });

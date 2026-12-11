@@ -123,7 +123,7 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         alignItems: 'center',
         gap: spacing.md,
-        paddingVertical: 14,
+        paddingVertical: spacing.mdPlus,
     },
 
     featureIcon: {

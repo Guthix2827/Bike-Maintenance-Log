@@ -474,7 +474,7 @@ const styles = StyleSheet.create({
         backgroundColor: colors.primaryMuted,
         borderRadius: radius.md,
 
-        padding: 14,
+        padding: spacing.mdPlus,
         gap: spacing.sm,
     },
 

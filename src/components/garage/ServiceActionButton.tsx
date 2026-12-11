@@ -12,7 +12,7 @@ import type {
 
 import { useLocalization } from '@/localization';
 
-import { colors, radius, spacing, shadows } from '@/theme';
+import { layout, colors, radius, spacing, shadows } from '@/theme';
 
 type ServiceActionButtonProps = {
     title: string;
@@ -61,7 +61,7 @@ const styles = StyleSheet.create({
     button: {
         flex: 1,
         minWidth: 0,
-        minHeight: 56,
+        minHeight: layout.quickActionHeight,
 
         flexDirection: 'row',
         alignItems: 'center',

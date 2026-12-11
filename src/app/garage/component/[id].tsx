@@ -50,7 +50,7 @@ import {
     type ComponentId, getServiceHistory, getBatteryEnergyWh,
 } from '@/types/garage';
 
-import { typography, colors, spacing, radius } from '@/theme';
+import { layout, typography, colors, spacing, radius } from '@/theme';
 import {ReplacementHistoryCard} from "@/components/garage/ReplacementHistoryCard";
 
 const componentIcons: Record<ComponentId, IconName> = {
@@ -536,7 +536,7 @@ const styles = StyleSheet.create({
     heroDetails: {
         flex: 1,
         minWidth: 0,
-        gap: 6,
+        gap: spacing.xsPlus,
     },
 
     componentName: {
@@ -570,7 +570,7 @@ const styles = StyleSheet.create({
     actions: {
         flexDirection: 'row',
         alignItems: 'stretch',
-        gap: 10,
+        gap: spacing.smPlus,
     },
 
     section: {
@@ -602,7 +602,7 @@ const styles = StyleSheet.create({
 
     historyTab: {
         flex: 1,
-        minHeight: 48,
+        minHeight: layout.minTouchTarget,
 
         alignItems: 'center',
         justifyContent: 'center',

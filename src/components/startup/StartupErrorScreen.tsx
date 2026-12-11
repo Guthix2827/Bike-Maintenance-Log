@@ -127,7 +127,7 @@ const styles = StyleSheet.create({
         borderRadius: radius.xl,
         backgroundColor: colors.dangerMuted,
 
-        marginBottom: 24,
+        marginBottom: spacing.xl,
     },
 
     title: {
@@ -145,14 +145,14 @@ const styles = StyleSheet.create({
         textAlign: 'center',
         includeFontPadding: false,
 
-        marginTop: 12,
+        marginTop: spacing.md,
         marginBottom: 26,
     },
 
     notice: {
         flexDirection: 'row',
         alignItems: 'flex-start',
-        padding: 16,
+        padding: spacing.lg,
         gap: spacing.md,
     },
 
@@ -171,7 +171,7 @@ const styles = StyleSheet.create({
     noticeDetails: {
         flex: 1,
         minWidth: 0,
-        gap: 6,
+        gap: spacing.xsPlus,
     },
 
     noticeTitle: {

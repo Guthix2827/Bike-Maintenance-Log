@@ -165,7 +165,7 @@ const styles = StyleSheet.create({
     headerDetails: {
         flex: 1,
         minWidth: 0,
-        gap: 6,
+        gap: spacing.xsPlus,
     },
 
     title: {
@@ -200,6 +200,6 @@ const styles = StyleSheet.create({
     },
 
     notes: {
-        gap: 6,
+        gap: spacing.xsPlus,
     },
 });

@@ -129,8 +129,8 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         alignItems: 'center',
 
-        gap: 10,
-        paddingVertical: 14,
+        gap: spacing.smPlus,
+        paddingVertical: spacing.mdPlus,
         minHeight: 72,
     },
 
@@ -149,7 +149,7 @@ const styles = StyleSheet.create({
     details: {
         flex: 1,
         minWidth: 0,
-        gap: 6,
+        gap: spacing.xsPlus,
     },
 
     description: {

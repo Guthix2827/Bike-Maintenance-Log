@@ -68,7 +68,7 @@ Local backup and restore are planned for Phase 5. Until implemented, clearing ap
 
 ## Current development status
 
-The project is a functional development prototype. Core workflows and local persistence have been implemented; the approved application screen redesign has been implemented. Accessibility and consistency review, final design-system cleanup and comprehensive runtime testing remain outstanding before release.
+The project is a functional development prototype. Core workflows and local persistence have been implemented; the approved application screen redesign has been implemented. Shared component accessibility improvements and design-token consistency refactoring have been implemented. RTL readiness, font scaling, reduced motion, screen-level accessibility review, final cleanup and comprehensive runtime testing remain outstanding before release.
 
 Implemented features:
 
@@ -103,7 +103,7 @@ The redesign covers the main tabs, bicycle and component management, service his
 
 The approved design uses a light color palette, Plus Jakarta Sans typography, Noto Sans for currency symbols, and Phosphor Regular icons. The HTML prototypes may load fonts and icons from external services; the mobile application bundles its fonts and icons locally to preserve offline operation.
 
-The prototypes are design references, not production application screens. The mobile implementation uses shared design tokens, reusable UI components and a semantic icon registry. Existing persistence, validation and navigation behavior are preserved. The localization foundation supports direction-aware layouts and icons, but English remains the active interface language until Phase 6. Accessibility and consistency review is underway, with comprehensive runtime verification in Phase 7. The privacy policy screen contains draft text; final policy review and a public policy URL remain outstanding.
+The prototypes are design references, not production application screens. The mobile implementation uses shared design tokens, reusable UI components and a semantic icon registry. Existing persistence, validation and navigation behavior are preserved. The localization foundation supports direction-aware layouts and icons, but English remains the active interface language until Phase 6. Shared controls now include improved accessibility labels, states, validation feedback, modal focus handling and touch targets. Colors, shadows, recurring typography and spacing are centralized while specialized visual dimensions remain local. RTL readiness, font scaling, reduced motion and screen-level accessibility reviews remain underway, with comprehensive runtime verification in Phase 7. The privacy policy screen contains draft text; final policy review and a public policy URL remain outstanding.
 
 ## Technology stack
 
@@ -392,7 +392,11 @@ docs/
 - [x] Implement navigation and approved screen designs
 - [x] Add the mileage confirmation dialog and privacy policy screen
 - [x] Establish English LTR and RTL layout foundation
-- [ ] Accessibility and consistency review (shared controls, theme, RTL readiness, font scaling and reduced motion)
+- [x] Shared component accessibility improvements (labels, states, modal focus, validation feedback and touch targets)
+- [x] Theme consistency review (colors, typography, spacing, dimensions and shadows)
+- [ ] RTL and localization readiness review
+- [ ] Font scaling and reduced motion review
+- [ ] Screen-level accessibility review
 - [ ] Keyboard and small-screen improvements as needed
 - [ ] TypeScript validation and removal of obsolete styling
 

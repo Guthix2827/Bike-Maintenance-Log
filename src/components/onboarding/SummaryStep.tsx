@@ -267,8 +267,8 @@ export function SummaryStep({
 const styles = StyleSheet.create({
     hero: {
         alignItems: 'center',
-        paddingTop: 4,
-        paddingBottom: 6,
+        paddingTop: spacing.xs,
+        paddingBottom: spacing.xsPlus,
         gap: spacing.lg,
     },
 
@@ -303,11 +303,11 @@ const styles = StyleSheet.create({
     },
 
     section: {
-        gap: 12,
+        gap: spacing.md,
     },
 
     currencyCard: {
-        gap: 14,
+        gap: spacing.mdPlus,
     },
 
     currencyRow: {
@@ -349,7 +349,7 @@ const styles = StyleSheet.create({
         flexShrink: 1,
         flexWrap: 'wrap',
         justifyContent: 'flex-end',
-        gap: 4,
+        gap: spacing.xs,
         direction: 'ltr',
     },
 
@@ -381,7 +381,7 @@ const styles = StyleSheet.create({
     },
 
     intervalsCard: {
-        paddingVertical: 2,
+        paddingVertical: spacing.xxs,
         gap: 0,
     },
 
@@ -389,8 +389,8 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         alignItems: 'center',
         minHeight: 48,
-        paddingVertical: 10,
-        gap: 10,
+        paddingVertical: spacing.smPlus,
+        gap: spacing.smPlus,
     },
 
     summaryIcon: {
@@ -412,7 +412,7 @@ const styles = StyleSheet.create({
     summaryValue: {
         flexDirection: 'row',
         alignItems: 'baseline',
-        gap: 4,
+        gap: spacing.xs,
         direction: 'ltr',
     },
 
@@ -433,7 +433,7 @@ const styles = StyleSheet.create({
     notice: {
         flexDirection: 'row',
         alignItems: 'flex-start',
-        gap: 10,
+        gap: spacing.smPlus,
     },
 
     noticeText: {

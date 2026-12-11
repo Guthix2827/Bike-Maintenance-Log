@@ -154,7 +154,7 @@ const styles = StyleSheet.create({
 
         minHeight: 58,
 
-        paddingVertical: 10,
+        paddingVertical: spacing.smPlus,
         gap: spacing.md,
     },
 

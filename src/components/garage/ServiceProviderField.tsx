@@ -126,7 +126,7 @@ const styles = StyleSheet.create({
     options: {
         flexDirection: 'row',
         alignItems: 'stretch',
-        gap: 10,
+        gap: spacing.smPlus,
     },
 
     option: {
@@ -173,7 +173,7 @@ const styles = StyleSheet.create({
         minWidth: 0,
         alignItems: 'center',
         justifyContent: 'center',
-        padding: 4,
+        padding: spacing.xs,
     },
 
     label: {

@@ -9,6 +9,7 @@ import { AppIcon } from './AppIcon';
 import type { IconName } from './iconRegistry';
 
 import {
+    layout,
     colors,
     spacing,
     radius,
@@ -62,7 +63,7 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         alignItems: 'center',
 
-        minHeight: 56,
+        minHeight: layout.quickActionHeight,
 
         paddingHorizontal: spacing.md,
         paddingVertical: spacing.sm,

@@ -118,7 +118,7 @@ export default function PrivacyPolicyScreen() {
 const styles = StyleSheet.create({
     card: {
         paddingTop: 18,
-        paddingBottom: 4,
+        paddingBottom: spacing.xs,
         gap: 0,
     },
 

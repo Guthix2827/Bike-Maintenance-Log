@@ -146,7 +146,7 @@ const styles = StyleSheet.create({
     },
 
     monthGroup: {
-        gap: 10,
+        gap: spacing.smPlus,
     },
 
     monthLabel: {

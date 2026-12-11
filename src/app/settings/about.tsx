@@ -148,7 +148,7 @@ const styles = StyleSheet.create({
     },
 
     section: {
-        gap: 12,
+        gap: spacing.md,
     },
 
     informationCard: {

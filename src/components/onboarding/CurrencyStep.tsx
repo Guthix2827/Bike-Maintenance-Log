@@ -177,8 +177,8 @@ export function CurrencyStep({
 
 const styles = StyleSheet.create({
     heading: {
-        gap: 10,
-        paddingTop: 6,
+        gap: spacing.smPlus,
+        paddingTop: spacing.xsPlus,
     },
 
     title: {
@@ -194,7 +194,7 @@ const styles = StyleSheet.create({
     },
 
     section: {
-        gap: 12,
+        gap: spacing.md,
     },
 
     preview: {
@@ -225,7 +225,7 @@ const styles = StyleSheet.create({
         alignItems: 'flex-start',
         gap: spacing.md,
 
-        padding: 14,
+        padding: spacing.mdPlus,
 
         backgroundColor: colors.warningMuted,
         borderWidth: 1,
@@ -236,7 +236,7 @@ const styles = StyleSheet.create({
     noticeDetails: {
         flex: 1,
         minWidth: 0,
-        gap: 6,
+        gap: spacing.xsPlus,
     },
 
     noticeTitle: {

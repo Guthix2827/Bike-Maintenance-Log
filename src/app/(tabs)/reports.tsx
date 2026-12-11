@@ -316,7 +316,7 @@ export default function ReportsScreen() {
 
 const styles = StyleSheet.create({
     reportCard: {
-        gap: 14,
+        gap: spacing.mdPlus,
     },
 
     reportHeader: {
@@ -340,7 +340,7 @@ const styles = StyleSheet.create({
     reportDetails: {
         flex: 1,
         minWidth: 0,
-        gap: 6,
+        gap: spacing.xsPlus,
     },
 
     reportTitle: {
@@ -358,7 +358,7 @@ const styles = StyleSheet.create({
 
     contents: {
         gap: spacing.md,
-        paddingTop: 2,
+        paddingTop: spacing.xxs,
         paddingBottom: spacing.xs,
     },
 
@@ -370,7 +370,7 @@ const styles = StyleSheet.create({
     contentRow: {
         flexDirection: 'row',
         alignItems: 'center',
-        gap: 10,
+        gap: spacing.smPlus,
     },
 
     contentText: {
@@ -393,7 +393,7 @@ const styles = StyleSheet.create({
     privacyNotice: {
         flexDirection: 'row',
         alignItems: 'flex-start',
-        gap: 10,
+        gap: spacing.smPlus,
         paddingHorizontal: spacing.sm,
     },
 

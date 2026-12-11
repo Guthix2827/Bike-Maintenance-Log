@@ -14,6 +14,7 @@ import Svg, {
 import { AppText } from '@/components/ui/AppText';
 
 import {
+    spacing,
     colors,
     shadows,
     radius,
@@ -366,7 +367,7 @@ export function DistanceSlider({
 
 const styles = StyleSheet.create({
     container: {
-        marginHorizontal: 12,
+        marginHorizontal: spacing.md,
         direction: 'ltr',
     },
 
@@ -386,7 +387,7 @@ const styles = StyleSheet.create({
         backgroundColor: colors.primary,
         borderRadius: radius.full,
         paddingHorizontal: 9,
-        paddingVertical: 4,
+        paddingVertical: spacing.xs,
     },
 
     bubbleText: {
@@ -405,7 +406,7 @@ const styles = StyleSheet.create({
 
     track: {
         height: 8,
-        borderRadius: 8,
+        borderRadius: radius.md,
         backgroundColor: colors.primaryTrack,
         overflow: 'hidden',
     },
@@ -415,7 +416,7 @@ const styles = StyleSheet.create({
         top: 0,
         bottom: 0,
         backgroundColor: colors.primary,
-        borderRadius: 8,
+        borderRadius: radius.md,
     },
 
     thumb: {

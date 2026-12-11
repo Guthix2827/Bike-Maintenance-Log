@@ -146,8 +146,8 @@ const styles = StyleSheet.create({
         alignItems: 'center',
 
         minHeight: 76,
-        paddingHorizontal: 14,
-        gap: 10,
+        paddingHorizontal: spacing.mdPlus,
+        gap: spacing.smPlus,
 
         backgroundColor: colors.inputBackground,
         borderWidth: 1,
