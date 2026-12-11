@@ -3,7 +3,6 @@ import { useState } from 'react';
 import {
     View,
     StyleSheet,
-    Pressable,
     Alert,
 } from 'react-native';
 

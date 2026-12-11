@@ -3,8 +3,7 @@ import type { PropsWithChildren } from 'react';
 import {
     View,
     StyleSheet,
-    type ViewStyle,
-    type StyleProp, ViewProps,
+    ViewProps,
 } from 'react-native';
 
 import {

@@ -11,7 +11,6 @@ import {
 } from '@/theme';
 
 import { useLocalization } from '@/localization';
-import { Divider } from '@/components/ui/Divider';
 
 type InfoRowProps = {
     label: string;

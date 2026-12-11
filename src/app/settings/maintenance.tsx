@@ -29,7 +29,6 @@ import {
 
 import {
     colors,
-    spacing,
 } from '@/theme';
 import {ScreenHeader} from "@/components/ui/ScreenHeader";
 

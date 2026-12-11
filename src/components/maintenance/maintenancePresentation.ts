@@ -1,9 +1,3 @@
-import {
-    Disc3,
-    CircleDot,
-    Cog,
-} from 'lucide-react-native';
-
 import type {
     MaintenanceComponentId,
 } from '@/config/maintenance';
@@ -44,17 +38,6 @@ export const maintenanceStatusTones: Record<
     due: 'overdue',
     unknown: null,
 };
-
-export const maintenanceIcons = {
-    'front-brakes': Disc3,
-    'rear-brakes': Disc3,
-    'front-wheel': CircleDot,
-    'rear-wheel': CircleDot,
-    motor: Cog,
-} satisfies Record<
-    MaintenanceComponentId,
-    typeof Disc3
->;
 
 export const maintenanceStatusColors: Record<
     MaintenanceReminderStatus,

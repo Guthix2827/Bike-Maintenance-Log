@@ -4,8 +4,6 @@ import {
     StyleSheet,
 } from 'react-native';
 
-import type { LucideIcon } from 'lucide-react-native';
-
 import { AppText } from '@/components/ui/AppText';
 import { AppIcon } from '@/components/ui/AppIcon';
 
@@ -25,7 +23,7 @@ import {
 type SettingsRowProps = {
     title: string;
     description?: string;
-    icon: IconName | LucideIcon;
+    icon: IconName;
     onPress?: () => void;
     external?: boolean;
     currency?: boolean;
@@ -43,9 +41,6 @@ export function SettingsRow({
                             }: SettingsRowProps) {
     const { direction } = useLocalization();
 
-    const LegacyIcon =
-        typeof icon !== 'string' ? icon : null;
-
     const content = (
         <>
             <View
@@ -54,18 +49,11 @@ export function SettingsRow({
                     compact && styles.compactIconContainer,
                 ]}
             >
-                {typeof icon === 'string' ? (
-                    <AppIcon
-                        name={icon}
-                        size={compact ? 30 : 42}
-                        color={colors.primary}
-                    />
-                ) : LegacyIcon ? (
-                    <LegacyIcon
-                        size={compact ? 30 : 42}
-                        color={colors.primary}
-                    />
-                ) : null}
+                <AppIcon
+                    name={icon}
+                    size={compact ? 30 : 42}
+                    color={colors.primary}
+                />
             </View>
 
             <View style={styles.details}>

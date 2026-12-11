@@ -75,6 +75,9 @@ export function ExpenseProvider({
         let active = true;
 
         savingRef.current = true;
+
+        // Keep expense operations disabled during database synchronization.
+        // eslint-disable-next-line react-hooks/set-state-in-effect
         setIsSaving(true);
 
         async function synchronizeExpenses() {

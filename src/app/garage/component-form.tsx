@@ -3,7 +3,6 @@ import { DateField } from '@/components/ui/DateField';
 import {
     View,
     StyleSheet,
-    Pressable,
     Alert,
 } from 'react-native';
 import { SelectField } from '@/components/ui/SelectField';
@@ -69,8 +68,6 @@ export default function ComponentFormScreen() {
 
     const {
         garage,
-        updateComponent,
-        replaceComponent,
     } = useGarage();
 
     const component = garage.components.find(

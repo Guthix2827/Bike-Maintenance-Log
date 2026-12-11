@@ -45,6 +45,14 @@ import type {
     GarageData,
 } from '@/types/garage';
 
+import {
+    getExpenses,
+} from '@/repositories/expenseRepository';
+
+import type {
+    Expense,
+} from '@/types/expense';
+
 type StartupData = {
     settings: AppSettings;
     garage: GarageData | null;
@@ -66,14 +74,6 @@ type StartupState =
 type AppStartupProps = {
     children: (data: StartupData) => ReactNode;
 };
-
-import {
-    getExpenses,
-} from '@/repositories/expenseRepository';
-
-import type {
-    Expense,
-} from '@/types/expense';
 
 export function AppStartup({
                                children,

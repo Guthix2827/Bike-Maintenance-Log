@@ -46,7 +46,6 @@ import {
     Storefront,
     Funnel,
     Calculator,
-    Lock,
     Coins,
     ArrowSquareOut,
     ArrowCounterClockwise,

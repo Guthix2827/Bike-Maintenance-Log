@@ -5,8 +5,6 @@ import {
     View,
 } from 'react-native';
 
-import type { LucideIcon } from 'lucide-react-native';
-
 import { useReducedMotion } from '@/hooks/useReducedMotion';
 import { AppText } from './AppText';
 import { AppIcon } from './AppIcon';
@@ -31,7 +29,7 @@ type ButtonVariant =
 type AppButtonProps = {
     title: string;
     onPress: () => void;
-    icon?: IconName | LucideIcon;
+    icon?: IconName;
     variant?: ButtonVariant;
     segmented?: boolean;
     disabled?: boolean;
@@ -88,20 +86,9 @@ export function AppButton({
             return null;
         }
 
-        if (typeof icon === 'string') {
-            return (
-                <AppIcon
-                    name={icon}
-                    size={showSegment ? 32 : 24}
-                    color={foreground}
-                />
-            );
-        }
-
-        const LegacyIcon = icon;
-
         return (
-            <LegacyIcon
+            <AppIcon
+                name={icon}
                 size={showSegment ? 32 : 24}
                 color={foreground}
             />

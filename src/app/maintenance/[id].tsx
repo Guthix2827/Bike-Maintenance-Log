@@ -1,7 +1,6 @@
 import {
     View,
     StyleSheet,
-    Pressable,
 } from 'react-native';
 
 import {
@@ -9,11 +8,8 @@ import {
     useRouter,
 } from 'expo-router';
 
-import {
-    ArrowLeft,
-    Info,
-} from 'lucide-react-native';
-
+import { AppIcon } from '@/components/ui/AppIcon';
+import { ScreenHeader } from '@/components/ui/ScreenHeader';
 import { Screen } from '@/components/ui/Screen';
 import { Card } from '@/components/ui/Card';
 import { AppText } from '@/components/ui/AppText';
@@ -33,13 +29,13 @@ import {
 } from '@/types/garage';
 
 import {
-    maintenanceIcons,
+    maintenanceIconNames,
     maintenanceStatusColors,
     maintenanceStatusLabels,
     getMaintenanceDescription,
 } from '@/components/maintenance/maintenancePresentation';
 
-import {colors, spacing, radius, layout} from '@/theme';
+import {colors, spacing, radius} from '@/theme';
 import {Divider} from "@/components/ui/Divider";
 
 export default function MaintenanceDetailsScreen() {
@@ -61,32 +57,14 @@ export default function MaintenanceDetailsScreen() {
     if (!reminder) {
         return (
             <Screen>
-                <View style={styles.header}>
-                    <Pressable
-                        style={styles.iconButton}
-                        onPress={() => router.back()}
-                        accessibilityRole="button"
-                        accessibilityLabel="Go back"
-                    >
-                        <ArrowLeft
-                            size={24}
-                            color={colors.text}
-                        />
-                    </Pressable>
-
-                    <AppText
-                        variant="h1"
-                        style={styles.flex}
-                        accessibilityRole="header"
-                    >
-                        Reminder not found
-                    </AppText>
-                </View>
+                <ScreenHeader
+                    title="Reminder not found"
+                    variant="secondary"
+                    onBack={() => router.back()}
+                />
             </Screen>
         );
     }
-
-    const Icon = maintenanceIcons[reminder.componentId];
 
     const statusColor =
         maintenanceStatusColors[reminder.status];
@@ -100,27 +78,11 @@ export default function MaintenanceDetailsScreen() {
     return (
         <Screen>
             {/* Header */}
-            <View style={styles.header}>
-                <Pressable
-                    style={styles.iconButton}
-                    onPress={() => router.back()}
-                    accessibilityRole="button"
-                    accessibilityLabel="Go back"
-                >
-                    <ArrowLeft
-                        size={24}
-                        color={colors.text}
-                    />
-                </Pressable>
-
-                <AppText
-                    variant="h1"
-                    accessibilityRole="header"
-                    style={styles.flex}
-                >
-                    {reminder.name}
-                </AppText>
-            </View>
+            <ScreenHeader
+                title={reminder.name}
+                variant="secondary"
+                onBack={() => router.back()}
+            />
 
             {/* Maintenance overview */}
             <Card style={styles.card}>
@@ -132,10 +94,10 @@ export default function MaintenanceDetailsScreen() {
                     style={styles.hero}
                 >
                     <View style={styles.componentIcon}>
-                        <Icon
+                        <AppIcon
+                            name={maintenanceIconNames[reminder.componentId]}
                             size={44}
                             color={statusColor}
-                            strokeWidth={1.5}
                         />
                     </View>
 
@@ -226,7 +188,8 @@ export default function MaintenanceDetailsScreen() {
 
             {/* Maintenance notice */}
             <Card style={styles.notice}>
-                <Info
+                <AppIcon
+                    name="info"
                     size={20}
                     color={colors.textSecondary}
                 />
@@ -247,19 +210,6 @@ export default function MaintenanceDetailsScreen() {
 }
 
 const styles = StyleSheet.create({
-    header: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: spacing.sm,
-    },
-
-    iconButton: {
-        minWidth: layout.minTouchTarget,
-        minHeight: layout.minTouchTarget,
-        alignItems: 'flex-start',
-        justifyContent: 'center',
-    },
-
     flex: {
         flex: 1,
     },

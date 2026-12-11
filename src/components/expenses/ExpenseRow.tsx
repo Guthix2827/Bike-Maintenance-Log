@@ -10,13 +10,8 @@ import { useRouter } from 'expo-router';
 import { AppText } from '@/components/ui/AppText';
 import { AppIcon } from '@/components/ui/AppIcon';
 
-import type {
-    IconName,
-} from '@/components/ui/iconRegistry';
-
 import {
     type Expense,
-    type ExpenseCategory,
     formatCurrencyAmount,
 } from '@/types/expense';
 
@@ -33,19 +28,6 @@ import {
     spacing,
     radius,
 } from '@/theme';
-
-const categoryIcons: Record<
-    ExpenseCategory,
-    IconName
-> = {
-    bicycle: 'bike',
-    parts: 'motor',
-    battery: 'battery',
-    repair: 'maintenance',
-    maintenance: 'settings',
-    accessories: 'lock',
-    other: 'more',
-};
 
 type ExpenseRowProps = {
     expense: Expense;

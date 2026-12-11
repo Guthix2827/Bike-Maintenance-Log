@@ -68,7 +68,7 @@ Local backup and restore are planned for Phase 5. Until implemented, clearing ap
 
 ## Current development status
 
-The project is a functional development prototype. Core workflows and local persistence have been implemented; the approved application screen redesign has been implemented. Shared component accessibility improvements and design-token consistency refactoring have been implemented. RTL readiness, font scaling, reduced motion, screen-level accessibility review, final cleanup and comprehensive runtime testing remain outstanding before release.
+The project is a functional development prototype. Core workflows and local persistence have been implemented; the approved application screen redesign has been implemented. Shared component accessibility improvements and design-token consistency refactoring have been implemented. Source-level RTL readiness, font scaling, reduced motion, screen-level accessibility review and final cleanup are complete. Comprehensive runtime testing remains outstanding before release.
 
 Implemented features:
 
@@ -97,13 +97,13 @@ Android is the current development platform. Annual PDF saving has been demonstr
 
 ## UI/UX design
 
-The Phase 4 visual design and screen implementation milestones are complete; accessibility review and final cleanup are in progress. Approved interactive HTML screen prototypes and design system documentation are maintained in [docs/design/](docs/design/). See the [design README](docs/design/README.md) for the visual specifications and implementation guidelines.
+Phase 4 visual design, screen implementation, source-level accessibility review and cleanup are complete. Runtime verification remains planned for Phase 7. Approved interactive HTML screen prototypes and design system documentation are maintained in [docs/design/](docs/design/). See the [design README](docs/design/README.md) for the visual specifications and implementation guidelines.
 
 The redesign covers the main tabs, bicycle and component management, service history, maintenance reminders, expense forms and details, reports, settings, onboarding, privacy policy, licenses and startup error recovery.
 
 The approved design uses a light color palette, Plus Jakarta Sans typography, Noto Sans for currency symbols, and Phosphor Regular icons. The HTML prototypes may load fonts and icons from external services; the mobile application bundles its fonts and icons locally to preserve offline operation.
 
-The prototypes are design references, not production application screens. The mobile implementation uses shared design tokens, reusable UI components and a semantic icon registry. Existing persistence, validation and navigation behavior are preserved. The localization foundation supports direction-aware layouts and icons, but English remains the active interface language until Phase 6. Shared controls now include improved accessibility labels, states, validation feedback, modal focus handling and touch targets. Colors, shadows, recurring typography and spacing are centralized while specialized visual dimensions remain local. RTL readiness, font scaling, reduced motion and screen-level accessibility reviews remain underway, with comprehensive runtime verification in Phase 7. The privacy policy screen contains draft text; final policy review and a public policy URL remain outstanding.
+The prototypes are design references, not production application screens. The mobile implementation uses shared design tokens, reusable UI components and a semantic icon registry. Existing persistence, validation and navigation behavior are preserved. The localization foundation supports direction-aware layouts and icons, but English remains the active interface language until Phase 6. Shared controls now include improved accessibility labels, states, validation feedback, modal focus handling and touch targets. Colors, shadows, recurring typography and spacing are centralized while specialized visual dimensions remain local. Source-level RTL readiness, font scaling, reduced motion and screen-level accessibility reviews are complete, with practical runtime verification planned for Phase 7. Distance sliders and maintenance distance indicators retain left-to-right progression in both layout directions. The privacy policy screen contains draft text; final policy review and a public policy URL remain outstanding.
 
 ## Technology stack
 
@@ -113,9 +113,9 @@ The prototypes are design references, not production application screens. The mo
 | Language | TypeScript                                                          |
 | Navigation | Expo Router                                                         |
 | UI | React Native StyleSheet, Phosphor React Native, react-native-svg    |
-| Typography | Expo Font, locally bundled Plus Jakarta Sans and Noto Sans          |
+| Typography | Expo Font, locally bundled Plus Jakarta Sans, Noto Sans and Noto Sans          |
 | Localization foundation | React Context, locale-aware typography and LTR/RTL layout direction |
-| Legacy icon compatibility | Lucide React Native (pending usage audit and cleanup)               |
+| Code quality | TypeScript, ESLint and Expo ESLint configuration |
 | State management | React Context and state hooks                                       |
 | Local database | Expo SQLite, Drizzle ORM                                            |
 | Schema migrations | Drizzle Kit                                                         |
@@ -152,10 +152,11 @@ npx expo start --dev-client
 
 Press `a` to open the application on the connected emulator or device. Rebuild the native development client when native dependencies change.
 
-Run the TypeScript check with:
+Run the TypeScript and lint checks with:
 
 ```bash
-npx tsc --noEmit
+npx tsc --noEmit --noUnusedLocals --noUnusedParameters
+npx expo lint
 ```
 
 ### Generated license registry
@@ -171,6 +172,8 @@ npm run generate:licenses
 Regenerate after dependency changes or if installation scripts were disabled (for example, `npm ci --ignore-scripts`). The registry must exist before TypeScript checks, starting Expo or building the application. Build environments must run license generation if they skip npm lifecycle scripts.
 
 The generator reports missing license files and unknown license identifiers for review. It is an npm dependency inventory, not a complete distribution compliance audit. Native dependencies, bundled assets and additional notices must also be reviewed before release.
+
+At the Phase 4 cleanup checkpoint, license generation collected 558 dependencies, with 68 missing license files and zero unknown license identifiers. The npm security audit reported 10 moderate vulnerabilities involving css-what, esbuild and minimatch dependency chains. Forced audit fixes proposed incompatible downgrades and were not applied. Review missing license texts and security advisories again before release.
 
 ### Environment configuration
 
@@ -394,11 +397,12 @@ docs/
 - [x] Establish English LTR and RTL layout foundation
 - [x] Shared component accessibility improvements (labels, states, modal focus, validation feedback and touch targets)
 - [x] Theme consistency review (colors, typography, spacing, dimensions and shadows)
-- [ ] RTL and localization readiness review
-- [ ] Font scaling and reduced motion review
-- [ ] Screen-level accessibility review
-- [ ] Keyboard and small-screen improvements as needed
-- [ ] TypeScript validation and removal of obsolete styling
+- [x] RTL and localization readiness review
+- [x] Font scaling and reduced motion review
+- [x] Screen-level accessibility review
+- [x] Remove obsolete components and styling; complete Phosphor migration
+- [x] Configure ESLint, clean unused declarations and update Expo-compatible dependencies
+- [x] Regenerate third-party license registry
 
 ### Phase 5 — Backup and restore
 
@@ -422,9 +426,11 @@ docs/
 - [ ] Backup and restore integrity testing
 - [ ] Android release testing and iOS validation
 - [ ] Finalize and publish the privacy policy; review privacy, error handling and recovery
-- [ ] Verify accessibility, contrast, font scaling and screen-reader behavior
+- [ ] Verify accessibility, contrast, font scaling, reduced motion and screen-reader behavior
+- [ ] Verify keyboard handling and small-screen layouts; fix significant issues as needed
 - [ ] Verify production packaging excludes design-only artifacts
 - [ ] Third-party license and native dependency compliance review
+- [ ] Reassess outstanding dependency security advisories
 
 Optional future cloud backup or synchronization may be explored separately. The application is intended to remain usable without a server. Transaction history, rather than a category breakdown chart, is the primary financial view.
 

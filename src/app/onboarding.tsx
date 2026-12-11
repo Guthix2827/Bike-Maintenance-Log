@@ -5,7 +5,6 @@ import {
 
 import {
     Alert,
-    BackHandler,
 } from 'react-native';
 
 import { Screen } from '@/components/ui/Screen';

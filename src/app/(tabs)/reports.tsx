@@ -6,7 +6,6 @@ import {
 
 import {
     Alert,
-    Pressable,
     StyleSheet,
     View,
 } from 'react-native';
