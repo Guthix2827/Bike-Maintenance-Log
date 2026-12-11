@@ -11,13 +11,20 @@ import DateTimePicker, {
     DateTimePickerAndroid,
 } from '@react-native-community/datetimepicker';
 
-import {
-    CalendarDays,
-    X,
-} from 'lucide-react-native';
-
 import { AppText } from './AppText';
-import { colors, spacing, radius } from '@/theme';
+import { AppIcon } from './AppIcon';
+import { FieldLabel } from './FieldLabel';
+import { FieldFeedback } from './FieldFeedback';
+
+import {
+    colors,
+    spacing,
+    radius,
+    layout,
+    formStyles,
+} from '@/theme';
+
+import { useLocalization } from '@/localization';
 
 type DateFieldProps = {
     label: string;
@@ -30,6 +37,10 @@ type DateFieldProps = {
     clearable?: boolean;
     hint?: string;
     error?: string;
+
+    required?: boolean;
+    optional?: boolean;
+    disabled?: boolean;
 };
 
 function toLocalDateString(date: Date): string {
@@ -67,20 +78,34 @@ export function DateField({
                               clearable = false,
                               hint,
                               error,
+                              required = false,
+                              optional = false,
+                              disabled = false,
                           }: DateFieldProps) {
-    const [showPicker, setShowPicker] = useState(false);
+    const [showPicker, setShowPicker] =
+        useState(false);
+
+    const { locale, direction } =
+        useLocalization();
 
     const selectedDate = parseLocalDate(value);
 
     const displayValue = value
-        ? selectedDate.toLocaleDateString('en-GB', {
-            day: 'numeric',
-            month: 'short',
-            year: 'numeric',
-        })
+        ? selectedDate.toLocaleDateString(
+            locale === 'he' ? 'he-IL' : 'en-GB',
+            {
+                day: 'numeric',
+                month: 'long',
+                year: 'numeric',
+            },
+        )
         : 'Select date';
 
     const openPicker = () => {
+        if (disabled) {
+            return;
+        }
+
         if (Platform.OS === 'android') {
             DateTimePickerAndroid.open({
                 value: selectedDate,
@@ -104,29 +129,53 @@ export function DateField({
             return;
         }
 
-        setShowPicker(true);
+        setShowPicker((previous) => !previous);
     };
 
-    return (
-        <View style={styles.container}>
-            <AppText variant="label">
-                {label}
-            </AppText>
+    const clearDisabled = disabled || !value;
 
-            <View
-                style={[
-                    styles.field,
-                    error && styles.invalid,
-                ]}
-            >
+    return (
+        <View
+            style={[
+                formStyles.container,
+                { direction },
+            ]}
+        >
+            <FieldLabel
+                label={label}
+                required={required}
+                optional={optional}
+            />
+
+            <View style={styles.row}>
                 <Pressable
-                    style={styles.dateButton}
+                    disabled={disabled}
                     onPress={openPicker}
                     accessibilityRole="button"
-                    accessibilityLabel={`${label}: ${displayValue}`}
+                    accessibilityLabel={
+                        `${label}: ${displayValue}`
+                    }
+                    accessibilityHint={error ?? hint}
+                    accessibilityState={{
+                        disabled,
+                        expanded: showPicker,
+                    }}
+                    style={({ pressed }) => [
+                        formStyles.control,
+                        styles.dateButton,
+
+                        (pressed || showPicker) &&
+                        formStyles.focused,
+
+                        !!error && formStyles.invalid,
+
+                        disabled &&
+                        formStyles.disabled,
+                    ]}
                 >
-                    <CalendarDays
-                        size={21}
+                    <AppIcon
+                        name="calendar"
+                        size={22}
                         color={colors.primary}
                     />
 
@@ -142,112 +191,123 @@ export function DateField({
                     </AppText>
                 </Pressable>
 
-                {clearable && value !== '' && (
+                {clearable && (
                     <Pressable
-                        style={styles.clearButton}
-                        onPress={() => onChange('')}
+                        disabled={clearDisabled}
+                        onPress={() => {
+                            setShowPicker(false);
+                            onChange('');
+                        }}
                         accessibilityRole="button"
-                        accessibilityLabel={`Clear ${label}`}
+                        accessibilityLabel={
+                            `Clear ${label}`
+                        }
+                        accessibilityState={{
+                            disabled: clearDisabled,
+                        }}
+                        style={({ pressed }) => [
+                            styles.clearButton,
+
+                            pressed &&
+                            formStyles.focused,
+
+                            clearDisabled &&
+                            formStyles.disabled,
+                        ]}
                     >
-                        <X
-                            size={18}
+                        <AppIcon
+                            name="close"
+                            size={22}
                             color={colors.textSecondary}
                         />
                     </Pressable>
                 )}
             </View>
 
-            {Platform.OS === 'ios' && showPicker && (
-                <View style={styles.iosPicker}>
-                    <DateTimePicker
-                        value={selectedDate}
-                        mode="date"
-                        display="inline"
-                        themeVariant="dark"
-                        minimumDate={minimumDate}
-                        maximumDate={maximumDate}
-                        onChange={(_, date) => {
-                            if (date) {
-                                onChange(
-                                    toLocalDateString(date),
-                                );
+            {Platform.OS === 'ios' &&
+                showPicker &&
+                !disabled && (
+                    <View style={styles.iosPicker}>
+                        <DateTimePicker
+                            value={selectedDate}
+                            mode="date"
+                            display="inline"
+                            themeVariant="light"
+                            minimumDate={minimumDate}
+                            maximumDate={maximumDate}
+                            onChange={(_, date) => {
+                                if (date) {
+                                    onChange(
+                                        toLocalDateString(
+                                            date,
+                                        ),
+                                    );
+                                }
+                            }}
+                        />
+
+                        <Pressable
+                            style={styles.doneButton}
+                            onPress={() =>
+                                setShowPicker(false)
                             }
-                        }}
-                    />
-
-                    <Pressable
-                        style={styles.doneButton}
-                        onPress={() =>
-                            setShowPicker(false)
-                        }
-                        accessibilityRole="button"
-                    >
-                        <AppText
-                            variant="label"
-                            color={colors.primary}
+                            accessibilityRole="button"
                         >
-                            Done
-                        </AppText>
-                    </Pressable>
-                </View>
-            )}
+                            <AppText
+                                variant="button"
+                                color={colors.primary}
+                            >
+                                Done
+                            </AppText>
+                        </Pressable>
+                    </View>
+                )}
 
-            {error ? (
-                <AppText
-                    variant="caption"
-                    color={colors.danger}
-                >
-                    {error}
-                </AppText>
-            ) : hint ? (
-                <AppText
-                    variant="caption"
-                    color={colors.textSecondary}
-                >
-                    {hint}
-                </AppText>
-            ) : null}
+            <FieldFeedback
+                error={error}
+                hint={hint}
+            />
         </View>
     );
 }
 
 const styles = StyleSheet.create({
-    container: {
-        gap: spacing.sm,
-    },
-
-    field: {
+    row: {
         flexDirection: 'row',
-        alignItems: 'center',
-        minHeight: 52,
-        backgroundColor: colors.surface,
-        borderWidth: 1,
-        borderColor: colors.border,
-        borderRadius: radius.md,
+        alignItems: 'stretch',
+        gap: spacing.sm,
     },
 
     dateButton: {
         flex: 1,
+        minWidth: 0,
+
         flexDirection: 'row',
         alignItems: 'center',
-        gap: spacing.md,
-        minHeight: 52,
-        paddingHorizontal: spacing.lg,
+
+        gap: 10,
+        paddingVertical: 8,
     },
 
     value: {
         flex: 1,
+        fontSize: 14,
+        lineHeight: 21,
+        includeFontPadding: false,
     },
 
     clearButton: {
-        width: 48,
-        minHeight: 48,
+        width: layout.minTouchTarget,
+        minHeight: layout.minTouchTarget,
+
+        backgroundColor: colors.inputBackground,
+
+        borderWidth: 1,
+        borderColor: colors.inputBorder,
+        borderRadius: radius.md,
+
         alignItems: 'center',
         justifyContent: 'center',
-    },
-
-    invalid: {
-        borderColor: colors.danger,
     },
 
     iosPicker: {
@@ -257,7 +317,7 @@ const styles = StyleSheet.create({
     },
 
     doneButton: {
-        minHeight: 48,
+        minHeight: layout.minTouchTarget,
         alignItems: 'center',
         justifyContent: 'center',
     },

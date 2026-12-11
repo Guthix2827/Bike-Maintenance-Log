@@ -117,7 +117,7 @@ export function parseExpenseAmount(
     return amountMinor;
 }
 
-export function formatMoney(
+export function formatCurrencyAmount(
     amountMinor: number,
     currency: CurrencyCode,
 ): string {
@@ -129,7 +129,6 @@ export function formatMoney(
     return new Intl.NumberFormat(locale, {
         style: 'currency',
         currency,
-
         minimumFractionDigits: decimalPlaces,
         maximumFractionDigits: decimalPlaces,
     }).format(

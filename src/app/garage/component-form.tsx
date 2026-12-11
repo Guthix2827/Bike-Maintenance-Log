@@ -17,13 +17,24 @@ import {
     useRouter,
 } from 'expo-router';
 
-import { ArrowLeft, Check, Info } from 'lucide-react-native';
-
+import { AppIcon } from '@/components/ui/AppIcon';
+import { ScreenHeader } from '@/components/ui/ScreenHeader';
+import { SectionHeader } from '@/components/ui/SectionHeader';
 import { Screen } from '@/components/ui/Screen';
 import { Card } from '@/components/ui/Card';
 import { AppText } from '@/components/ui/AppText';
 import { AppButton } from '@/components/ui/AppButton';
 import { FormField } from '@/components/ui/FormField';
+
+import type {
+    IconName,
+} from '@/components/ui/iconRegistry';
+
+import {
+    ServiceProviderField,
+} from '@/components/garage/ServiceProviderField';
+
+import { useLocalization } from '@/localization';
 
 import { useGarage } from '@/context/GarageContext';
 
@@ -35,6 +46,18 @@ import {
 } from '@/types/garage';
 
 import { colors, spacing, radius } from '@/theme';
+
+const componentIcons: Record<
+    BikeComponent['id'],
+    IconName
+> = {
+    'front-brakes': 'brake',
+    'rear-brakes': 'brake',
+    'front-wheel': 'wheel',
+    'rear-wheel': 'wheel',
+    motor: 'motor',
+    battery: 'battery',
+};
 
 export default function ComponentFormScreen() {
     const router = useRouter();
@@ -88,6 +111,7 @@ function ComponentForm({
                            replacing,
                        }: ComponentFormProps) {
     const router = useRouter();
+    const { locale, direction } = useLocalization();
 
     const {
         garage,
@@ -276,285 +300,313 @@ function ComponentForm({
     };
 
     return (
-        <Screen>
-            <View style={styles.header}>
-                <Pressable
+        <Screen
+            footer={
+                <AppButton
+                    title={
+                        isSaving
+                            ? 'Saving...'
+                            : 'Save Changes'
+                    }
+                    icon="check"
+                    segmented
+                    loading={isSaving}
                     disabled={isSaving}
-                    style={styles.backButton}
-                    onPress={() => router.back()}
-                    accessibilityRole="button"
-                    accessibilityLabel="Go back"
-                >
-                    <ArrowLeft
-                        size={24}
-                        color={colors.text}
-                    />
-                </Pressable>
-
-                <AppText
-                    variant="h2"
-                    style={styles.flex}
-                >
-                    {replacing
+                    onPress={handleSave}
+                />
+            }
+        >
+            <ScreenHeader
+                title={
+                    replacing
                         ? 'Record replacement'
-                        : 'Edit component'}
-                </AppText>
-            </View>
+                        : 'Edit component'
+                }
+                variant="secondary"
+                onBack={() => {
+                    if (!isSaving) {
+                        router.back();
+                    }
+                }}
+            />
 
-            <Card style={styles.section}>
-                <AppText
-                    variant="caption"
-                    color={colors.textSecondary}
-                >
-                    Component
-                </AppText>
+            {/* Component overview */}
 
-                <AppText variant="h2">
-                    {component.name}
-                </AppText>
+            <Card
+                style={[
+                    styles.overview,
+                    { direction },
+                ]}
+            >
+                <View style={styles.componentIcon}>
+                    <AppIcon
+                        name={componentIcons[component.id]}
+                        size="xxl"
+                        color={colors.primary}
+                    />
+                </View>
+
+                <View style={styles.overviewDetails}>
+                    <AppText style={styles.componentName}>
+                        {component.name}
+                    </AppText>
+
+                    <AppText
+                        color={colors.textSecondary}
+                        style={styles.componentCaption}
+                    >
+                        {replacing
+                            ? 'Component to replace'
+                            : 'Component details'}
+                    </AppText>
+                </View>
             </Card>
 
-            <View style={styles.section}>
-                <AppText variant="h3">
-                    Installation
-                </AppText>
-
-                <DateField
-                    label="Installation date"
-                    value={date}
-                    onChange={setDate}
-                    maximumDate={new Date()}
-                    minimumDate={
-                        replacing && component.installedAt
-                            ? new Date(
-                                `${component.installedAt}T00:00:00`,
-                            )
-                            : undefined
-                    }
-                    clearable={!replacing}
-                    hint={
-                        replacing
-                            ? 'Date the new component was installed.'
-                            : 'Leave empty if unknown.'
-                    }
-                />
-
-                <FormField
-                    editable={!isSaving}
-                    label="Total km at installation"
-                    value={km}
-                    onChangeText={setKm}
-                    keyboardType="decimal-pad"
-                    placeholder="0"
-                    hint={`Current total: ${totalKm.toLocaleString('en-US')} km`}
-                />
-            </View>
+            {/* Installation */}
 
             <View style={styles.section}>
-                <AppText variant="h3">
-                    Specifications
-                </AppText>
+                <SectionHeader title="Installation" />
 
-                <FormField
-                    editable={!isSaving}
-                    label="Brand"
-                    value={brand}
-                    onChangeText={setBrand}
-                    placeholder="Optional"
-                />
+                <Card style={styles.form}>
+                    <DateField
+                        label="Installation date"
+                        required={replacing}
+                        optional={!replacing}
+                        value={date}
+                        onChange={setDate}
+                        maximumDate={new Date()}
+                        minimumDate={
+                            replacing && component.installedAt
+                                ? new Date(
+                                    `${component.installedAt}T00:00:00`,
+                                )
+                                : undefined
+                        }
+                        clearable={!replacing}
+                        hint={
+                            replacing
+                                ? 'Date the new component was installed.'
+                                : 'Leave empty if unknown.'
+                        }
+                    />
 
-                <FormField
-                    editable={!isSaving}
-                    label="Model"
-                    value={model}
-                    onChangeText={setModel}
-                    placeholder="Optional"
-                />
-
-                {component.id === 'battery' && (
-                    <>
-                        <SelectField
-                            label="Voltage"
-                            value={voltage}
-                            onChange={setVoltage}
-                            placeholder="Select battery voltage"
-                            options={[
-                                {
-                                    label: 'Not specified',
-                                    value: '',
-                                },
-                                ...BATTERY_VOLTAGES.map((voltage) => ({
-                                    label: `${voltage} V`,
-                                    value: String(voltage),
-                                })),
-                            ]}
-                        />
-
-                        <SelectField
-                            label="Battery capacity"
-                            value={capacity}
-                            onChange={(value) => {
-                                setCapacity(value);
-                            }}
-                            placeholder="Select battery capacity"
-                            options={[
-                                {
-                                    label: 'Not specified',
-                                    value: '',
-                                },
-                                ...BATTERY_CAPACITIES.map((value) => ({
-                                    label: `${value} Ah`,
-                                    value: String(value),
-                                }))
-                            ]}
-                        />
-                    </>
-                )}
+                    <FormField
+                        editable={!isSaving}
+                        label="Total km at installation"
+                        required={replacing}
+                        optional={!replacing}
+                        value={km}
+                        onChangeText={setKm}
+                        keyboardType="decimal-pad"
+                        placeholder="0"
+                        suffix="km"
+                        hint={
+                            `Current total: ${
+                                totalKm.toLocaleString(
+                                    locale === 'he'
+                                        ? 'he-IL'
+                                        : 'en-US',
+                                )
+                            } km`
+                        }
+                    />
+                </Card>
             </View>
+
+            {/* Specifications */}
+
+            <View style={styles.section}>
+                <SectionHeader title="Specifications" />
+
+                <Card style={styles.form}>
+                    <FormField
+                        editable={!isSaving}
+                        label="Brand"
+                        optional
+                        value={brand}
+                        onChangeText={setBrand}
+                        placeholder="Enter brand"
+                    />
+
+                    <FormField
+                        editable={!isSaving}
+                        label="Model"
+                        optional
+                        value={model}
+                        onChangeText={setModel}
+                        placeholder="Enter model"
+                    />
+
+                    {component.id === 'battery' && (
+                        <>
+                            <SelectField
+                                label="Voltage"
+                                optional
+                                value={voltage}
+                                onChange={setVoltage}
+                                placeholder="Not specified"
+                                options={[
+                                    {
+                                        label: 'Not specified',
+                                        value: '',
+                                    },
+                                    ...BATTERY_VOLTAGES.map(
+                                        (value) => ({
+                                            label: `${value} V`,
+                                            value: String(value),
+                                        }),
+                                    ),
+                                ]}
+                            />
+
+                            <SelectField
+                                label="Battery capacity"
+                                optional
+                                value={capacity}
+                                onChange={setCapacity}
+                                placeholder="Not specified"
+                                options={[
+                                    {
+                                        label: 'Not specified',
+                                        value: '',
+                                    },
+                                    ...BATTERY_CAPACITIES.map(
+                                        (value) => ({
+                                            label: `${value} Ah`,
+                                            value: String(value),
+                                        }),
+                                    ),
+                                ]}
+                            />
+                        </>
+                    )}
+                </Card>
+            </View>
+
+            {/* Replacement details */}
 
             {replacing && (
                 <View style={styles.section}>
-                    <AppText variant="h3">
-                        Replacement details
-                    </AppText>
+                    <SectionHeader
+                        title="Replacement details"
+                    />
 
-                    <AppText variant="label">
-                        Installed by
-                    </AppText>
-
-                    <View style={styles.options}>
-                        {(
-                            [
-                                {
-                                    value: 'self',
-                                    label: 'Self-installed',
-                                },
-                                {
-                                    value: 'professional',
-                                    label: 'Repair shop',
-                                },
-                            ] as const
-                        ).map((option) => (
-                            <Pressable
-                                key={option.value}
-                                onPress={() =>
-                                    setMethod(option.value)
-                                }
-                                accessibilityRole="button"
-                                accessibilityState={{
-                                    selected: method === option.value,
-                                }}
-                                style={[
-                                    styles.option,
-                                    method === option.value &&
-                                    styles.selectedOption,
-                                ]}
-                            >
-                                <AppText
-                                    variant="label"
-                                    color={
-                                        method === option.value
-                                            ? colors.primary
-                                            : colors.textSecondary
-                                    }
-                                >
-                                    {option.label}
-                                </AppText>
-                            </Pressable>
-                        ))}
-                    </View>
+                    <Card>
+                        <ServiceProviderField
+                            label="Installed by"
+                            selfLabel="Self-installed"
+                            value={method}
+                            onChange={setMethod}
+                            disabled={isSaving}
+                        />
+                    </Card>
                 </View>
             )}
 
-            <FormField
-                editable={!isSaving}
-                label="Notes"
-                value={notes}
-                onChangeText={setNotes}
-                multiline
-                placeholder="Additional information..."
-            />
+            {/* Notes */}
+
+            <View style={styles.section}>
+                <SectionHeader title="Notes" />
+
+                <Card>
+                    <FormField
+                        editable={!isSaving}
+                        label="Additional information"
+                        optional
+                        value={notes}
+                        onChangeText={setNotes}
+                        multiline
+                        placeholder="Additional information..."
+                    />
+                </Card>
+            </View>
+
+            {/* Replacement information */}
 
             {replacing && (
-                <Card style={styles.notice}>
-                    <Info
-                        size={22}
-                        color={colors.primary}
+                <View
+                    style={[
+                        styles.notice,
+                        { direction },
+                    ]}
+                >
+                    <AppIcon
+                        name="info"
+                        size={24}
+                        color={colors.textSecondary}
                     />
 
                     <AppText
                         color={colors.textSecondary}
-                        style={styles.flex}
+                        style={styles.noticeText}
                     >
                         The previous component will be saved
                         in your replacement history.
                         Your bicycle's total km will not change.
                     </AppText>
-                </Card>
+                </View>
             )}
-
-            <AppButton
-                title={
-                    isSaving
-                        ? 'Saving...'
-                        : replacing
-                            ? 'Save replacement'
-                            : 'Save changes'
-                }
-                icon={Check}
-                onPress={handleSave}
-                disabled={isSaving}
-            />
         </Screen>
     );
 }
 
 const styles = StyleSheet.create({
-    header: {
+    overview: {
         flexDirection: 'row',
         alignItems: 'center',
-        gap: spacing.sm,
+        gap: spacing.md,
     },
 
-    backButton: {
-        width: 36,
-        height: 48,
-        alignItems: 'flex-start',
+    componentIcon: {
+        width: 60,
+        height: 60,
+        flexShrink: 0,
+
+        backgroundColor: colors.primaryMuted,
+        borderRadius: radius.md,
+
+        alignItems: 'center',
         justifyContent: 'center',
     },
 
-    flex: {
+    overviewDetails: {
         flex: 1,
+        minWidth: 0,
+        gap: 6,
+    },
+
+    componentName: {
+        fontSize: 16,
+        lineHeight: 22,
+        fontWeight: '600',
+        includeFontPadding: false,
+    },
+
+    componentCaption: {
+        fontSize: 12,
+        lineHeight: 16,
+        includeFontPadding: false,
     },
 
     section: {
         gap: spacing.md,
     },
 
-    options: {
-        flexDirection: 'row',
-        gap: spacing.sm,
-    },
-
-    option: {
-        flex: 1,
-        minHeight: 52,
-        alignItems: 'center',
-        justifyContent: 'center',
-        backgroundColor: colors.surface,
-        borderWidth: 1,
-        borderColor: colors.border,
-        borderRadius: radius.md,
-    },
-
-    selectedOption: {
-        backgroundColor: colors.primaryMuted,
-        borderColor: colors.primary,
+    form: {
+        gap: spacing.lg,
     },
 
     notice: {
         flexDirection: 'row',
         alignItems: 'flex-start',
-        gap: spacing.md,
+        gap: 10,
+        paddingHorizontal: 2,
+    },
+
+    noticeText: {
+        flex: 1,
+        fontSize: 12,
+        lineHeight: 18,
+        includeFontPadding: false,
     },
 });

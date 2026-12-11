@@ -175,6 +175,7 @@ export default function OnboardingScreen() {
                                 ? 'Start using app'
                                 : 'Continue'
                     }
+                    loading={isSaving}
                     onPress={handleContinue}
                     disabled={!canContinue || isSaving}
                 />
@@ -184,6 +185,7 @@ export default function OnboardingScreen() {
                 step={step}
                 totalSteps={TOTAL_STEPS}
                 onBack={goBack}
+                disabled={isSaving}
             />
 
             {renderStep()}

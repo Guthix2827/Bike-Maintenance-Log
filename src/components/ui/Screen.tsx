@@ -17,6 +17,10 @@ import {
   layout,
 } from '@/theme';
 
+import {
+  useLocalization,
+} from '@/localization';
+
 type ScreenProps = {
   children: ReactNode;
   scroll?: boolean;
@@ -29,16 +33,22 @@ export function Screen({
                          footer,
                        }: ScreenProps) {
   const insets = useSafeAreaInsets();
+  const { direction } = useLocalization();
 
   return (
       <SafeAreaView
-          style={styles.container}
+          style={[
+            styles.container,
+            { direction },
+          ]}
           edges={['top', 'left', 'right']}
       >
         {scroll ? (
             <ScrollView
                 style={styles.scrollView}
-                contentContainerStyle={styles.content}
+                contentContainerStyle={
+                  styles.content
+                }
                 showsVerticalScrollIndicator={false}
                 keyboardShouldPersistTaps="handled"
             >
@@ -80,20 +90,24 @@ const styles = StyleSheet.create({
   },
 
   content: {
-    padding: layout.screenPadding,
+    paddingHorizontal: layout.screenPadding,
+    paddingVertical: layout.screenPadding,
     gap: layout.sectionGap,
   },
 
   staticContent: {
     flex: 1,
-    padding: layout.screenPadding,
+    paddingHorizontal: layout.screenPadding,
+    paddingVertical: layout.screenPadding,
     gap: layout.sectionGap,
   },
 
   footer: {
-    backgroundColor: colors.background,
+    backgroundColor: colors.surface,
+
     borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: colors.border,
+    borderTopColor: colors.divider,
+
     paddingHorizontal: layout.screenPadding,
     paddingTop: spacing.md,
   },

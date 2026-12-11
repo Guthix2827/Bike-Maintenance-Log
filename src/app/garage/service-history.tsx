@@ -3,28 +3,27 @@ import { useState } from 'react';
 import {
     View,
     StyleSheet,
-    Pressable,
 } from 'react-native';
 
 import { useRouter } from 'expo-router';
 
-import {
-    ArrowLeft,
-    History,
-    Plus,
-} from 'lucide-react-native';
-
 import { Screen } from '@/components/ui/Screen';
 import { Card } from '@/components/ui/Card';
 import { AppText } from '@/components/ui/AppText';
-import { AppButton } from '@/components/ui/AppButton';
+import { AppIcon } from '@/components/ui/AppIcon';
+import { ScreenHeader } from '@/components/ui/ScreenHeader';
 import { SelectField } from '@/components/ui/SelectField';
 
 import {
     ServiceHistoryCard,
 } from '@/components/garage/ServiceHistoryCard';
 
+import {
+    ServiceHistorySummary,
+} from '@/components/garage/ServiceHistorySummary';
+
 import { useGarage } from '@/context/GarageContext';
+import { useLocalization } from '@/localization';
 
 import {
     getServiceHistory,
@@ -38,10 +37,33 @@ type HistoryFilter =
     | 'all'
     | ServiceHistoryEntry['type'];
 
+const filterOptions: {
+    label: string;
+    value: HistoryFilter;
+}[] = [
+    {
+        label: 'All service types',
+        value: 'all',
+    },
+    {
+        label: 'Repairs',
+        value: 'repair',
+    },
+    {
+        label: 'Maintenance',
+        value: 'maintenance',
+    },
+    {
+        label: 'Replacements',
+        value: 'replacement',
+    },
+];
+
 export default function ServiceHistoryScreen() {
     const router = useRouter();
 
     const { garage } = useGarage();
+    const { direction } = useLocalization();
 
     const [filter, setFilter] =
         useState<HistoryFilter>('all');
@@ -68,185 +90,108 @@ export default function ServiceHistoryScreen() {
 
     return (
         <Screen>
-            <View style={styles.header}>
-                <Pressable
-                    style={styles.backButton}
-                    onPress={() => router.back()}
-                    accessibilityRole="button"
-                    accessibilityLabel="Go back"
-                >
-                    <ArrowLeft
-                        size={24}
-                        color={colors.text}
-                    />
-                </Pressable>
-
-                <AppText
-                    variant="h1"
-                    style={styles.flex}
-                >
-                    Service history
-                </AppText>
-            </View>
-
-            <Card style={styles.summary}>
-                <AppText color={colors.textSecondary}>
-                    Total service records
-                </AppText>
-
-                <AppText
-                    variant="display"
-                    color={colors.primary}
-                >
-                    {history.length}
-                </AppText>
-
-                <View style={styles.divider} />
-
-                <View style={styles.statistics}>
-                    {[
-                        {
-                            label: 'Repairs',
-                            value: repairCount,
-                        },
-                        {
-                            label: 'Maintenance',
-                            value: maintenanceCount,
-                        },
-                        {
-                            label: 'Replacements',
-                            value: replacementCount,
-                        },
-                    ].map((item) => (
-                        <View
-                            key={item.label}
-                            style={styles.statistic}
-                        >
-                            <AppText variant="metric">
-                                {item.value}
-                            </AppText>
-
-                            <AppText
-                                variant="caption"
-                                color={colors.textSecondary}
-                            >
-                                {item.label}
-                            </AppText>
-                        </View>
-                    ))}
-                </View>
-            </Card>
-
-            <SelectField
-                label="Filter history"
-                value={filter}
-                onChange={(value) =>
-                    setFilter(value as HistoryFilter)
-                }
-                options={[
-                    {
-                        label: 'All service types',
-                        value: 'all',
-                    },
-                    {
-                        label: 'Repairs',
-                        value: 'repair',
-                    },
-                    {
-                        label: 'Maintenance',
-                        value: 'maintenance',
-                    },
-                    {
-                        label: 'Replacements',
-                        value: 'replacement',
-                    },
-                ]}
+            <ScreenHeader
+                title="Service history"
+                variant="secondary"
+                onBack={() => router.back()}
             />
 
-            {filteredHistory.length === 0 ? (
-                <Card style={styles.empty}>
-                    <History
-                        size={36}
-                        color={colors.textMuted}
-                    />
-
-                    <AppText variant="h3">
-                        No service records
-                    </AppText>
-
-                    <AppText
-                        color={colors.textSecondary}
-                        style={styles.centered}
-                    >
-                        {history.length === 0
-                            ? 'Repairs, maintenance and component replacements will appear here.'
-                            : 'No records match the selected filter.'}
-                    </AppText>
-                </Card>
-            ) : (
-                <View style={styles.records}>
-                    {filteredHistory.map((record) => (
-                        <ServiceHistoryCard
-                            key={`${record.type}-${record.id}`}
-                            record={record}
-                            componentName={
-                                getServiceComponentName(
-                                    garage,
-                                    record.componentId,
-                                )
-                            }
-                        />
-                    ))}
-                </View>
-            )}
-
-            <AppButton
-                title="Record service"
-                icon={Plus}
-                onPress={() =>
+            <ServiceHistorySummary
+                total={history.length}
+                repairs={repairCount}
+                maintenance={maintenanceCount}
+                replacements={replacementCount}
+                onRecordService={() =>
                     router.push('/garage/service-form')
                 }
             />
+
+            <View style={styles.section}>
+                <View
+                    style={[
+                        styles.filterHeader,
+                        { direction },
+                    ]}
+                >
+                    <AppIcon
+                        name="filter"
+                        size={24}
+                        color={colors.primary}
+                    />
+
+                    <AppText
+                        variant="h3"
+                        accessibilityRole="header"
+                    >
+                        Filter records
+                    </AppText>
+                </View>
+
+                <SelectField
+                    label=""
+                    accessibilityLabel="Filter records"
+                    variant="surface"
+                    value={filter}
+                    onChange={(value) =>
+                        setFilter(value as HistoryFilter)
+                    }
+                    options={filterOptions}
+                />
+
+                {filteredHistory.length === 0 ? (
+                    <Card style={styles.empty}>
+                        <AppIcon
+                            name="maintenance"
+                            size={42}
+                            color={colors.textMuted}
+                        />
+
+                        <AppText
+                            variant="h3"
+                            style={styles.centered}
+                        >
+                            No service records
+                        </AppText>
+
+                        <AppText
+                            color={colors.textSecondary}
+                            style={styles.emptyDescription}
+                        >
+                            {history.length === 0
+                                ? 'Repairs, maintenance and component replacements will appear here.'
+                                : 'No records match the selected filter.'}
+                        </AppText>
+                    </Card>
+                ) : (
+                    <View style={styles.records}>
+                        {filteredHistory.map((record) => (
+                            <ServiceHistoryCard
+                                key={`${record.type}-${record.id}`}
+                                record={record}
+                                componentName={
+                                    getServiceComponentName(
+                                        garage,
+                                        record.componentId,
+                                    )
+                                }
+                            />
+                        ))}
+                    </View>
+                )}
+            </View>
         </Screen>
     );
 }
 
 const styles = StyleSheet.create({
-    header: {
+    section: {
+        gap: spacing.md,
+    },
+
+    filterHeader: {
         flexDirection: 'row',
         alignItems: 'center',
         gap: spacing.sm,
-    },
-
-    backButton: {
-        width: 36,
-        height: 48,
-        alignItems: 'flex-start',
-        justifyContent: 'center',
-    },
-
-    flex: {
-        flex: 1,
-    },
-
-    summary: {
-        gap: spacing.sm,
-    },
-
-    divider: {
-        height: 1,
-        backgroundColor: colors.divider,
-        marginVertical: spacing.sm,
-    },
-
-    statistics: {
-        flexDirection: 'row',
-        gap: spacing.sm,
-    },
-
-    statistic: {
-        flex: 1,
-        gap: spacing.xs,
     },
 
     records: {
@@ -261,5 +206,12 @@ const styles = StyleSheet.create({
 
     centered: {
         textAlign: 'center',
+    },
+
+    emptyDescription: {
+        fontSize: 13,
+        lineHeight: 20,
+        textAlign: 'center',
+        includeFontPadding: false,
     },
 });

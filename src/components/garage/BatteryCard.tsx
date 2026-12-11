@@ -1,21 +1,25 @@
-import { View, StyleSheet, Pressable } from 'react-native';
-
 import {
-    BatteryCharging,
-    ChevronRight,
-} from 'lucide-react-native';
+    View,
+    StyleSheet,
+} from 'react-native';
 
 import { Card } from '@/components/ui/Card';
 import { AppText } from '@/components/ui/AppText';
-import { colors, spacing, radius } from '@/theme';
+import { Divider } from '@/components/ui/Divider';
+
+import { ComponentRow } from './ComponentRow';
 
 import {
-    getComponentKm,
+    colors,
+    spacing,
+} from '@/theme';
+
+import {
     getBatteryEnergyWh,
-    formatDate,
-    formatKm,
     type BikeComponent,
 } from '@/types/garage';
+
+import { useLocalization } from '@/localization';
 
 type BatteryCardProps = {
     battery: BikeComponent;
@@ -23,112 +27,117 @@ type BatteryCardProps = {
     onPress: () => void;
 };
 
+type BatteryMetricProps = {
+    label: string;
+    value: string;
+    separated?: boolean;
+};
+
+function BatteryMetric({
+                           label,
+                           value,
+                           separated = false,
+                       }: BatteryMetricProps) {
+    return (
+        <View
+            style={[
+                styles.metric,
+                separated && styles.separated,
+            ]}
+        >
+            <AppText
+                variant="h3"
+                color={colors.primary}
+                style={styles.centered}
+            >
+                {value}
+            </AppText>
+
+            <AppText
+                variant="caption"
+                color={colors.textSecondary}
+                style={styles.centered}
+            >
+                {label}
+            </AppText>
+        </View>
+    );
+}
+
 export function BatteryCard({
                                 battery,
                                 totalKm,
                                 onPress,
                             }: BatteryCardProps) {
-    const batteryKm = getComponentKm(
-        battery,
-        totalKm,
-    );
+    const { locale, direction } = useLocalization();
 
     const energyWh = getBatteryEnergyWh(battery);
 
+    const numberLocale =
+        locale === 'he' ? 'he-IL' : 'en-US';
+
+    function formatValue(
+        value: number | null | undefined,
+        unit: string,
+    ): string {
+        if (
+            value == null ||
+            !Number.isFinite(value)
+        ) {
+            return '—';
+        }
+
+        return `${value.toLocaleString(
+            numberLocale,
+            {
+                maximumFractionDigits: 2,
+            },
+        )} ${unit}`;
+    }
+
     return (
         <Card style={styles.card}>
-            <Pressable
-                style={styles.header}
+            <ComponentRow
+                component={battery}
+                totalKm={totalKm}
                 onPress={onPress}
-                accessibilityRole="button"
+                compact
+            />
+
+            <Divider />
+
+            <View
+                style={[
+                    styles.metrics,
+                    { direction },
+                ]}
             >
-                <View style={styles.icon}>
-                    <BatteryCharging
-                        size={28}
-                        color={colors.primary}
-                    />
-                </View>
-
-                <View style={styles.flex}>
-                    <AppText
-                        variant="caption"
-                        color={colors.textSecondary}
-                    >
-                        Battery voltage
-                    </AppText>
-
-                    <AppText variant="display">
-                        {battery.voltage !== undefined
-                            ? `${battery.voltage} V`
-                            : 'Unknown'}
-                    </AppText>
-                </View>
-
-                <ChevronRight
-                    size={20}
-                    color={colors.textMuted}
+                <BatteryMetric
+                    label="Voltage"
+                    value={formatValue(
+                        battery.voltage,
+                        'V',
+                    )}
                 />
-            </Pressable>
 
-            <View style={styles.divider} />
+                <BatteryMetric
+                    label="Capacity"
+                    value={formatValue(
+                        battery.capacityAh,
+                        'Ah',
+                    )}
+                    separated
+                />
 
-            <View style={styles.row}>
-                <AppText
-                    variant="caption"
-                    color={colors.textSecondary}
-                >
-                    Installation date
-                </AppText>
-
-                <AppText variant="label">
-                    {formatDate(battery.installedAt)}
-                </AppText>
+                <BatteryMetric
+                    label="Energy"
+                    value={formatValue(
+                        energyWh,
+                        'Wh',
+                    )}
+                    separated
+                />
             </View>
-
-            <View style={styles.row}>
-                <AppText
-                    variant="caption"
-                    color={colors.textSecondary}
-                >
-                    Distance since installation
-                </AppText>
-
-                <AppText variant="label">
-                    {formatKm(batteryKm)}
-                </AppText>
-            </View>
-
-            {battery.capacityAh !== undefined && (
-                <View style={styles.row}>
-                    <AppText
-                        variant="caption"
-                        color={colors.textSecondary}
-                    >
-                        Capacity
-                    </AppText>
-
-                    <AppText variant="label">
-                        {battery.capacityAh} Ah
-                    </AppText>
-                </View>
-            )}
-
-            {energyWh !== null && (
-                <View style={styles.row}>
-                    <AppText
-                        variant="caption"
-                        color={colors.textSecondary}
-                    >
-                        Nominal energy
-                    </AppText>
-
-                    <AppText variant="label">
-                        {energyWh.toLocaleString('en-US', {
-                            maximumFractionDigits: 2,
-                        })} Wh
-                    </AppText>
-                </View>
-            )}
         </Card>
     );
 }
@@ -138,34 +147,30 @@ const styles = StyleSheet.create({
         gap: spacing.md,
     },
 
-    header: {
+    metrics: {
         flexDirection: 'row',
-        alignItems: 'center',
-        gap: spacing.md,
+        alignItems: 'stretch',
     },
 
-    flex: {
+    metric: {
         flex: 1,
-    },
+        minWidth: 0,
 
-    icon: {
-        width: 52,
-        height: 52,
-        backgroundColor: colors.primaryMuted,
-        borderRadius: radius.lg,
         alignItems: 'center',
         justifyContent: 'center',
+
+        paddingHorizontal: spacing.xs,
+        gap: spacing.xs,
     },
 
-    divider: {
-        height: 1,
-        backgroundColor: colors.divider,
+    separated: {
+        borderStartWidth:
+        StyleSheet.hairlineWidth,
+
+        borderStartColor: colors.divider,
     },
 
-    row: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        gap: spacing.sm,
+    centered: {
+        textAlign: 'center',
     },
 });

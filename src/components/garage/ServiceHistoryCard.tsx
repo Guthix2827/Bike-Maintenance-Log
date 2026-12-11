@@ -1,14 +1,6 @@
-import { View, StyleSheet } from 'react-native';
-
 import {
-    Wrench,
-    History,
-    Settings,
-} from 'lucide-react-native';
-
-import { Card } from '@/components/ui/Card';
-import { AppText } from '@/components/ui/AppText';
-import { InfoRow } from '@/components/ui/InfoRow';
+    HistoryRecordCard,
+} from './HistoryRecordCard';
 
 import {
     formatDate,
@@ -16,7 +8,9 @@ import {
     type ServiceHistoryEntry,
 } from '@/types/garage';
 
-import { colors, spacing, radius } from '@/theme';
+import type {
+    IconName,
+} from '@/components/ui/iconRegistry';
 
 type ServiceHistoryCardProps = {
     record: ServiceHistoryEntry;
@@ -27,12 +21,12 @@ export function ServiceHistoryCard({
                                        record,
                                        componentName,
                                    }: ServiceHistoryCardProps) {
-    const Icon =
+    const icon: IconName =
         record.type === 'replacement'
-            ? History
+            ? 'refresh'
             : record.type === 'maintenance'
-                ? Settings
-                : Wrench;
+                ? 'settings'
+                : 'maintenance';
 
     const typeLabel =
         record.type === 'replacement'
@@ -42,102 +36,34 @@ export function ServiceHistoryCard({
                 : 'Repair';
 
     return (
-        <Card style={styles.card}>
-            <View style={styles.header}>
-                <View style={styles.icon}>
-                    <Icon
-                        size={24}
-                        color={colors.primary}
-                    />
-                </View>
-
-                <View style={styles.flex}>
-                    <AppText variant="h3">
-                        {record.description}
-                    </AppText>
-
-                    <AppText
-                        variant="caption"
-                        color={colors.textSecondary}
-                    >
-                        {formatDate(record.date)}
-                    </AppText>
-                </View>
-            </View>
-
-            <View style={styles.divider} />
-
-            <InfoRow
-                label="Type"
-                value={typeLabel}
-            />
-
-            <InfoRow
-                label="Component"
-                value={componentName}
-            />
-
-            <InfoRow
-                label="Total km at service"
-                value={formatKm(record.km)}
-            />
-
-            <InfoRow
-                label="Performed by"
-                value={
-                    record.method === 'self'
-                        ? 'Self'
-                        : 'Repair shop'
-                }
-            />
-
-            {record.notes && (
-                <>
-                    <View style={styles.divider} />
-
-                    <AppText
-                        variant="caption"
-                        color={colors.textSecondary}
-                    >
-                        Notes
-                    </AppText>
-
-                    <AppText>
-                        {record.notes}
-                    </AppText>
-                </>
-            )}
-        </Card>
+        <HistoryRecordCard
+            title={record.description}
+            date={formatDate(record.date)}
+            icon={icon}
+            rows={[
+                {
+                    label: 'Type',
+                    value: typeLabel,
+                    highlighted: true,
+                },
+                {
+                    label: 'Component',
+                    value: componentName,
+                },
+                {
+                    label: 'Total km at service',
+                    value: formatKm(record.km),
+                    highlighted: true,
+                },
+                {
+                    label: 'Performed by',
+                    value:
+                        record.method === 'self'
+                            ? 'Self'
+                            : 'Repair shop',
+                },
+            ]}
+            notes={record.notes}
+        />
     );
 }
-
-const styles = StyleSheet.create({
-    card: {
-        gap: spacing.sm,
-    },
-
-    header: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: spacing.md,
-    },
-
-    flex: {
-        flex: 1,
-    },
-
-    icon: {
-        width: 44,
-        height: 44,
-        borderRadius: radius.md,
-        backgroundColor: colors.surfaceElevated,
-        alignItems: 'center',
-        justifyContent: 'center',
-    },
-
-    divider: {
-        height: 1,
-        backgroundColor: colors.divider,
-        marginVertical: spacing.xs,
-    },
-});

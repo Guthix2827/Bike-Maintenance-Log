@@ -24,6 +24,9 @@ import { AppButton } from '@/components/ui/AppButton';
 import { FormField } from '@/components/ui/FormField';
 import { DateField } from '@/components/ui/DateField';
 import { SelectField } from '@/components/ui/SelectField';
+import { ScreenHeader } from '@/components/ui/ScreenHeader';
+import { SectionHeader } from '@/components/ui/SectionHeader';
+import { CurrencyAmountField } from '@/components/ui/CurrencyAmountField';
 
 import { useExpenses } from '@/context/ExpenseContext';
 
@@ -263,129 +266,130 @@ function ExpenseForm({
                                 ? 'Save changes'
                                 : 'Add expense'
                     }
-                    onPress={handleSave}
+                    icon="check"
+                    segmented
+                    loading={isSaving}
                     disabled={isSaving}
+                    onPress={handleSave}
                 />
             }
         >
-            <View style={styles.header}>
-                <Pressable
-                    style={styles.backButton}
-                    onPress={() => router.back()}
-                    disabled={isSaving}
-                    accessibilityRole="button"
-                    accessibilityLabel="Go back"
-                    hitSlop={6}
-                >
-                    <ArrowLeft
-                        size={24}
-                        color={colors.text}
-                    />
-                </Pressable>
-                <AppText
-                    variant="h1"
-                    style={styles.flex}
-                >
-                    {isEditing
+            <ScreenHeader
+                title={
+                    isEditing
                         ? 'Edit expense'
-                        : 'Add expense'}
-                </AppText>
-            </View>
-
-            <View style={styles.section}>
-                <AppText variant="h3">
-                    Expense information
-                </AppText>
-
-                <FormField
-                    editable={!isSaving}
-                    label={`Amount (${currency.symbol})`}
-                    value={amount}
-                    onChangeText={setAmount}
-                    keyboardType={
-                        currency.decimalPlaces === 0
-                            ? 'number-pad'
-                            : 'decimal-pad'
+                        : 'Add expense'
+                }
+                variant="secondary"
+                onBack={() => {
+                    if (!isSaving) {
+                        router.back();
                     }
-                    placeholder={
-                        (0).toFixed(currency.decimalPlaces)
-                    }
-                    style={styles.amountInput}
-                    maxLength={14}
-                />
+                }}
+            />
 
-                <FormField
-                    editable={!isSaving}
-                    label="Description"
-                    value={description}
-                    onChangeText={setDescription}
-                    placeholder="e.g. Front brake pads"
-                    maxLength={150}
-                />
-
-                <SelectField
-                    label="Category"
-                    value={category}
-                    onChange={setCategory}
-                    placeholder="Select category"
-                    options={EXPENSE_CATEGORIES.map(
-                        (item) => ({
-                            label: item.label,
-                            value: item.value,
-                        }),
-                    )}
-                />
-
-                <DateField
-                    label="Expense date"
-                    value={date}
-                    onChange={setDate}
-                    maximumDate={new Date()}
-                />
-            </View>
-
-            <View style={styles.divider} />
+            {/* Expense information */}
 
             <View style={styles.section}>
-                <AppText variant="h3">
-                    Payment information
-                </AppText>
-
-                <FormField
-                    editable={!isSaving}
-                    label="Supplier / Store"
-                    value={supplier}
-                    onChangeText={setSupplier}
-                    placeholder="Optional"
-                    maxLength={150}
+                <SectionHeader
+                    title="Expense information"
                 />
 
-                <SelectField
-                    label="Payment method"
-                    value={paymentMethod}
-                    onChange={setPaymentMethod}
-                    options={PAYMENT_METHODS.map(
-                        (item) => ({
-                            label: item.label,
-                            value: item.value,
-                        }),
-                    )}
-                />
+                <Card style={styles.form}>
+                    <CurrencyAmountField
+                        label="Amount"
+                        required
+                        editable={!isSaving}
+                        value={amount}
+                        onChangeText={setAmount}
+                        currencySymbol={currency.symbol}
+                        currencyCode={currency.code}
+                        decimalPlaces={currency.decimalPlaces}
+                    />
+
+                    <FormField
+                        label="Description"
+                        required
+                        editable={!isSaving}
+                        value={description}
+                        onChangeText={setDescription}
+                        placeholder="e.g. Front brake pads"
+                        maxLength={150}
+                    />
+
+                    <SelectField
+                        label="Category"
+                        required
+                        value={category}
+                        onChange={setCategory}
+                        placeholder="Select category"
+                        options={EXPENSE_CATEGORIES.map(
+                            (item) => ({
+                                label: item.label,
+                                value: item.value,
+                            }),
+                        )}
+                    />
+
+                    <DateField
+                        label="Expense date"
+                        required
+                        value={date}
+                        onChange={setDate}
+                        maximumDate={new Date()}
+                    />
+                </Card>
             </View>
 
-            <View style={styles.divider} />
+            {/* Payment information */}
 
             <View style={styles.section}>
-                <FormField
-                    editable={!isSaving}
-                    label="Notes"
-                    value={notes}
-                    onChangeText={setNotes}
-                    placeholder="Optional notes..."
-                    multiline
+                <SectionHeader
+                    title="Payment information"
                 />
+
+                <Card style={styles.form}>
+                    <FormField
+                        label="Supplier / Store"
+                        optional
+                        editable={!isSaving}
+                        value={supplier}
+                        onChangeText={setSupplier}
+                        placeholder="Enter supplier or store"
+                        maxLength={150}
+                    />
+
+                    <SelectField
+                        label="Payment method"
+                        value={paymentMethod}
+                        onChange={setPaymentMethod}
+                        options={PAYMENT_METHODS.map(
+                            (item) => ({
+                                label: item.label,
+                                value: item.value,
+                            }),
+                        )}
+                    />
+                </Card>
             </View>
 
+            {/* Notes */}
+
+            <View style={styles.section}>
+                <SectionHeader title="Notes" />
+
+                <Card>
+                    <FormField
+                        label="Additional information"
+                        optional
+                        editable={!isSaving}
+                        value={notes}
+                        onChangeText={setNotes}
+                        placeholder="Additional expense information..."
+                        multiline
+                    />
+                </Card>
+            </View>
         </Screen>
     );
 }
@@ -408,10 +412,6 @@ const styles = StyleSheet.create({
         flex: 1,
     },
 
-    section: {
-        gap: spacing.md,
-    },
-
     amountInput: {
         fontSize: 28,
         fontWeight: '700',
@@ -419,8 +419,11 @@ const styles = StyleSheet.create({
         minHeight: 72,
     },
 
-    divider: {
-        height: 1,
-        backgroundColor: colors.divider,
-    }
+    section: {
+        gap: 12,
+    },
+
+    form: {
+        gap: 16,
+    },
 });

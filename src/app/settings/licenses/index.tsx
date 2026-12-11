@@ -3,23 +3,19 @@ import { useMemo, useState } from 'react';
 import {
     View,
     StyleSheet,
-    Pressable,
     FlatList,
 } from 'react-native';
 
 import { useRouter } from 'expo-router';
 
-import {
-    ArrowLeft,
-    FileText,
-    Package,
-    Search,
-} from 'lucide-react-native';
-
 import { Screen } from '@/components/ui/Screen';
 import { Card } from '@/components/ui/Card';
 import { AppText } from '@/components/ui/AppText';
-import { FormField } from '@/components/ui/FormField';
+import { AppIcon } from '@/components/ui/AppIcon';
+import { ScreenHeader } from '@/components/ui/ScreenHeader';
+import { SectionHeader } from '@/components/ui/SectionHeader';
+import { SearchField } from '@/components/ui/SearchField';
+import { Divider } from '@/components/ui/Divider';
 
 import {
     SettingsRow,
@@ -29,7 +25,11 @@ import {
     licenseRegistry,
 } from '@/config/licenses';
 
-import { colors, spacing } from '@/theme';
+import {
+    colors,
+    spacing,
+    radius,
+} from '@/theme';
 
 export default function LicensesScreen() {
     const router = useRouter();
@@ -45,9 +45,15 @@ export default function LicensesScreen() {
 
         return licenseRegistry.dependencies.filter(
             (dependency) =>
-                dependency.name.toLowerCase().includes(query) ||
-                dependency.license.toLowerCase().includes(query) ||
-                dependency.version.toLowerCase().includes(query),
+                dependency.name
+                    .toLowerCase()
+                    .includes(query) ||
+                dependency.license
+                    .toLowerCase()
+                    .includes(query) ||
+                dependency.version
+                    .toLowerCase()
+                    .includes(query),
         );
     }, [search]);
 
@@ -60,130 +66,150 @@ export default function LicensesScreen() {
 
     return (
         <Screen scroll={false}>
-            {/* Header */}
-            <View style={styles.header}>
-                <Pressable
-                    style={styles.iconButton}
-                    onPress={() => router.back()}
-                    accessibilityRole="button"
-                    accessibilityLabel="Go back"
-                >
-                    <ArrowLeft
-                        size={24}
-                        color={colors.text}
-                    />
-                </Pressable>
-
-                <AppText
-                    variant="h1"
-                    style={styles.flex}
-                >
-                    Licenses
-                </AppText>
-            </View>
+            <ScreenHeader
+                title="Licenses"
+                variant="secondary"
+                onBack={() => router.back()}
+            />
 
             <FlatList
-                style={styles.flex}
+                style={styles.list}
                 data={dependencies}
                 keyExtractor={(item) => item.id}
                 keyboardShouldPersistTaps="handled"
                 showsVerticalScrollIndicator={false}
                 initialNumToRender={12}
-                contentContainerStyle={styles.listContent}
+                contentContainerStyle={
+                    styles.listContent
+                }
                 ListHeaderComponent={
                     <View style={styles.listHeader}>
                         {/* Application license */}
+
                         <View style={styles.section}>
+                            <SectionHeader
+                                title="Application license"
+                            />
+
                             <AppText
-                                variant="caption"
                                 color={colors.textSecondary}
+                                style={styles.description}
                             >
-                                Application license
+                                Licensing terms for Bike
+                                Maintenance Log itself.
                             </AppText>
 
-                            <Card style={styles.card}>
+                            <Card
+                                style={styles.applicationCard}
+                            >
                                 <SettingsRow
                                     title={
-                                        licenseRegistry.application.name
+                                        licenseRegistry
+                                            .application.name
                                     }
-                                    description={
-                                        licenseRegistry.application.license
-                                    }
-                                    icon={FileText}
+                                    description="Application license"
+                                    icon="document"
                                     onPress={() =>
                                         openLicense(
-                                            licenseRegistry.application.id,
+                                            licenseRegistry
+                                                .application.id,
                                         )
                                     }
                                 />
                             </Card>
                         </View>
 
-                        {/* Third-party licenses */}
+                        {/* Third-party software */}
+
                         <View style={styles.section}>
-                            <AppText variant="h3">
-                                Third-party software
-                            </AppText>
+                            <SectionHeader
+                                title="Third-party software"
+                            />
 
                             <AppText
                                 color={colors.textSecondary}
+                                style={styles.description}
                             >
-                                License information for application
-                                dependencies.
+                                This application is built using
+                                third-party libraries and software
+                                packages. The licenses listed below
+                                apply to those individual components
+                                and are separate from the
+                                application's own license.
                             </AppText>
 
-                            <FormField
+                            <SearchField
                                 label="Search libraries"
                                 placeholder="Package name or license"
                                 value={search}
                                 onChangeText={setSearch}
-                                autoCapitalize="none"
-                                autoCorrect={false}
-                                returnKeyType="search"
                             />
 
                             <AppText
-                                variant="caption"
                                 color={colors.textSecondary}
+                                style={styles.packageCount}
+                                accessibilityLiveRegion="polite"
                             >
                                 {dependencies.length} of{' '}
-                                {licenseRegistry.dependencies.length}
-                                {' '}packages
+                                {
+                                    licenseRegistry
+                                        .dependencies.length
+                                }{' '}
+                                packages
                             </AppText>
                         </View>
                     </View>
                 }
-                renderItem={({ item }) => (
-                    <Card style={styles.card}>
-                        <SettingsRow
-                            title={item.name}
-                            description={
-                                `${item.version} · ${item.license}`
-                            }
-                            icon={Package}
-                            onPress={() =>
-                                openLicense(item.id)
-                            }
-                        />
-                    </Card>
-                )}
+                renderItem={({ item, index }) => {
+                    const first = index === 0;
+
+                    const last =
+                        index === dependencies.length - 1;
+
+                    return (
+                        <View
+                            style={[
+                                styles.packageRow,
+                                first && styles.firstRow,
+                                last && styles.lastRow,
+                            ]}
+                        >
+                            <SettingsRow
+                                title={item.name}
+                                description={
+                                    `${item.version} · ${item.license}`
+                                }
+                                icon="package"
+                                compact
+                                onPress={() =>
+                                    openLicense(item.id)
+                                }
+                            />
+                        </View>
+                    );
+                }}
                 ItemSeparatorComponent={() => (
-                    <View style={styles.separator} />
+                    <View style={styles.separator}>
+                        <Divider />
+                    </View>
                 )}
                 ListEmptyComponent={
                     <Card style={styles.empty}>
-                        <Search
-                            size={32}
-                            color={colors.textMuted}
-                        />
+                        <View style={styles.emptyIcon}>
+                            <AppIcon
+                                name="search"
+                                size={36}
+                                color={colors.textSecondary}
+                            />
+                        </View>
 
-                        <AppText variant="h3">
+                        <AppText style={styles.emptyTitle}>
                             No packages found
                         </AppText>
 
                         <AppText
                             color={colors.textSecondary}
-                            style={styles.centered}
+                            style={styles.emptyDescription}
                         >
                             Try a different package name
                             or license.
@@ -196,20 +222,7 @@ export default function LicensesScreen() {
 }
 
 const styles = StyleSheet.create({
-    header: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: spacing.sm,
-    },
-
-    iconButton: {
-        width: 36,
-        height: 48,
-        alignItems: 'flex-start',
-        justifyContent: 'center',
-    },
-
-    flex: {
+    list: {
         flex: 1,
     },
 
@@ -218,29 +231,80 @@ const styles = StyleSheet.create({
     },
 
     listHeader: {
-        gap: spacing.xl,
-        marginBottom: spacing.md,
+        gap: 22,
+        marginBottom: 10,
     },
 
     section: {
-        gap: spacing.sm,
+        gap: 12,
     },
 
-    card: {
-        paddingVertical: spacing.xs,
+    description: {
+        fontSize: 13,
+        lineHeight: 20,
+        includeFontPadding: false,
+    },
+
+    applicationCard: {
+        paddingVertical: 0,
+    },
+
+    packageCount: {
+        fontSize: 12,
+        lineHeight: 18,
+        includeFontPadding: false,
+    },
+
+    packageRow: {
+        backgroundColor: colors.surface,
+        paddingHorizontal: 14,
+    },
+
+    firstRow: {
+        borderTopStartRadius: radius.lg,
+        borderTopEndRadius: radius.lg,
+        paddingTop: 2,
+    },
+
+    lastRow: {
+        borderBottomStartRadius: radius.lg,
+        borderBottomEndRadius: radius.lg,
+        paddingBottom: 2,
     },
 
     separator: {
-        height: spacing.sm,
+        backgroundColor: colors.surface,
+        paddingHorizontal: 14,
     },
 
     empty: {
         alignItems: 'center',
-        gap: spacing.md,
-        paddingVertical: spacing.xl,
+        paddingVertical: 28,
+        gap: spacing.sm,
     },
 
-    centered: {
+    emptyIcon: {
+        width: 64,
+        height: 64,
+        borderRadius: radius.lg,
+        backgroundColor: colors.inputBackground,
+        alignItems: 'center',
+        justifyContent: 'center',
+        marginBottom: 6,
+    },
+
+    emptyTitle: {
+        fontSize: 16,
+        lineHeight: 22,
+        fontWeight: '600',
         textAlign: 'center',
+        includeFontPadding: false,
+    },
+
+    emptyDescription: {
+        fontSize: 13,
+        lineHeight: 20,
+        textAlign: 'center',
+        includeFontPadding: false,
     },
 });

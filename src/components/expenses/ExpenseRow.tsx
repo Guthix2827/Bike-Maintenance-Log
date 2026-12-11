@@ -6,27 +6,25 @@ import {
 
 import { useRouter } from 'expo-router';
 
-import {
-    Bike,
-    Cog,
-    BatteryCharging,
-    Wrench,
-    Settings,
-    Lock,
-    Ellipsis,
-    ChevronRight,
-} from 'lucide-react-native';
-
 import { AppText } from '@/components/ui/AppText';
+import { AppIcon } from '@/components/ui/AppIcon';
+
+import type {
+    IconName,
+} from '@/components/ui/iconRegistry';
 
 import {
     type Expense,
     type ExpenseCategory,
-    getExpenseCategoryLabel,
-    formatMoney,
+    formatCurrencyAmount,
 } from '@/types/expense';
 
+import {
+    expenseCategoryIcons,
+} from './expenseIcons';
+
 import { formatDate } from '@/types/garage';
+import { useLocalization } from '@/localization';
 
 import {
     colors,
@@ -34,15 +32,18 @@ import {
     radius,
 } from '@/theme';
 
-const categoryIcons = {
-    bicycle: Bike,
-    parts: Cog,
-    battery: BatteryCharging,
-    repair: Wrench,
-    maintenance: Settings,
-    accessories: Lock,
-    other: Ellipsis,
-} satisfies Record<ExpenseCategory, typeof Bike>;
+const categoryIcons: Record<
+    ExpenseCategory,
+    IconName
+> = {
+    bicycle: 'bike',
+    parts: 'motor',
+    battery: 'battery',
+    repair: 'maintenance',
+    maintenance: 'settings',
+    accessories: 'lock',
+    other: 'more',
+};
 
 type ExpenseRowProps = {
     expense: Expense;
@@ -52,61 +53,68 @@ export function ExpenseRow({
                                expense,
                            }: ExpenseRowProps) {
     const router = useRouter();
+    const { direction } = useLocalization();
 
-    const Icon = categoryIcons[expense.category];
+    const amount = formatCurrencyAmount(
+        expense.amountMinor,
+        expense.currency,
+    );
 
     return (
         <Pressable
             style={({ pressed }) => [
                 styles.row,
+                { direction },
                 pressed && styles.pressed,
             ]}
             onPress={() =>
                 router.push({
                     pathname: '/expenses/[id]',
-                    params: { id: expense.id },
+                    params: {
+                        id: expense.id,
+                    },
                 })
             }
             accessibilityRole="button"
             accessibilityLabel={
-                `${expense.description}, ${formatMoney(expense.amountMinor,expense.currency)}`
+                `${expense.description}, ${amount}`
             }
         >
             <View style={styles.iconContainer}>
-                <Icon
-                    size={20}
+                <AppIcon
+                    name={expenseCategoryIcons[expense.category]}
+                    size={30}
                     color={colors.primary}
                 />
             </View>
 
             <View style={styles.details}>
                 <AppText
-                    variant="label"
+                    style={styles.description}
                     numberOfLines={2}
                 >
                     {expense.description}
                 </AppText>
 
                 <AppText
-                    variant="caption"
                     color={colors.textSecondary}
+                    style={styles.date}
                 >
-                    {getExpenseCategoryLabel(expense.category)}
-                    {' · '}
                     {formatDate(expense.date)}
                 </AppText>
             </View>
 
             <AppText
-                variant="label"
+                currency
                 style={styles.amount}
             >
-                {formatMoney(expense.amountMinor,expense.currency)}
+                {amount}
             </AppText>
 
-            <ChevronRight
-                size={16}
-                color={colors.textMuted}
+            <AppIcon
+                name="chevronForward"
+                size="sm"
+                color={colors.textSecondary}
             />
         </Pressable>
     );
@@ -116,33 +124,54 @@ const styles = StyleSheet.create({
     row: {
         flexDirection: 'row',
         alignItems: 'center',
-        gap: spacing.sm,
-        paddingVertical: spacing.md,
-        paddingHorizontal: spacing.xs,
-        minHeight: 64,
+
+        gap: 10,
+        paddingVertical: 14,
+        minHeight: 72,
     },
 
     iconContainer: {
-        width: 38,
-        height: 38,
+        width: 44,
+        height: 44,
+        flexShrink: 0,
+
         borderRadius: radius.md,
-        backgroundColor: colors.surfaceElevated,
+        backgroundColor: colors.primaryMuted,
+
         alignItems: 'center',
         justifyContent: 'center',
     },
 
     details: {
         flex: 1,
-        gap: spacing.xs,
+        minWidth: 0,
+        gap: 6,
+    },
+
+    description: {
+        fontSize: 13,
+        lineHeight: 18,
+        fontWeight: '500',
+        includeFontPadding: false,
+    },
+
+    date: {
+        fontSize: 12,
+        lineHeight: 16,
+        includeFontPadding: false,
     },
 
     amount: {
+        fontSize: 13,
+        lineHeight: 18,
+        fontWeight: '500',
         fontVariant: ['tabular-nums'],
-        flexShrink: 0,
+        includeFontPadding: false,
+        flexShrink: 1,
+        maxWidth: '40%',
     },
 
     pressed: {
-        backgroundColor: colors.surfaceHighlight,
-        borderRadius: radius.sm,
+        opacity: 0.7,
     },
 });

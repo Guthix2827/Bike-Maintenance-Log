@@ -1,3 +1,6 @@
+import { useFonts } from 'expo-font';
+import { fontAssets } from '@/theme/fonts';
+
 import {
     ThemeProvider,
 } from 'expo-router';
@@ -30,27 +33,51 @@ import {
     cleanupReportCache,
 } from '@/reports/services/annualExpenseReportService';
 
+import {
+    LocalizationProvider,
+} from '@/localization';
+
 void SplashScreen.preventAutoHideAsync()
     .catch(console.error);
 
 export default function RootLayout() {
+    const [fontsLoaded, fontError] =
+        useFonts(fontAssets);
+
     useEffect(() => {
         cleanupReportCache();
     }, []);
+
+    useEffect(() => {
+        if (fontError) {
+            console.error(
+                'Font loading failed:',
+                fontError,
+            );
+        }
+    }, [fontError]);
+
+    if (!fontsLoaded && !fontError) {
+        return null;
+    }
+
     return (
-        <ThemeProvider value={navigationTheme}>
-            <StatusBar style="light" />
-            <AppStartup>
-                {({ settings, garage, expenses }) => (
-                    <AppProviders
-                        initialSettings={settings}
-                        initialGarage={garage}
-                        initialExpenses={expenses}
-                    >
-                        <RootNavigator />
-                    </AppProviders>
-                )}
-            </AppStartup>
-        </ThemeProvider>
+        <LocalizationProvider>
+            <ThemeProvider value={navigationTheme}>
+                <StatusBar style="dark" />
+
+                <AppStartup>
+                    {({ settings, garage, expenses }) => (
+                        <AppProviders
+                            initialSettings={settings}
+                            initialGarage={garage}
+                            initialExpenses={expenses}
+                        >
+                            <RootNavigator />
+                        </AppProviders>
+                    )}
+                </AppStartup>
+            </ThemeProvider>
+        </LocalizationProvider>
     );
 }

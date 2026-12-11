@@ -1,18 +1,19 @@
-import { DarkTheme } from 'expo-router';
 
-import { colors } from '@/theme';
+import { DefaultTheme } from 'expo-router';
+
+import { colors } from './colors';
 
 export const navigationTheme = {
-    ...DarkTheme,
+    ...DefaultTheme,
 
     colors: {
-        ...DarkTheme.colors,
+        ...DefaultTheme.colors,
 
         primary: colors.primary,
         background: colors.background,
         card: colors.surface,
         text: colors.text,
-        border: colors.border,
+        border: colors.divider,
         notification: colors.danger,
     },
 };

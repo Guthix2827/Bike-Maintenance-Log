@@ -13,28 +13,32 @@ import type {
     MaintenanceFormValues,
 } from '@/types/maintenanceForm';
 
-import {
-    colors,
-    spacing,
-} from '@/theme';
+import { colors } from '@/theme';
 
 type MaintenanceStepProps = {
     values: MaintenanceFormValues;
-
-    onChange: (
-        values: MaintenanceFormValues,
-    ) => void;
+    onChange: (values: MaintenanceFormValues) => void;
 };
 
-export function MaintenanceStep({values, onChange}: MaintenanceStepProps) {
+export function MaintenanceStep({
+                                    values,
+                                    onChange,
+                                }: MaintenanceStepProps) {
     return (
         <>
             <View style={styles.heading}>
-                <AppText variant="h1">
+                <AppText
+                    variant="h1"
+                    color={colors.textStrong}
+                    style={styles.title}
+                >
                     Maintenance intervals
                 </AppText>
 
-                <AppText color={colors.textSecondary}>
+                <AppText
+                    color={colors.textSecondary}
+                    style={styles.description}
+                >
                     Customize maintenance reminders
                     for your bicycle and riding conditions.
                     You can change these later in Settings.
@@ -51,6 +55,21 @@ export function MaintenanceStep({values, onChange}: MaintenanceStepProps) {
 
 const styles = StyleSheet.create({
     heading: {
-        gap: spacing.sm,
+        gap: 10,
+        paddingTop: 6,
+    },
+
+    title: {
+        fontSize: 24,
+        lineHeight: 32,
+        fontWeight: '700',
+        letterSpacing: -0.7,
+        includeFontPadding: false,
+    },
+
+    description: {
+        fontSize: 13,
+        lineHeight: 21,
+        includeFontPadding: false,
     },
 });

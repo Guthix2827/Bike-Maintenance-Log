@@ -3,11 +3,11 @@ import {
     StyleSheet,
 } from 'react-native';
 
-import { Info } from 'lucide-react-native';
-
 import { AppText } from '@/components/ui/AppText';
+import { AppIcon } from '@/components/ui/AppIcon';
 import { Card } from '@/components/ui/Card';
 import { SelectField } from '@/components/ui/SelectField';
+import { SectionHeader } from '@/components/ui/SectionHeader';
 
 import {
     CURRENCIES,
@@ -20,19 +20,21 @@ import {
     getCurrencyConfig,
 } from '@/config/currency';
 
-import { formatMoney } from '@/types/expense';
+import {
+    formatCurrencyAmount,
+} from '@/types/expense';
+
+import { useLocalization } from '@/localization';
 
 import {
     colors,
     spacing,
+    radius,
 } from '@/theme';
 
 type CurrencyStepProps = {
     currency: CurrencyCode;
-
-    onChange: (
-        currency: CurrencyCode,
-    ) => void;
+    onChange: (currency: CurrencyCode) => void;
 };
 
 const currencyOptions = CURRENCY_CODES
@@ -48,6 +50,8 @@ export function CurrencyStep({
                                  currency,
                                  onChange,
                              }: CurrencyStepProps) {
+    const { direction } = useLocalization();
+
     const config = getCurrencyConfig(currency);
 
     const exampleAmount =
@@ -55,93 +59,197 @@ export function CurrencyStep({
 
     return (
         <>
+            {/* Heading */}
+
             <View style={styles.heading}>
-                <AppText variant="h1">
+                <AppText
+                    variant="h1"
+                    color={colors.textStrong}
+                    style={styles.title}
+                >
                     Choose your currency
                 </AppText>
 
-                <AppText color={colors.textSecondary}>
+                <AppText
+                    color={colors.textSecondary}
+                    style={styles.description}
+                >
                     Select the currency you use for
                     bicycle expenses.
                 </AppText>
             </View>
 
-            <SelectField
-                label="Currency"
-                value={currency}
-                options={currencyOptions}
-                onChange={(value) => {
-                    if (isValidCurrencyCode(value)) {
-                        onChange(value);
-                    }
-                }}
-            />
+            {/* Currency preferences */}
 
-            <Card style={styles.preview}>
-                <AppText color={colors.textSecondary}>
-                    Example expense
-                </AppText>
-
-                <AppText
-                    variant="display"
-                    color={colors.primary}
-                    style={styles.center}
-                >
-                    {formatMoney(
-                        exampleAmount,
-                        currency,
-                    )}
-                </AppText>
-
-                <AppText
-                    variant="caption"
-                    color={colors.textSecondary}
-                >
-                    {config.name}
-                </AppText>
-            </Card>
-
-            <Card style={styles.notice}>
-                <Info
-                    size={20}
-                    color={colors.textSecondary}
+            <View style={styles.section}>
+                <SectionHeader
+                    title="Currency preferences"
                 />
 
-                <AppText
-                    color={colors.textSecondary}
-                    style={styles.flex}
-                >
-                    Your currency cannot be changed
-                    after setup. Choose the currency
-                    you normally use for your expenses.
-                </AppText>
-            </Card>
+                <Card>
+                    <SelectField
+                        label="Currency"
+                        required
+                        leadingIcon="coins"
+                        value={currency}
+                        options={currencyOptions}
+                        onChange={(value) => {
+                            if (isValidCurrencyCode(value)) {
+                                onChange(value);
+                            }
+                        }}
+                    />
+                </Card>
+            </View>
+
+            {/* Expense preview */}
+
+            <View style={styles.section}>
+                <SectionHeader
+                    title="Expense preview"
+                />
+
+                <Card style={styles.preview}>
+                    <AppText
+                        color={colors.textSecondary}
+                        style={styles.previewLabel}
+                    >
+                        Example expense
+                    </AppText>
+
+                    <AppText
+                        variant="display"
+                        currency
+                        color={colors.primary}
+                        style={styles.amount}
+                    >
+                        {formatCurrencyAmount(
+                            exampleAmount,
+                            currency,
+                        )}
+                    </AppText>
+
+                    <AppText
+                        color={colors.textSecondary}
+                        style={styles.previewLabel}
+                    >
+                        {config.name} ({currency})
+                    </AppText>
+                </Card>
+            </View>
+
+            {/* Currency restriction notice */}
+
+            <View
+                style={[
+                    styles.notice,
+                    { direction },
+                ]}
+            >
+                <AppIcon
+                    name="lock"
+                    size={26}
+                    color={colors.warningText}
+                />
+
+                <View style={styles.noticeDetails}>
+                    <AppText
+                        color={colors.warningTextStrong}
+                        style={styles.noticeTitle}
+                    >
+                        Currency cannot be changed later
+                    </AppText>
+
+                    <AppText
+                        color={colors.warningTextStrong}
+                        style={styles.noticeDescription}
+                    >
+                        Your currency cannot be changed
+                        after setup. Choose the currency
+                        you normally use for your expenses.
+                    </AppText>
+                </View>
+            </View>
         </>
     );
 }
 
 const styles = StyleSheet.create({
     heading: {
-        gap: spacing.sm,
+        gap: 10,
+        paddingTop: 6,
+    },
+
+    title: {
+        fontSize: 24,
+        lineHeight: 32,
+        fontWeight: '700',
+        letterSpacing: -0.7,
+        includeFontPadding: false,
+    },
+
+    description: {
+        fontSize: 13,
+        lineHeight: 21,
+        includeFontPadding: false,
+    },
+
+    section: {
+        gap: 12,
     },
 
     preview: {
         alignItems: 'center',
+        paddingVertical: 22,
         gap: spacing.sm,
-        paddingVertical: spacing.xl,
     },
 
-    center: {
+    previewLabel: {
+        fontSize: 12,
+        lineHeight: 18,
         textAlign: 'center',
+        includeFontPadding: false,
+    },
+
+    amount: {
+        fontSize: 36,
+        lineHeight: 48,
+        fontWeight: '700',
+        fontVariant: ['tabular-nums'],
+        textAlign: 'center',
+        writingDirection: 'ltr',
+        includeFontPadding: false,
     },
 
     notice: {
         flexDirection: 'row',
         alignItems: 'flex-start',
         gap: spacing.md,
+
+        padding: 14,
+
+        backgroundColor: colors.warningMuted,
+        borderWidth: 1,
+        borderColor: colors.warningBorder,
+        borderRadius: radius.md,
     },
 
-    flex: {
+    noticeDetails: {
         flex: 1,
+        minWidth: 0,
+        gap: 6,
+    },
+
+    noticeTitle: {
+        fontSize: 13,
+        lineHeight: 19,
+        fontWeight: '600',
+        includeFontPadding: false,
+    },
+
+    noticeDescription: {
+        fontSize: 12,
+        lineHeight: 19,
+        includeFontPadding: false,
     },
 });

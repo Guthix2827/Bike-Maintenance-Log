@@ -40,6 +40,7 @@ import {
 } from '@/components/maintenance/maintenancePresentation';
 
 import { colors, spacing, radius } from '@/theme';
+import {Divider} from "@/components/ui/Divider";
 
 export default function MaintenanceDetailsScreen() {
     const router = useRouter();
@@ -176,7 +177,7 @@ export default function MaintenanceDetailsScreen() {
                     </View>
                 )}
 
-                <View style={styles.divider} />
+                <Divider/>
 
                 <InfoRow
                     label="Installation date"
@@ -202,7 +203,7 @@ export default function MaintenanceDetailsScreen() {
                     )}
                 />
 
-                <View style={styles.divider} />
+                <Divider/>
 
                 <InfoRow
                     label="Reminder interval"
@@ -288,12 +289,6 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         justifyContent: 'space-between',
         gap: spacing.sm,
-    },
-
-    divider: {
-        height: StyleSheet.hairlineWidth,
-        backgroundColor: colors.divider,
-        marginVertical: spacing.sm,
     },
 
     notice: {

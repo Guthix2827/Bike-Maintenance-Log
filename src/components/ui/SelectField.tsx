@@ -8,14 +8,23 @@ import {
     StyleSheet,
 } from 'react-native';
 
-import {
-    ChevronDown,
-    Check,
-    X,
-} from 'lucide-react-native';
-
 import { AppText } from './AppText';
-import { colors, spacing, radius } from '@/theme';
+import { AppIcon } from './AppIcon';
+import { IconButton } from './IconButton';
+import { FieldLabel } from './FieldLabel';
+import { FieldFeedback } from './FieldFeedback';
+
+import {
+    colors,
+    spacing,
+    radius,
+    layout,
+    shadows,
+    formStyles,
+} from '@/theme';
+
+import { useLocalization } from '@/localization';
+import type { IconName } from './iconRegistry';
 
 export type SelectOption = {
     label: string;
@@ -27,8 +36,18 @@ type SelectFieldProps = {
     value: string;
     options: SelectOption[];
     onChange: (value: string) => void;
+
     placeholder?: string;
     hint?: string;
+    error?: string;
+
+    required?: boolean;
+    optional?: boolean;
+    disabled?: boolean;
+
+    variant?: 'input' | 'surface';
+    accessibilityLabel?: string;
+    leadingIcon?: IconName;
 };
 
 export function SelectField({
@@ -37,36 +56,79 @@ export function SelectField({
                                 options,
                                 onChange,
                                 placeholder = 'Select an option',
+                                leadingIcon,
                                 hint,
+                                error,
+                                required = false,
+                                optional = false,
+                                disabled = false,
+                                variant = 'input',
+                                accessibilityLabel,
                             }: SelectFieldProps) {
     const [visible, setVisible] = useState(false);
+
+    const { direction } = useLocalization();
 
     const selected = options.find(
         (option) => option.value === value,
     );
 
-    const handleSelect = (value: string) => {
-        onChange(value);
+    function close() {
         setVisible(false);
-    };
+    }
+
+    function handleSelect(value: string) {
+        onChange(value);
+        close();
+    }
 
     return (
-        <View style={styles.container}>
-            <AppText variant="label">
-                {label}
-            </AppText>
+        <View
+            style={[
+                formStyles.container,
+                { direction },
+            ]}
+        >
+            {!!label && (
+                <FieldLabel
+                    label={label}
+                    required={required}
+                    optional={optional}
+                />
+            )}
 
             <Pressable
-                style={styles.field}
+                disabled={disabled}
                 onPress={() => setVisible(true)}
+
                 accessibilityRole="button"
-                accessibilityLabel={`${label}: ${
+                accessibilityLabel={`${accessibilityLabel ?? label}: ${
                     selected?.label ?? placeholder
                 }`}
+                accessibilityHint={error ?? hint}
                 accessibilityState={{
                     expanded: visible,
+                    disabled,
                 }}
+
+                style={({ pressed }) => [
+                    formStyles.control,
+                    styles.field,
+                    (visible || pressed) &&
+                    formStyles.focused,
+                    !!error && formStyles.invalid,
+                    disabled && formStyles.disabled,
+                    variant === 'surface' && styles.surfaceField,
+                ]}
             >
+                {leadingIcon && (
+                    <AppIcon
+                        name={leadingIcon}
+                        size={24}
+                        color={colors.primary}
+                    />
+                )}
+
                 <AppText
                     style={styles.flex}
                     color={
@@ -78,32 +140,35 @@ export function SelectField({
                     {selected?.label ?? placeholder}
                 </AppText>
 
-                <ChevronDown
-                    size={20}
+                <AppIcon
+                    name="chevronDown"
+                    size="md"
                     color={colors.textSecondary}
                 />
             </Pressable>
 
-            {hint && (
-                <AppText
-                    variant="caption"
-                    color={colors.textSecondary}
-                >
-                    {hint}
-                </AppText>
-            )}
+            <FieldFeedback
+                error={error}
+                hint={hint}
+            />
 
             <Modal
                 visible={visible}
                 transparent
                 animationType="fade"
-                onRequestClose={() => setVisible(false)}
+                onRequestClose={close}
             >
-                <View style={styles.overlay}>
+                <View
+                    style={[
+                        styles.overlay,
+                        { direction },
+                    ]}
+                >
                     <Pressable
                         style={StyleSheet.absoluteFill}
-                        onPress={() => setVisible(false)}
-                        accessibilityLabel="Close selection"
+                        onPress={close}
+                        accessible={false}
+                        importantForAccessibility="no"
                     />
 
                     <View
@@ -115,25 +180,21 @@ export function SelectField({
                                 variant="h2"
                                 style={styles.flex}
                             >
-                                {label}
+                                {label || accessibilityLabel || 'Select an option'}
                             </AppText>
 
-                            <Pressable
-                                style={styles.closeButton}
-                                onPress={() => setVisible(false)}
-                                accessibilityRole="button"
+                            <IconButton
+                                icon="close"
                                 accessibilityLabel="Close"
-                            >
-                                <X
-                                    size={22}
-                                    color={colors.textSecondary}
-                                />
-                            </Pressable>
+                                onPress={close}
+                            />
                         </View>
 
                         <ScrollView
                             style={styles.options}
-                            showsVerticalScrollIndicator={false}
+                            showsVerticalScrollIndicator={
+                                false
+                            }
                         >
                             {options.map((option) => {
                                 const active =
@@ -142,24 +203,33 @@ export function SelectField({
                                 return (
                                     <Pressable
                                         key={option.value}
+
                                         onPress={() =>
-                                            handleSelect(option.value)
+                                            handleSelect(
+                                                option.value,
+                                            )
                                         }
+
                                         accessibilityRole="radio"
                                         accessibilityState={{
                                             checked: active,
                                         }}
+
                                         style={({ pressed }) => [
                                             styles.option,
+
                                             active &&
                                             styles.selectedOption,
+
                                             pressed &&
                                             styles.pressed,
                                         ]}
                                     >
                                         <AppText
-                                            variant="label"
-                                            style={styles.flex}
+                                            style={[
+                                                styles.flex,
+                                                styles.optionLabel,
+                                            ]}
                                             color={
                                                 active
                                                     ? colors.primary
@@ -170,9 +240,12 @@ export function SelectField({
                                         </AppText>
 
                                         {active && (
-                                            <Check
-                                                size={20}
-                                                color={colors.primary}
+                                            <AppIcon
+                                                name="check"
+                                                size="md"
+                                                color={
+                                                    colors.primary
+                                                }
                                             />
                                         )}
                                     </Pressable>
@@ -187,10 +260,6 @@ export function SelectField({
 }
 
 const styles = StyleSheet.create({
-    container: {
-        gap: spacing.sm,
-    },
-
     flex: {
         flex: 1,
     },
@@ -199,45 +268,38 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         alignItems: 'center',
         gap: spacing.md,
-        minHeight: 52,
-        paddingHorizontal: spacing.lg,
-        backgroundColor: colors.surface,
-        borderWidth: 1,
-        borderColor: colors.border,
-        borderRadius: radius.md,
     },
 
     overlay: {
         flex: 1,
+
         justifyContent: 'center',
         alignItems: 'center',
+
         padding: spacing.xl,
-        backgroundColor: 'rgba(0, 0, 0, 0.65)',
+
+        backgroundColor: 'rgba(0, 0, 0, 0.40)',
     },
 
     dialog: {
         width: '100%',
         maxWidth: 400,
         maxHeight: '80%',
-        padding: spacing.lg,
+
+        padding: layout.cardPadding,
+
         backgroundColor: colors.surface,
-        borderRadius: radius.xl,
-        borderWidth: 1,
-        borderColor: colors.border,
+        borderRadius: radius.lg,
+
         gap: spacing.md,
+
+        ...shadows.elevated,
     },
 
     header: {
         flexDirection: 'row',
         alignItems: 'center',
-        justifyContent: 'space-between',
-    },
-
-    closeButton: {
-        width: 48,
-        height: 48,
-        alignItems: 'center',
-        justifyContent: 'center',
+        gap: spacing.sm,
     },
 
     options: {
@@ -247,11 +309,20 @@ const styles = StyleSheet.create({
     option: {
         flexDirection: 'row',
         alignItems: 'center',
-        minHeight: 52,
-        paddingHorizontal: spacing.lg,
+
+        minHeight: layout.minTouchTarget,
+
+        paddingHorizontal: spacing.md,
         paddingVertical: spacing.md,
+
         borderRadius: radius.md,
         marginBottom: spacing.xs,
+
+        gap: spacing.sm,
+    },
+
+    optionLabel: {
+        fontWeight: '500',
     },
 
     selectedOption: {
@@ -259,6 +330,10 @@ const styles = StyleSheet.create({
     },
 
     pressed: {
-        opacity: 0.7,
+        opacity: 0.75,
+    },
+
+    surfaceField: {
+        backgroundColor: colors.surface,
     },
 });

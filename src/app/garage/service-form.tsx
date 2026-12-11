@@ -3,7 +3,6 @@ import { useState } from 'react';
 import {
     View,
     StyleSheet,
-    Pressable,
     Alert,
 } from 'react-native';
 
@@ -12,12 +11,15 @@ import {
     useRouter,
 } from 'expo-router';
 
+import { AppIcon } from '@/components/ui/AppIcon';
+import { ScreenHeader } from '@/components/ui/ScreenHeader';
+import { SectionHeader } from '@/components/ui/SectionHeader';
+
 import {
-    ArrowLeft,
-    ArrowRight,
-    Check,
-    Info,
-} from 'lucide-react-native';
+    ServiceProviderField,
+} from '@/components/garage/ServiceProviderField';
+
+import { useLocalization } from '@/localization';
 
 import { Screen } from '@/components/ui/Screen';
 import { Card } from '@/components/ui/Card';
@@ -37,7 +39,7 @@ import {
     type InstallationMethod,
 } from '@/types/garage';
 
-import { colors, spacing, radius } from '@/theme';
+import { colors, spacing } from '@/theme';
 
 type FormServiceType =
     | ServiceType
@@ -45,6 +47,7 @@ type FormServiceType =
 
 export default function ServiceFormScreen() {
     const router = useRouter();
+    const { locale, direction } = useLocalization();
 
     const { id } = useLocalSearchParams<{
         id?: string;
@@ -209,240 +212,195 @@ export default function ServiceFormScreen() {
     };
 
     return (
-        <Screen>
-            <View style={styles.header}>
-                <Pressable
-                    style={styles.backButton}
-                    onPress={() => router.back()}
-                    accessibilityRole="button"
-                    accessibilityLabel="Go back"
-                >
-                    <ArrowLeft
-                        size={24}
-                        color={colors.text}
-                    />
-                </Pressable>
+        <Screen
+            footer={
+                <AppButton
+                    title={
+                        isSaving
+                            ? 'Saving...'
+                            : replacing
+                                ? 'Continue to replacement'
+                                : 'Save Changes'
+                    }
+                    icon={replacing ? 'forward' : 'check'}
+                    segmented
+                    loading={isSaving}
+                    disabled={isSaving}
+                    onPress={handleSave}
+                />
+            }
+        >
+            <ScreenHeader
+                title="Record service"
+                variant="secondary"
+                onBack={() => router.back()}
+            />
 
-                <AppText
-                    variant="h1"
-                    style={styles.flex}
-                >
-                    Record service
-                </AppText>
+            {/* Service information */}
+
+            <View style={styles.section}>
+                <SectionHeader title="Service information" />
+
+                <Card style={styles.form}>
+                    <SelectField
+                        label="Service type"
+                        required
+                        value={type}
+                        onChange={changeType}
+                        options={[
+                            {
+                                label: 'Repair',
+                                value: 'repair',
+                            },
+                            {
+                                label: 'Maintenance',
+                                value: 'maintenance',
+                            },
+                            {
+                                label: 'Replacement',
+                                value: 'replacement',
+                            },
+                        ]}
+                    />
+
+                    <SelectField
+                        label="Component"
+                        required
+                        value={componentId}
+                        onChange={(value) =>
+                            setComponentId(
+                                value as ServiceComponentId,
+                            )
+                        }
+                        options={componentOptions}
+                    />
+
+                    {!replacing && (
+                        <>
+                            <FormField
+                                label="Description"
+                                required
+                                value={description}
+                                onChangeText={setDescription}
+                                placeholder={
+                                    type === 'repair'
+                                        ? 'e.g. Fixed a puncture'
+                                        : 'e.g. Adjusted brakes'
+                                }
+                            />
+
+                            <DateField
+                                label="Service date"
+                                required
+                                value={date}
+                                onChange={setDate}
+                                maximumDate={new Date()}
+                            />
+
+                            <FormField
+                                label="Total km at service"
+                                required
+                                value={km}
+                                onChangeText={setKm}
+                                keyboardType="decimal-pad"
+                                suffix="km"
+                                hint={
+                                    `Current total: ${
+                                        totalKm.toLocaleString(
+                                            locale === 'he'
+                                                ? 'he-IL'
+                                                : 'en-US',
+                                        )
+                                    } km`
+                                }
+                            />
+                        </>
+                    )}
+                </Card>
             </View>
 
-            <SelectField
-                label="Service type"
-                value={type}
-                onChange={changeType}
-                options={[
-                    {
-                        label: 'Repair',
-                        value: 'repair',
-                    },
-                    {
-                        label: 'Maintenance',
-                        value: 'maintenance',
-                    },
-                    {
-                        label: 'Replacement',
-                        value: 'replacement',
-                    },
-                ]}
-            />
-
-            <SelectField
-                label="Component"
-                value={componentId}
-                onChange={(value) =>
-                    setComponentId(
-                        value as ServiceComponentId,
-                    )
-                }
-                options={componentOptions}
-            />
-
-            {replacing ? (
-                <Card style={styles.notice}>
-                    <Info
-                        size={22}
-                        color={colors.primary}
-                    />
-
-                    <AppText
-                        style={styles.flex}
-                        color={colors.textSecondary}
-                    >
-                        Replacing a component will archive
-                        its previous installation and
-                        start tracking the new component.
-                    </AppText>
-                </Card>
-            ) : (
+            {!replacing && (
                 <>
-                    <FormField
-                        label="Description"
-                        value={description}
-                        onChangeText={setDescription}
-                        placeholder={
-                            type === 'repair'
-                                ? 'e.g. Fixed a puncture'
-                                : 'e.g. Adjusted brakes'
-                        }
-                    />
-
-                    <DateField
-                        label="Service date"
-                        value={date}
-                        onChange={setDate}
-                        maximumDate={new Date()}
-                    />
-
-                    <FormField
-                        label="Total km at service"
-                        value={km}
-                        onChangeText={setKm}
-                        keyboardType="decimal-pad"
-                        hint={`Current total: ${totalKm.toLocaleString('en-US')} km`}
-                    />
+                    {/* Service provider */}
 
                     <View style={styles.section}>
-                        <AppText variant="label">
-                            Performed by
-                        </AppText>
+                        <SectionHeader title="Service provider" />
 
-                        <View style={styles.options}>
-                            {(
-                                [
-                                    {
-                                        label: 'Self',
-                                        value: 'self',
-                                    },
-                                    {
-                                        label: 'Repair shop',
-                                        value: 'professional',
-                                    },
-                                ] as const
-                            ).map((option) => (
-                                <Pressable
-                                    key={option.value}
-                                    onPress={() =>
-                                        setMethod(option.value)
-                                    }
-                                    accessibilityRole="button"
-                                    accessibilityState={{
-                                        selected:
-                                            method === option.value,
-                                    }}
-                                    style={[
-                                        styles.option,
-                                        method === option.value &&
-                                        styles.selectedOption,
-                                    ]}
-                                >
-                                    <AppText
-                                        variant="label"
-                                        color={
-                                            method === option.value
-                                                ? colors.primary
-                                                : colors.textSecondary
-                                        }
-                                    >
-                                        {option.label}
-                                    </AppText>
-                                </Pressable>
-                            ))}
-                        </View>
+                        <Card>
+                            <ServiceProviderField
+                                value={method}
+                                onChange={setMethod}
+                                disabled={isSaving}
+                            />
+                        </Card>
                     </View>
 
-                    <FormField
-                        label="Notes"
-                        value={notes}
-                        onChangeText={setNotes}
-                        multiline
-                        placeholder="Additional information..."
-                    />
+                    {/* Notes */}
 
-                    <Card style={styles.notice}>
-                        <Info
-                            size={22}
-                            color={colors.primary}
-                        />
+                    <View style={styles.section}>
+                        <SectionHeader title="Notes" />
 
-                        <AppText
-                            style={styles.flex}
-                            color={colors.textSecondary}
-                        >
-                            Recording a service will not
-                            change the component's installation
-                            date or your bicycle's total km.
-                        </AppText>
-                    </Card>
+                        <Card>
+                            <FormField
+                                label="Additional information"
+                                optional
+                                value={notes}
+                                onChangeText={setNotes}
+                                multiline
+                                placeholder="Additional information..."
+                            />
+                        </Card>
+                    </View>
                 </>
             )}
 
-            <AppButton
-                title={
-                    isSaving
-                        ? 'Saving...'
-                        : replacing
-                            ? 'Continue to replacement'
-                            : 'Save service'
-                }
-                icon={replacing ? ArrowRight : Check}
-                onPress={handleSave}
-                disabled={isSaving}
-            />
+            {/* Information notice */}
+
+            <View
+                style={[
+                    styles.notice,
+                    { direction },
+                ]}
+            >
+                <AppIcon
+                    name="info"
+                    size={24}
+                    color={colors.textSecondary}
+                />
+
+                <AppText
+                    color={colors.textSecondary}
+                    style={styles.noticeText}
+                >
+                    {replacing
+                        ? 'Replacing a component will archive its previous installation and start tracking the new component.'
+                        : "Recording a service will not change the component's installation date or your bicycle's total km."}
+                </AppText>
+            </View>
         </Screen>
     );
 }
 
 const styles = StyleSheet.create({
-    header: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: spacing.sm,
-    },
-
-    backButton: {
-        width: 36,
-        height: 48,
-        alignItems: 'flex-start',
-        justifyContent: 'center',
-    },
-
-    flex: {
-        flex: 1,
-    },
-
     section: {
-        gap: spacing.sm,
+        gap: spacing.md,
     },
 
-    options: {
-        flexDirection: 'row',
-        gap: spacing.sm,
-    },
-
-    option: {
-        flex: 1,
-        minHeight: 52,
-        alignItems: 'center',
-        justifyContent: 'center',
-        backgroundColor: colors.surface,
-        borderWidth: 1,
-        borderColor: colors.border,
-        borderRadius: radius.md,
-    },
-
-    selectedOption: {
-        backgroundColor: colors.primaryMuted,
-        borderColor: colors.primary,
+    form: {
+        gap: spacing.lg,
     },
 
     notice: {
         flexDirection: 'row',
         alignItems: 'flex-start',
-        gap: spacing.md,
+        gap: 10,
+        paddingHorizontal: 2,
+    },
+
+    noticeText: {
+        flex: 1,
+        fontSize: 12,
+        lineHeight: 18,
+        includeFontPadding: false,
     },
 });

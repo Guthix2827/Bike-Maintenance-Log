@@ -1,7 +1,6 @@
 import {
     View,
     StyleSheet,
-    Pressable,
     Alert,
 } from 'react-native';
 
@@ -10,32 +9,29 @@ import {
     useLocalSearchParams,
 } from 'expo-router';
 
-import {
-    Bike,
-    Cog,
-    BatteryCharging,
-    Wrench,
-    Settings,
-    Lock,
-    Ellipsis,
-    CalendarDays,
-    Receipt,
-    ArrowLeft,
-    Pencil,
-    Trash2,
-} from 'lucide-react-native';
-
 import { Screen } from '@/components/ui/Screen';
 import { Card } from '@/components/ui/Card';
 import { AppText } from '@/components/ui/AppText';
+import { AppIcon } from '@/components/ui/AppIcon';
 import { AppButton } from '@/components/ui/AppButton';
-import { InfoRow } from '@/components/ui/InfoRow';
-
-import { useExpenses } from '@/context/ExpenseContext';
+import { IconButton } from '@/components/ui/IconButton';
+import { Divider } from '@/components/ui/Divider';
+import { ScreenHeader } from '@/components/ui/ScreenHeader';
+import { SectionHeader } from '@/components/ui/SectionHeader';
 
 import {
-    type ExpenseCategory,
-    formatMoney,
+    ExpenseInfoRow,
+} from '@/components/expenses/ExpenseInfoRow';
+
+import {
+    expenseCategoryIcons,
+} from '@/components/expenses/expenseIcons';
+
+import { useExpenses } from '@/context/ExpenseContext';
+import { useLocalization } from '@/localization';
+
+import {
+    formatCurrencyAmount,
     getExpenseCategoryLabel,
     getPaymentMethodLabel,
 } from '@/types/expense';
@@ -48,18 +44,10 @@ import {
     radius,
 } from '@/theme';
 
-const categoryIcons = {
-    bicycle: Bike,
-    parts: Cog,
-    battery: BatteryCharging,
-    repair: Wrench,
-    maintenance: Settings,
-    accessories: Lock,
-    other: Ellipsis,
-} satisfies Record<ExpenseCategory, typeof Bike>;
-
 export default function ExpenseDetailsScreen() {
     const router = useRouter();
+
+    const { direction } = useLocalization();
 
     const { id } = useLocalSearchParams<{
         id: string;
@@ -68,7 +56,7 @@ export default function ExpenseDetailsScreen() {
     const {
         expenses,
         deleteExpense,
-        isSaving
+        isSaving,
     } = useExpenses();
 
     const expense = expenses.find(
@@ -78,31 +66,43 @@ export default function ExpenseDetailsScreen() {
     if (!expense) {
         return (
             <Screen>
+                <ScreenHeader
+                    title="Expense details"
+                    variant="secondary"
+                    onBack={() => router.back()}
+                />
+
                 <Card style={styles.emptyState}>
-                    <Receipt
+                    <AppIcon
+                        name="receipt"
                         size={44}
                         color={colors.textMuted}
                     />
 
-                    <AppText variant="h2">
+                    <AppText
+                        variant="h3"
+                        style={styles.centered}
+                    >
                         Expense not found
                     </AppText>
 
-                    <AppText color={colors.textSecondary}>
+                    <AppText
+                        color={colors.textSecondary}
+                        style={styles.centered}
+                    >
                         This expense is no longer available.
                     </AppText>
                 </Card>
-
-                <AppButton
-                    title="Go back"
-                    icon={ArrowLeft}
-                    onPress={() => router.back()}
-                />
             </Screen>
         );
     }
 
-    const CategoryIcon = categoryIcons[expense.category];
+    const amount = formatCurrencyAmount(
+        expense.amountMinor,
+        expense.currency,
+    );
+
+    const date = formatDate(expense.date);
 
     const handleDelete = () => {
         if (isSaving) {
@@ -111,7 +111,7 @@ export default function ExpenseDetailsScreen() {
 
         Alert.alert(
             'Delete expense?',
-            `You are about to permanently delete the following expense:\n\n${expense.description}\nAmount: ${formatMoney(expense.amountMinor, expense.currency)}\nDate: ${formatDate(expense.date)}\n\nThis action cannot be undone.`,
+            `You are about to permanently delete the following expense:\n\n${expense.description}\nAmount: ${amount}\nDate: ${date}\n\nThis action cannot be undone.`,
             [
                 {
                     text: 'Cancel',
@@ -147,114 +147,95 @@ export default function ExpenseDetailsScreen() {
 
     return (
         <Screen>
-            <View style={styles.header}>
-                <Pressable
-                    style={styles.backButton}
-                    disabled={isSaving}
-                    onPress={() => router.back()}
-                    accessibilityRole="button"
-                    accessibilityLabel="Go back"
-                    hitSlop={6}
-                >
-                    <ArrowLeft
-                        size={24}
-                        color={colors.text}
-                    />
-                </Pressable>
-
-                <AppText
-                    variant="h1"
-                    style={styles.flex}
-                >
-                    Expense details
-                </AppText>
-
-                <Pressable
-                    style={({ pressed }) => [
-                        styles.editButton,
-                        pressed && styles.actionPressed,
-                    ]}
-                    onPress={() =>
-                        router.push({
-                            pathname: '/expenses/add',
-                            params: {
-                                id: expense.id,
-                            },
-                        })
+            <ScreenHeader
+                title="Expense details"
+                variant="secondary"
+                onBack={() => {
+                    if (!isSaving) {
+                        router.back();
                     }
-                    accessibilityRole="button"
-                    accessibilityLabel="Edit expense"
-                >
-                    <Pencil
-                        size={20}
-                        color={colors.primary}
+                }}
+                action={
+                    <IconButton
+                        icon="edit"
+                        variant="muted"
+                        accessibilityLabel="Edit expense"
+                        disabled={isSaving}
+                        onPress={() =>
+                            router.push({
+                                pathname: '/expenses/add',
+                                params: {
+                                    id: expense.id,
+                                },
+                            })
+                        }
+                        style={styles.editButton}
                     />
-                </Pressable>
-            </View>
+                }
+            />
+
+            {/* Expense overview */}
 
             <Card style={styles.hero}>
-                <View style={styles.heroOverview}>
+                <View
+                    style={[
+                        styles.heroOverview,
+                        { direction },
+                    ]}
+                >
                     <View style={styles.heroIcon}>
-                        <CategoryIcon
-                            size={24}
+                        <AppIcon
+                            name={
+                                expenseCategoryIcons[
+                                    expense.category
+                                    ]
+                            }
+                            size={48}
                             color={colors.primary}
                         />
                     </View>
 
                     <View style={styles.heroDetails}>
-                        <AppText variant="h2">
+                        <AppText style={styles.heroTitle}>
                             {expense.description}
                         </AppText>
 
                         <AppText
-                            variant="caption"
                             color={colors.textSecondary}
+                            style={styles.heroCategory}
                         >
                             {getExpenseCategoryLabel(
                                 expense.category,
                             )}
                         </AppText>
                     </View>
-
-                    <AppText
-                        variant="h2"
-                        color={colors.primary}
-                        style={styles.heroAmount}
-                    >
-                        {formatMoney(expense.amountMinor, expense.currency)}
-                    </AppText>
                 </View>
 
-                <View style={styles.heroDivider} />
+                <Divider />
 
-                <View style={styles.heroDate}>
-                    <View style={styles.heroDateLabel}>
-                        <CalendarDays
-                            size={16}
-                            color={colors.textSecondary}
-                        />
+                <View style={styles.infoRows}>
+                    <ExpenseInfoRow
+                        label="Expense amount"
+                        value={amount}
+                        currency
+                    />
 
-                        <AppText
-                            variant="caption"
-                            color={colors.textSecondary}
-                        >
-                            Expense date
-                        </AppText>
-                    </View>
-
-                    <AppText variant="label">
-                        {formatDate(expense.date)}
-                    </AppText>
+                    <ExpenseInfoRow
+                        label="Expense date"
+                        value={date}
+                    />
                 </View>
             </Card>
 
-            <View style={styles.section}>
-                <AppText variant="h3">
-                    Expense information
-                </AppText>
+            {/* Expense information */}
 
-                <Card style={styles.details}>
-                    <InfoRow
+            <View style={styles.section}>
+                <SectionHeader
+                    title="Expense information"
+                />
+
+                <Card style={styles.infoRows}>
+                    <ExpenseInfoRow
                         label="Supplier"
                         value={
                             expense.supplier ||
@@ -262,9 +243,7 @@ export default function ExpenseDetailsScreen() {
                         }
                     />
 
-                    <View style={styles.divider} />
-
-                    <InfoRow
+                    <ExpenseInfoRow
                         label="Payment method"
                         value={getPaymentMethodLabel(
                             expense.paymentMethod,
@@ -273,79 +252,51 @@ export default function ExpenseDetailsScreen() {
                 </Card>
             </View>
 
+            {/* Notes */}
+
             <View style={styles.section}>
-                <AppText variant="h3">
-                    Notes
-                </AppText>
+                <SectionHeader title="Notes" />
 
                 <Card>
                     <AppText
                         color={
                             expense.notes
                                 ? colors.text
-                                : colors.textMuted
+                                : colors.textSecondary
                         }
+                        style={styles.notes}
                     >
-                        {expense.notes || 'No notes recorded.'}
+                        {expense.notes ||
+                            'No notes recorded.'}
                     </AppText>
                 </Card>
             </View>
 
-            <Pressable
-                style={({ pressed }) => [
-                    styles.deleteButton,
+            {/* Delete expense */}
 
-                    pressed && styles.actionPressed,
-
-                    isSaving && styles.actionPressed,
-                ]}
-                onPress={handleDelete}
-                disabled={isSaving}
-                accessibilityRole="button"
-                accessibilityLabel="Delete expense"
-            >
-                <AppText
-                    variant="label"
-                    color={colors.danger}
-                >
-                    {isSaving
+            <AppButton
+                title={
+                    isSaving
                         ? 'Deleting...'
-                        : 'Delete expense'}
-                </AppText>
-            </Pressable>
+                        : 'Delete Expense'
+                }
+                variant="destructive"
+                disabled={isSaving}
+                loading={isSaving}
+                onPress={handleDelete}
+            />
         </Screen>
     );
 }
 
 const styles = StyleSheet.create({
-    header: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: spacing.sm,
-    },
-
-    backButton: {
-        width: 36,
-        height: 48,
-        alignItems: 'flex-start',
-        justifyContent: 'center',
-    },
-
-    flex: {
-        flex: 1,
-    },
-
     editButton: {
-        width: 48,
-        height: 48,
-        borderRadius: radius.md,
-        backgroundColor: colors.surfaceElevated,
-        alignItems: 'center',
-        justifyContent: 'center',
+        borderWidth: 1,
+        borderColor: colors.primaryTrack,
     },
 
     hero: {
-        gap: spacing.md,
+        gap: 14,
     },
 
     heroOverview: {
@@ -355,74 +306,57 @@ const styles = StyleSheet.create({
     },
 
     heroIcon: {
-        width: 48,
-        height: 48,
+        width: 60,
+        height: 60,
+        flexShrink: 0,
+
         borderRadius: radius.md,
         backgroundColor: colors.primaryMuted,
+
         alignItems: 'center',
         justifyContent: 'center',
     },
 
     heroDetails: {
         flex: 1,
-        gap: spacing.xs,
+        minWidth: 0,
+        gap: 6,
     },
 
-    heroAmount: {
-        fontVariant: ['tabular-nums'],
-        flexShrink: 0,
+    heroTitle: {
+        fontSize: 16,
+        lineHeight: 22,
+        fontWeight: '600',
+        includeFontPadding: false,
     },
 
-    heroDivider: {
-        height: StyleSheet.hairlineWidth,
-        backgroundColor: colors.divider,
+    heroCategory: {
+        fontSize: 12,
+        lineHeight: 18,
+        includeFontPadding: false,
     },
 
-    heroDate: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        gap: spacing.sm,
-    },
-
-    heroDateLabel: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: spacing.sm,
+    infoRows: {
+        gap: spacing.md,
     },
 
     section: {
         gap: spacing.md,
     },
 
-    details: {
-        gap: spacing.md,
-    },
-
-    divider: {
-        height: 1,
-        backgroundColor: colors.divider,
+    notes: {
+        fontSize: 13,
+        lineHeight: 21,
+        includeFontPadding: false,
     },
 
     emptyState: {
         alignItems: 'center',
-        gap: spacing.sm,
-        paddingVertical: spacing.xl,
+        gap: spacing.md,
+        paddingVertical: spacing.xxl,
     },
 
-    deleteButton: {
-        minHeight: 48,
-        flexDirection: 'row',
-        alignItems: 'center',
-        justifyContent: 'center',
-        gap: spacing.sm,
-        backgroundColor: colors.surface,
-        borderRadius: radius.md,
-        paddingHorizontal: spacing.lg,
-        paddingVertical: spacing.md,
-    },
-
-    actionPressed: {
-        opacity: 0.7,
+    centered: {
+        textAlign: 'center',
     },
 });

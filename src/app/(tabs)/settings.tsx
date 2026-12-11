@@ -1,84 +1,80 @@
 import { useRouter } from 'expo-router';
+
 import {
     View,
     StyleSheet,
-    Alert,
 } from 'react-native';
-
-import {
-    Wrench,
-    Coins,
-    Info,
-} from 'lucide-react-native';
 
 import { Screen } from '@/components/ui/Screen';
 import { Card } from '@/components/ui/Card';
-import { AppText } from '@/components/ui/AppText';
+import { Divider } from '@/components/ui/Divider';
+import { SectionHeader } from '@/components/ui/SectionHeader';
 
 import {
     SettingsRow,
 } from '@/components/settings/SettingsRow';
 
 import { useCurrency } from '@/hooks/useCurrency';
-import { colors, spacing } from '@/theme';
+
+import { spacing } from '@/theme';
 
 export default function SettingsScreen() {
     const router = useRouter();
     const currency = useCurrency();
+
     return (
         <Screen>
-            {/* Header */}
-            <AppText variant="h1">
-                Settings
-            </AppText>
-
             {/* Preferences */}
+
             <View style={styles.section}>
-                <AppText
-                    variant="caption"
-                    color={colors.textSecondary}
-                >
-                    Preferences
-                </AppText>
+                <SectionHeader title="Preferences" />
 
                 <Card style={styles.card}>
                     <SettingsRow
                         title="Maintenance intervals"
                         description="Customize component reminders"
-                        icon={Wrench}
+                        icon="maintenance"
                         onPress={() =>
                             router.push('/settings/maintenance')
                         }
                     />
 
-                    <View style={styles.divider} />
+                    <Divider />
 
                     <SettingsRow
                         title="Currency"
                         description={
                             `${currency.code} (${currency.symbol})`
                         }
-                        icon={Coins}
+                        icon="coins"
+                        currency
                     />
                 </Card>
             </View>
 
             {/* Application */}
+
             <View style={styles.section}>
-                <AppText
-                    variant="caption"
-                    color={colors.textSecondary}
-                >
-                    Application
-                </AppText>
+                <SectionHeader title="Application" />
 
                 <Card style={styles.card}>
                     <SettingsRow
                         title="About"
                         description="Application information"
-                        icon={Info}
+                        icon="info"
                         onPress={() =>
                             router.push('/settings/about')
+                        }
+                    />
+
+                    <Divider />
+
+                    <SettingsRow
+                        title="Privacy policy"
+                        description="How your data is handled"
+                        icon="shield"
+                        onPress={() =>
+                            router.push('/settings/privacy-policy')
                         }
                     />
                 </Card>
@@ -89,16 +85,11 @@ export default function SettingsScreen() {
 
 const styles = StyleSheet.create({
     section: {
-        gap: spacing.sm,
+        gap: spacing.md,
     },
 
     card: {
-        paddingVertical: spacing.xs,
-    },
-
-    divider: {
-        height: StyleSheet.hairlineWidth,
-        backgroundColor: colors.divider,
-        marginVertical: spacing.xs,
+        paddingVertical: 0,
+        gap: 0,
     },
 });

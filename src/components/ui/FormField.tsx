@@ -1,89 +1,202 @@
+import { useState } from 'react';
+
 import {
     View,
     TextInput,
     StyleSheet,
     type TextInputProps,
+    type TextStyle,
 } from 'react-native';
 
+import { isLoaded } from 'expo-font';
+
 import { AppText } from './AppText';
-import { colors, spacing, radius, typography } from '@/theme';
+import { FieldLabel } from './FieldLabel';
+import { FieldFeedback } from './FieldFeedback';
+
+import {
+    colors,
+    spacing,
+    typography,
+    formStyles,
+} from '@/theme';
+
+import {
+    getFontFamily,
+    resolveFontWeight,
+} from '@/theme/fonts';
+
+import { useLocalization } from '@/localization';
 
 type FormFieldProps = TextInputProps & {
     label: string;
     error?: string;
     hint?: string;
+    required?: boolean;
+    optional?: boolean;
+    suffix?: string;
+    currency?: boolean;
 };
 
 export function FormField({
                               label,
                               error,
                               hint,
+                              required = false,
+                              optional = false,
+                              suffix,
+                              currency = false,
                               style,
                               multiline,
+                              editable = true,
+                              onFocus,
+                              onBlur,
                               ...props
                           }: FormFieldProps) {
-    return (
-        <View style={styles.container}>
-            <AppText variant="label">
-                {label}
-            </AppText>
+    const [focused, setFocused] = useState(false);
 
-            <TextInput
-                {...props}
-                accessibilityLabel={label}
-                multiline={multiline}
-                placeholderTextColor={colors.textMuted}
-                selectionColor={colors.primary}
-                style={[
-                    styles.input,
-                    multiline && styles.multiline,
-                    error ? styles.invalid : undefined,
-                    style,
-                ]}
+    const { locale, direction } = useLocalization();
+
+    const defaultStyle: TextStyle = {
+        ...typography.body,
+        fontSize: 14,
+        lineHeight: 21,
+        includeFontPadding: false,
+        color: colors.text,
+        textAlign: direction === 'rtl' ? 'right' : 'left',
+        writingDirection: direction,
+    };
+
+    const resolvedStyle = {
+        ...defaultStyle,
+        ...StyleSheet.flatten(style),
+    };
+
+    const weight = resolveFontWeight(
+        resolvedStyle.fontWeight,
+    );
+
+    const fontFamily = getFontFamily(
+        locale,
+        weight,
+        currency,
+    );
+
+    return (
+        <View
+            style={[
+                formStyles.container,
+                { direction },
+            ]}
+        >
+            <FieldLabel
+                label={label}
+                required={required}
+                optional={optional}
             />
 
-            {error ? (
-                <AppText
-                    variant="caption"
-                    color={colors.danger}
-                >
-                    {error}
-                </AppText>
-            ) : hint ? (
-                <AppText
-                    variant="caption"
-                    color={colors.textSecondary}
-                >
-                    {hint}
-                </AppText>
-            ) : null}
+            <View
+                style={[
+                    formStyles.control,
+                    styles.control,
+
+                    multiline && styles.multiline,
+
+                    focused && formStyles.focused,
+
+                    !!error && formStyles.invalid,
+
+                    !editable && formStyles.disabled,
+                ]}
+            >
+                <TextInput
+                    {...props}
+                    accessibilityLabel={
+                        props.accessibilityLabel ?? label
+                    }
+                    accessibilityHint={
+                        error ??
+                        props.accessibilityHint ??
+                        hint
+                    }
+                    accessibilityState={{
+                        ...props.accessibilityState,
+                        disabled: !editable,
+                    }}
+                    editable={editable}
+                    multiline={multiline}
+
+                    placeholderTextColor={
+                        colors.textMuted
+                    }
+
+                    selectionColor={colors.primary}
+
+                    onFocus={(event) => {
+                        setFocused(true);
+                        onFocus?.(event);
+                    }}
+
+                    onBlur={(event) => {
+                        setFocused(false);
+                        onBlur?.(event);
+                    }}
+
+                    style={[
+                        styles.input,
+
+                        multiline &&
+                        styles.multilineInput,
+
+                        resolvedStyle,
+
+                        !resolvedStyle.fontFamily &&
+                        isLoaded(fontFamily)
+                            ? {
+                                fontFamily,
+                                fontWeight: 'normal',
+                            }
+                            : undefined,
+                    ]}
+                />
+
+                {suffix && (
+                    <AppText
+                        color={colors.textSecondary}
+                    >
+                        {suffix}
+                    </AppText>
+                )}
+            </View>
+
+            <FieldFeedback
+                error={error}
+                hint={hint}
+            />
         </View>
     );
 }
 
 const styles = StyleSheet.create({
-    container: {
+    control: {
+        flexDirection: 'row',
+        alignItems: 'center',
         gap: spacing.sm,
     },
 
     input: {
-        ...typography.body,
-        color: colors.text,
-        backgroundColor: colors.surface,
-        borderWidth: 1,
-        borderColor: colors.border,
-        borderRadius: radius.md,
-        minHeight: 52,
-        paddingHorizontal: spacing.lg,
-        paddingVertical: spacing.md,
+        flex: 1,
+        minWidth: 0,
+        padding: 0,
     },
 
     multiline: {
-        minHeight: 100,
-        textAlignVertical: 'top',
+        minHeight: 96,
+        alignItems: 'flex-start',
     },
 
-    invalid: {
-        borderColor: colors.danger,
+    multilineInput: {
+        minHeight: 70,
+        textAlignVertical: 'top',
     },
 });

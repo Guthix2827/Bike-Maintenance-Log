@@ -1,100 +1,152 @@
-import { View, StyleSheet, Pressable } from 'react-native';
-
 import {
-    Disc3,
-    CircleDot,
-    Cog,
-    BatteryCharging,
-    ChevronRight,
-    type LucideIcon,
-} from 'lucide-react-native';
+    View,
+    StyleSheet,
+    Pressable,
+} from 'react-native';
 
 import { AppText } from '@/components/ui/AppText';
-import { colors, spacing, radius } from '@/theme';
+import { AppIcon } from '@/components/ui/AppIcon';
+
+import type {
+    IconName,
+} from '@/components/ui/iconRegistry';
+
+import {
+    colors,
+    spacing,
+    radius,
+} from '@/theme';
 
 import {
     getComponentKm,
+    formatDate,
+    formatKm,
     type BikeComponent,
     type ComponentId,
 } from '@/types/garage';
 
-const componentIcons: Record<ComponentId, LucideIcon> = {
-    'front-brakes': Disc3,
-    'rear-brakes': Disc3,
-    'front-wheel': CircleDot,
-    'rear-wheel': CircleDot,
-    motor: Cog,
-    battery: BatteryCharging,
+import { useLocalization } from '@/localization';
+
+const componentIcons: Record<
+    ComponentId,
+    IconName
+> = {
+    'front-brakes': 'brake',
+    'rear-brakes': 'brake',
+    'front-wheel': 'wheel',
+    'rear-wheel': 'wheel',
+    motor: 'motor',
+    battery: 'battery',
 };
 
 type ComponentRowProps = {
     component: BikeComponent;
     totalKm: number;
     onPress: () => void;
+    compact?: boolean;
 };
 
 export function ComponentRow({
                                  component,
                                  totalKm,
                                  onPress,
+                                 compact = false,
                              }: ComponentRowProps) {
-    const Icon = componentIcons[component.id];
+    const { direction } = useLocalization();
 
-    const componentKm = getComponentKm(component, totalKm);
+    const componentKm = getComponentKm(
+        component,
+        totalKm,
+    );
 
-    const installedDate = component.installedAt
-        ? new Date(
-            `${component.installedAt}T00:00:00`,
-        ).toLocaleDateString('en-GB', {
-            day: 'numeric',
-            month: 'short',
-            year: 'numeric',
-        })
-        : 'Unknown';
+    const installedDate = formatDate(
+        component.installedAt,
+    );
+
+    const distance = formatKm(componentKm);
+
+    const isBattery =
+        component.id === 'battery';
 
     return (
         <Pressable
-            style={({ pressed }) => [
-                styles.row,
-                pressed && styles.pressed,
-            ]}
             onPress={onPress}
             accessibilityRole="button"
+            accessibilityLabel={
+                `${component.name}, ` +
+                `Installed: ${installedDate}, ` +
+                `Distance since installation: ${distance}`
+            }
+            style={({ pressed }) => [
+                styles.row,
+                { direction },
+                compact && styles.compact,
+                pressed && styles.pressed,
+            ]}
         >
-            <View style={styles.icon}>
-                <Icon
-                    size={24}
-                    color={colors.textSecondary}
-                    strokeWidth={1.7}
+            <View style={styles.iconContainer}>
+                <AppIcon
+                    name={
+                        componentIcons[component.id]
+                    }
+                    size="xxl"
+                    color={colors.primary}
                 />
             </View>
 
             <View style={styles.details}>
-                <AppText variant="h3">
+                <AppText style={styles.name}>
                     {component.name}
                 </AppText>
 
                 <AppText
                     variant="caption"
                     color={colors.textSecondary}
+                    style={styles.info}
                 >
-                    Installed: {installedDate}
+                    {isBattery
+                        ? 'Installation date: '
+                        : 'Installed: '}
+
+                    {installedDate}
                 </AppText>
 
-                <AppText
-                    variant="caption"
-                    color={colors.textSecondary}
-                >
-                    {componentKm !== null
-                        ? `${componentKm.toLocaleString('en-US')} km since installation`
-                        : 'Installation km unknown'}
-                </AppText>
+                {componentKm !== null ? (
+                    <AppText
+                        variant="caption"
+                        color={colors.textSecondary}
+                        style={styles.info}
+                    >
+                        {isBattery
+                            ? 'Distance since installation: '
+                            : 'Since installation: '}
+
+                        <AppText
+                            variant="caption"
+                            color={colors.primary}
+                            style={styles.info}
+                        >
+                            {distance}
+                        </AppText>
+                    </AppText>
+                ) : (
+                    <AppText
+                        variant="caption"
+                        color={colors.textSecondary}
+                        style={styles.info}
+                    >
+                        Installation km unknown
+                    </AppText>
+                )}
             </View>
 
-            <ChevronRight
-                size={18}
-                color={colors.textMuted}
-            />
+            <View style={styles.chevron}>
+                <AppIcon
+                    name="chevronForward"
+                    size="sm"
+                    color={colors.textSecondary}
+                />
+            </View>
         </Pressable>
     );
 }
@@ -102,24 +154,54 @@ export function ComponentRow({
 const styles = StyleSheet.create({
     row: {
         flexDirection: 'row',
-        alignItems: 'center',
-        gap: spacing.md,
-        minHeight: 72,
-        paddingVertical: spacing.sm,
+        alignItems: 'flex-start',
+
+        minHeight: 84,
+
+        gap: 12,
+        paddingVertical: 12,
     },
 
-    icon: {
-        width: 44,
-        height: 44,
-        backgroundColor: colors.surfaceElevated,
+    compact: {
+        minHeight: 60,
+        paddingVertical: 0,
+    },
+
+    iconContainer: {
+        width: 60,
+        height: 60,
+
+        flexShrink: 0,
+
+        backgroundColor: colors.primaryMuted,
         borderRadius: radius.md,
+
         alignItems: 'center',
         justifyContent: 'center',
     },
 
     details: {
         flex: 1,
-        gap: spacing.xs,
+        minWidth: 0,
+        paddingTop: 3,
+    },
+
+    name: {
+        fontSize: 14,
+        fontWeight: '500',
+        lineHeight: 16,
+        marginBottom: 6,
+        includeFontPadding: false,
+    },
+
+    info: {
+        fontSize: 12,
+        lineHeight: 16,
+        includeFontPadding: false,
+    },
+
+    chevron: {
+        alignSelf: 'center',
     },
 
     pressed: {

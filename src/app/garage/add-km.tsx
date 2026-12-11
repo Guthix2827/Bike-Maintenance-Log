@@ -1,267 +1,512 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
+
 import {
     View,
     TextInput,
     StyleSheet,
-    Pressable, Alert,
+    Alert,
+    Keyboard,
 } from 'react-native';
 
+import { isLoaded } from 'expo-font';
 import { useRouter } from 'expo-router';
-import { ArrowLeft, Gauge, Check } from 'lucide-react-native';
 
 import { Screen } from '@/components/ui/Screen';
 import { Card } from '@/components/ui/Card';
 import { AppText } from '@/components/ui/AppText';
+import { AppIcon } from '@/components/ui/AppIcon';
+import { AppButton } from '@/components/ui/AppButton';
+import { Divider } from '@/components/ui/Divider';
+import { ScreenHeader } from '@/components/ui/ScreenHeader';
+
+import {
+    DistanceSlider,
+} from '@/components/garage/DistanceSlider';
+
+import {
+    DistanceConfirmation,
+} from '@/components/garage/DistanceConfirmation';
 
 import { useGarage } from '@/context/GarageContext';
-import { colors, spacing, radius } from '@/theme';
+import { useLocalization } from '@/localization';
 
-const quickDistances = [10, 20, 50, 100];
+import { getFontFamily } from '@/theme/fonts';
+
+import {
+    colors,
+    spacing,
+    radius,
+} from '@/theme';
 
 export default function AddKmScreen() {
     const router = useRouter();
 
-    const { garage, addKm, isSaving } = useGarage();
+    const { garage, addKm, isSaving } =
+        useGarage();
 
-    const [distance, setDistance] = useState('');
+    const { locale, direction, isRTL } =
+        useLocalization();
 
-    const currentKm = garage.bicycle.totalMileageKm;
+    const [distance, setDistance] =
+        useState('');
+
+    const [focused, setFocused] =
+        useState(false);
+
+    const [showConfirmation, setShowConfirmation] =
+        useState(false);
+
+    const savingRef = useRef(false);
+
+    const currentKm =
+        garage.bicycle.totalMileageKm;
+
     const parsedDistance = Number(distance);
 
     const isValid =
         distance.trim() !== '' &&
         Number.isFinite(parsedDistance) &&
         parsedDistance > 0 &&
-        Number.isFinite(currentKm + parsedDistance);
+        Number.isFinite(
+            currentKm + parsedDistance,
+        );
 
     const newTotalKm = isValid
         ? currentKm + parsedDistance
         : currentKm;
 
-    const handleSave = async () => {
+    const numberLocale =
+        locale === 'he' ? 'he-IL' : 'en-US';
+
+    const format = (value: number) =>
+        value.toLocaleString(numberLocale, {
+            maximumFractionDigits: 3,
+        });
+
+    const fontFamily =
+        getFontFamily(locale, '600');
+
+    const handleRequestSave = () => {
         if (!isValid || isSaving) {
             return;
         }
 
-        const saved = await addKm(parsedDistance);
+        Keyboard.dismiss();
 
-        if (!saved) {
+        setShowConfirmation(true);
+    };
+
+    const handleConfirm = async () => {
+        if (
+            !isValid ||
+            isSaving ||
+            savingRef.current
+        ) {
+            return;
+        }
+
+        savingRef.current = true;
+
+        try {
+            const saved = await addKm(
+                parsedDistance,
+            );
+
+            if (!saved) {
+                setShowConfirmation(false);
+
+                Alert.alert(
+                    'Unable to save distance',
+                    'The mileage could not be saved.',
+                );
+
+                return;
+            }
+
+            setShowConfirmation(false);
+
+            router.back();
+        } catch {
+            setShowConfirmation(false);
+
             Alert.alert(
                 'Unable to save distance',
                 'The mileage could not be saved.',
             );
-
-            return;
+        } finally {
+            savingRef.current = false;
         }
-
-        router.back();
     };
+
     return (
         <Screen>
-            <View style={styles.header}>
-                <Pressable
-                    style={styles.iconButton}
-                    disabled={isSaving}
-                    onPress={() => router.back()}
-                    accessibilityRole="button"
-                    accessibilityLabel="Go back"
-                    hitSlop={6}
+            <ScreenHeader
+                title="Add km"
+                variant="secondary"
+                onBack={() => {
+                    if (!isSaving) {
+                        router.back();
+                    }
+                }}
+            />
+
+            <Card style={styles.card}>
+                {/* Current mileage */}
+
+                <View
+                    style={[
+                        styles.currentMileage,
+                        { direction },
+                    ]}
                 >
-                    <ArrowLeft size={24} color={colors.text} />
-                </Pressable>
+                    <View style={styles.roadIcon}>
+                        <AppIcon
+                            name="road"
+                            size={42}
+                            color={colors.primary}
+                        />
+                    </View>
 
-                <AppText variant="h1" style={styles.flex}>
-                    Add km
-                </AppText>
-            </View>
-            <Card style={styles.currentCard}>
-                <Gauge
-                    size={28}
-                    color={colors.primary}
-                />
+                    <View style={styles.currentDetails}>
+                        <AppText
+                            variant="caption"
+                            color={colors.textSecondary}
+                            style={styles.metricLabel}
+                        >
+                            Current total km
+                        </AppText>
 
-                <AppText color={colors.textSecondary}>
-                    Current total km
-                </AppText>
+                        <AppText
+                            variant="metric"
+                            color={colors.primary}
+                            style={styles.metric}
+                        >
+                            {format(currentKm)}
 
-                <AppText variant="display">
-                    {currentKm.toLocaleString('en-US')} km
-                </AppText>
-            </Card>
+                            <AppText
+                                color={colors.textSecondary}
+                                style={styles.unit}
+                            >
+                                {' km'}
+                            </AppText>
+                        </AppText>
+                    </View>
+                </View>
 
-            <View style={styles.section}>
-                <AppText variant="label">
-                    Distance travelled
-                </AppText>
+                <Divider />
 
-                <View style={styles.inputContainer}>
-                    <TextInput
-                        style={styles.input}
-                        editable={!isSaving}
-                        value={distance}
-                        onChangeText={(value) =>
-                            setDistance(value.replace(',', '.'))
+                {/* Distance input */}
+
+                <View style={styles.distanceSection}>
+                    <AppText style={styles.fieldLabel}>
+                        Distance travelled
+                    </AppText>
+
+                    <View
+                        style={[
+                            styles.inputContainer,
+                            { direction },
+                            focused && styles.focused,
+                        ]}
+                    >
+                        <TextInput
+                            style={[
+                                styles.input,
+
+                                {
+                                    textAlign:
+                                        isRTL
+                                            ? 'right'
+                                            : 'left',
+                                },
+
+                                isLoaded(fontFamily) && {
+                                    fontFamily,
+                                    fontWeight: 'normal',
+                                },
+                            ]}
+                            editable={!isSaving}
+                            value={distance}
+                            onChangeText={(value) =>
+                                setDistance(
+                                    value.replace(',', '.'),
+                                )
+                            }
+                            onFocus={() =>
+                                setFocused(true)
+                            }
+                            onBlur={() =>
+                                setFocused(false)
+                            }
+                            keyboardType="decimal-pad"
+                            placeholder="0"
+                            placeholderTextColor={
+                                colors.textMuted
+                            }
+                            selectionColor={colors.primary}
+                            accessibilityLabel={
+                                'Distance travelled in km'
+                            }
+                        />
+
+                        <AppText
+                            color={colors.textSecondary}
+                            style={styles.inputUnit}
+                        >
+                            km
+                        </AppText>
+                    </View>
+
+                    <DistanceSlider
+                        value={
+                            isValid
+                                ? parsedDistance
+                                : 0
                         }
-                        keyboardType="decimal-pad"
-                        placeholder="0"
-                        placeholderTextColor={colors.textMuted}
-                        selectionColor={colors.primary}
-                        accessibilityLabel="Distance travelled in km"
+                        disabled={isSaving}
+                        onChange={(value) =>
+                            setDistance(String(value))
+                        }
                     />
 
+                    <View style={styles.note}>
+                        <AppIcon
+                            name="info"
+                            size="sm"
+                            color={colors.textSecondary}
+                        />
+
+                        <AppText
+                            color={colors.textSecondary}
+                            style={styles.sliderNote}
+                        >
+                            Enter any distance manually,
+                            including over 30 km.
+                        </AppText>
+                    </View>
+                </View>
+
+                <Divider />
+
+                {/* New mileage preview */}
+
+                <View
+                    style={[
+                        styles.totalPreview,
+                        { direction },
+                    ]}
+                >
                     <AppText
-                        variant="h2"
-                        color={colors.textSecondary}
+                        style={styles.totalLabel}
                     >
-                        km
+                        New total km
+                    </AppText>
+
+                    <AppText
+                        variant="metric"
+                        color={colors.primary}
+                        style={styles.metric}
+                    >
+                        {format(newTotalKm)}
+
+                        <AppText
+                            color={colors.textSecondary}
+                            style={styles.unit}
+                        >
+                            {' km'}
+                        </AppText>
                     </AppText>
                 </View>
 
-                <View style={styles.quickActions}>
-                    {quickDistances.map((km) => (
-                        <Pressable
-                            key={km}
-                            style={[
-                                styles.quickButton,
-                                distance === String(km) &&
-                                styles.quickButtonActive,
-                            ]}
-                            disabled={isSaving}
-                            onPress={() =>
-                                setDistance(String(km))
-                            }
-                            accessibilityRole="button"
-                        >
-                            <AppText
-                                variant="label"
-                                color={colors.primary}
-                            >
-                                {km} km
-                            </AppText>
-                        </Pressable>
-                    ))}
-                </View>
-            </View>
-
-            <Card style={styles.previewCard}>
-                <AppText color={colors.textSecondary}>
-                    New total km
-                </AppText>
-
-                <AppText
-                    variant="display"
-                    color={colors.primary}
-                >
-                    {newTotalKm.toLocaleString('en-US')} km
-                </AppText>
+                <AppButton
+                    title="Save distance"
+                    icon="check"
+                    segmented
+                    disabled={!isValid || isSaving}
+                    onPress={handleRequestSave}
+                />
             </Card>
 
-            <Pressable
+            {/* Maintenance information */}
+
+            <View
                 style={[
-                    styles.saveButton,
-                    (!isValid || isSaving) && styles.disabled,
+                    styles.note,
+                    styles.maintenanceNote,
+                    { direction },
                 ]}
-                disabled={!isValid || isSaving}
-                onPress={handleSave}
-                accessibilityRole="button"
             >
-                <Check
-                    size={20}
-                    color={colors.onPrimary}
+                <AppIcon
+                    name="info"
+                    size="lg"
+                    color={colors.textSecondary}
                 />
 
                 <AppText
-                    variant="h3"
-                    color={colors.onPrimary}
+                    color={colors.textSecondary}
+                    style={styles.noteText}
                 >
-                    {isSaving ? 'Saving...' : 'Save distance'}
+                    Adding distance automatically updates
+                    your component mileage and
+                    maintenance reminders.
                 </AppText>
-            </Pressable>
+            </View>
+
+            <DistanceConfirmation
+                visible={showConfirmation}
+                currentKm={currentKm}
+                distance={
+                    isValid ? parsedDistance : 0
+                }
+                isSaving={isSaving}
+                onCancel={() =>
+                    setShowConfirmation(false)
+                }
+                onConfirm={handleConfirm}
+            />
         </Screen>
     );
 }
 
 const styles = StyleSheet.create({
-    header: {
+    card: {
+        gap: 18,
+    },
+
+    currentMileage: {
         flexDirection: 'row',
         alignItems: 'center',
-        gap: spacing.sm,
+        gap: spacing.md,
     },
 
-    flex: {
-        flex: 1,
-    },
-
-    iconButton: {
-        width: 36,
-        height: 48,
-        alignItems: 'flex-start',
+    roadIcon: {
+        width: 60,
+        height: 60,
+        backgroundColor: colors.primaryMuted,
+        borderRadius: radius.md,
+        alignItems: 'center',
         justifyContent: 'center',
     },
 
-    currentCard: {
-        gap: spacing.sm,
+    currentDetails: {
+        flex: 1,
+        minWidth: 0,
     },
 
-    section: {
+    metricLabel: {
+        fontSize: 12,
+        lineHeight: 16,
+        includeFontPadding: false,
+    },
+
+    metric: {
+        fontSize: 28,
+        lineHeight: 36,
+        fontWeight: '700',
+        includeFontPadding: false,
+    },
+
+    unit: {
+        fontSize: 13,
+        fontWeight: '400',
+        lineHeight: 18,
+    },
+
+    distanceSection: {
         gap: spacing.md,
+    },
+
+    fieldLabel: {
+        fontSize: 14,
+        lineHeight: 20,
+        fontWeight: '500',
+        includeFontPadding: false,
     },
 
     inputContainer: {
         flexDirection: 'row',
         alignItems: 'center',
-        backgroundColor: colors.surface,
-        borderColor: colors.border,
-        borderWidth: 1,
-        borderRadius: radius.lg,
+
+        minHeight: 76,
+
         paddingHorizontal: spacing.lg,
-        minHeight: 72,
+
+        backgroundColor: colors.inputBackground,
+
+        borderWidth: 1,
+        borderColor: colors.inputBorder,
+        borderRadius: radius.md,
+
+        gap: spacing.sm,
+    },
+
+    focused: {
+        borderColor: colors.primary,
     },
 
     input: {
         flex: 1,
-        fontSize: 32,
-        fontWeight: '700',
+        minWidth: 0,
+
+        fontSize: 36,
+        fontWeight: '600',
+        lineHeight: 48,
+
         color: colors.text,
-        paddingVertical: spacing.md,
+
+        paddingVertical: spacing.sm,
+        paddingHorizontal: 0,
+
+        includeFontPadding: false,
+        writingDirection: 'ltr',
     },
 
-    quickActions: {
+    inputUnit: {
+        fontSize: 18,
+        lineHeight: 24,
+    },
+
+    totalPreview: {
         flexDirection: 'row',
-        gap: spacing.sm,
-    },
-
-    quickButton: {
-        flex: 1,
-        minHeight: 48,
         alignItems: 'center',
-        justifyContent: 'center',
-        backgroundColor: colors.surface,
-        borderRadius: radius.md,
-        borderWidth: 1,
-        borderColor: colors.border,
-    },
+        justifyContent: 'space-between',
+        flexWrap: 'wrap',
 
-    quickButtonActive: {
         backgroundColor: colors.primaryMuted,
-        borderColor: colors.primary,
-    },
+        borderRadius: radius.md,
 
-    previewCard: {
+        padding: 14,
         gap: spacing.sm,
     },
 
-    saveButton: {
+    totalLabel: {
+        flexShrink: 1,
+        fontSize: 14,
+        lineHeight: 20,
+        fontWeight: '500',
+    },
+
+    note: {
         flexDirection: 'row',
-        alignItems: 'center',
-        justifyContent: 'center',
+        alignItems: 'flex-start',
         gap: spacing.sm,
-        minHeight: 52,
-        backgroundColor: colors.primary,
-        borderRadius: radius.lg,
     },
 
-    disabled: {
-        opacity: 0.4,
+    sliderNote: {
+        flex: 1,
+        fontSize: 11,
+        lineHeight: 18,
+        includeFontPadding: false,
+    },
+
+    maintenanceNote: {
+        paddingHorizontal: spacing.xs,
+    },
+
+    noteText: {
+        flex: 1,
+        fontSize: 12,
+        lineHeight: 18,
+        includeFontPadding: false,
     },
 });

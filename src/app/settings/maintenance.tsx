@@ -1,15 +1,11 @@
 import { useState } from 'react';
 
 import {
-    View,
     StyleSheet,
-    Pressable,
     Alert,
 } from 'react-native';
 
 import { useRouter } from 'expo-router';
-
-import { ArrowLeft } from 'lucide-react-native';
 
 import { Screen } from '@/components/ui/Screen';
 import { AppText } from '@/components/ui/AppText';
@@ -35,6 +31,7 @@ import {
     colors,
     spacing,
 } from '@/theme';
+import {ScreenHeader} from "@/components/ui/ScreenHeader";
 
 export default function MaintenanceSettingsScreen() {
     const router = useRouter();
@@ -100,6 +97,8 @@ export default function MaintenanceSettingsScreen() {
                             ? 'Saving...'
                             : 'Save changes'
                     }
+                    icon="check"
+                    loading={isSaving}
                     onPress={saveChanges}
                     disabled={
                         !valid ||
@@ -109,30 +108,20 @@ export default function MaintenanceSettingsScreen() {
                 />
             }
         >
-            <View style={styles.header}>
-                <Pressable
-                    style={styles.iconButton}
-                    onPress={() => router.back()}
-                    disabled={isSaving}
-                    accessibilityRole="button"
-                    accessibilityLabel="Go back"
-                    hitSlop={6}
-                >
-                    <ArrowLeft
-                        size={24}
-                        color={colors.text}
-                    />
-                </Pressable>
+            <ScreenHeader
+                title="Maintenance intervals"
+                variant="secondary"
+                onBack={() => {
+                    if (!isSaving) {
+                        router.back();
+                    }
+                }}
+            />
 
-                <AppText
-                    variant="h1"
-                    style={styles.flex}
-                >
-                    Maintenance intervals
-                </AppText>
-            </View>
-
-            <AppText color={colors.textSecondary}>
+            <AppText
+                color={colors.textSecondary}
+                style={styles.description}
+            >
                 Customize reminders based on your
                 components and riding conditions.
             </AppText>
@@ -140,26 +129,16 @@ export default function MaintenanceSettingsScreen() {
             <MaintenanceIntervalForm
                 values={values}
                 onChange={setValues}
+                disabled={isSaving}
             />
         </Screen>
     );
 }
 
 const styles = StyleSheet.create({
-    header: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: spacing.sm,
-    },
-
-    iconButton: {
-        width: 36,
-        height: 48,
-        alignItems: 'flex-start',
-        justifyContent: 'center',
-    },
-
-    flex: {
-        flex: 1,
+    description: {
+        fontSize: 13,
+        lineHeight: 20,
+        includeFontPadding: false,
     },
 });

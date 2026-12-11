@@ -1,4 +1,3 @@
-
 import {
     useMemo,
     useRef,
@@ -12,19 +11,20 @@ import {
     View,
 } from 'react-native';
 
-import {
-    Check,
-    ChevronLeft,
-    ChevronRight,
-    FileDown,
-    FileText,
-    ShieldCheck,
-} from 'lucide-react-native';
-
 import { Screen } from '@/components/ui/Screen';
 import { Card } from '@/components/ui/Card';
 import { AppText } from '@/components/ui/AppText';
 import { AppButton } from '@/components/ui/AppButton';
+import { AppIcon } from '@/components/ui/AppIcon';
+import { Divider } from '@/components/ui/Divider';
+
+import {
+    ReportingYearSelector,
+} from '@/components/ui/ReportingYearSelector';
+
+import {
+    CurrencyAmountSummary,
+} from '@/components/ui/CurrencyAmountSummary';
 
 import { useExpenses } from '@/context/ExpenseContext';
 import { useSettings } from '@/context/SettingsContext';
@@ -34,7 +34,7 @@ import {
 } from '@/types/annualExpenseReport';
 
 import {
-    formatMoney,
+    formatCurrencyAmount,
 } from '@/types/expense';
 
 import {
@@ -171,122 +171,62 @@ export default function ReportsScreen() {
 
     return (
         <Screen>
-            <View style={styles.header}>
-                <AppText variant="h1">
-                    Reports
-                </AppText>
-
-                <AppText color={colors.textSecondary}>
-                    Generate and export your financial records.
-                </AppText>
-            </View>
-
             <Card style={styles.reportCard}>
                 <View style={styles.reportHeader}>
                     <View style={styles.reportIcon}>
-                        <FileText
-                            size={24}
+                        <AppIcon
+                            name="pdf"
+                            size={48}
                             color={colors.primary}
                         />
                     </View>
 
-                    <View style={styles.flex}>
-                        <AppText variant="h3">
+                    <View style={styles.reportDetails}>
+                        <AppText style={styles.reportTitle}>
                             Annual expense report
                         </AppText>
 
                         <AppText
-                            variant="caption"
                             color={colors.textSecondary}
+                            style={styles.reportSubtitle}
                         >
                             PDF document
                         </AppText>
                     </View>
                 </View>
 
-                <View style={styles.divider} />
+                <Divider />
 
-                <View style={styles.yearSelector}>
-                    <Pressable
-                        accessibilityRole="button"
-                        accessibilityLabel="Previous reporting year"
-                        accessibilityState={{
-                            disabled: !canSelectPreviousYear,
-                        }}
-                        disabled={!canSelectPreviousYear}
-                        onPress={selectPreviousYear}
-                        style={({ pressed }) => [
-                            styles.yearButton,
-                            (
-                                pressed ||
-                                !canSelectPreviousYear
-                            ) && styles.inactive,
-                        ]}
-                    >
-                        <ChevronLeft
-                            size={24}
-                            color={colors.textSecondary}
-                        />
-                    </Pressable>
+                <ReportingYearSelector
+                    year={selectedYear}
+                    canSelectPreviousYear={
+                        canSelectPreviousYear
+                    }
+                    canSelectNextYear={
+                        canSelectNextYear
+                    }
+                    onPreviousYear={selectPreviousYear}
+                    onNextYear={selectNextYear}
+                />
 
-                    <AppText variant="h2">
-                        {selectedYear}
-                    </AppText>
-
-                    <Pressable
-                        accessibilityRole="button"
-                        accessibilityLabel="Next reporting year"
-                        accessibilityState={{
-                            disabled: !canSelectNextYear,
-                        }}
-                        disabled={!canSelectNextYear}
-                        onPress={selectNextYear}
-                        style={({ pressed }) => [
-                            styles.yearButton,
-                            (
-                                pressed ||
-                                !canSelectNextYear
-                            ) && styles.inactive,
-                        ]}
-                    >
-                        <ChevronRight
-                            size={24}
-                            color={colors.textSecondary}
-                        />
-                    </Pressable>
-                </View>
+                <Divider />
 
                 {report ? (
-                    <View style={styles.summary}>
-                        <AppText
-                            color={colors.textSecondary}
-                        >
-                            Total annual expenses
-                        </AppText>
-
-                        <AppText
-                            variant="display"
-                            color={colors.primary}
-                            style={styles.totalAmount}
-                        >
-                            {formatMoney(
-                                report.totalAmountMinor,
-                                report.currency,
-                            )}
-                        </AppText>
-
-                        <AppText
-                            variant="caption"
-                            color={colors.textSecondary}
-                        >
-                            {report.transactionCount}{' '}
-                            {report.transactionCount === 1
-                                ? 'transaction'
-                                : 'transactions'}
-                        </AppText>
-                    </View>
+                    <CurrencyAmountSummary
+                        label="Total annual expenses"
+                        amount={formatCurrencyAmount(
+                            report.totalAmountMinor,
+                            report.currency,
+                        )}
+                    />
                 ) : (
-                    <View style={styles.summary}>
+                    <View style={styles.unavailable}>
+                        <AppIcon
+                            name="warning"
+                            size={32}
+                            color={colors.danger}
+                        />
+
                         <AppText color={colors.danger}>
                             Report unavailable
                         </AppText>
@@ -302,10 +242,10 @@ export default function ReportsScreen() {
                     </View>
                 )}
 
-                <View style={styles.divider} />
+                <Divider />
 
                 <View style={styles.contents}>
-                    <AppText variant="label">
+                    <AppText style={styles.contentsTitle}>
                         Report contents
                     </AppText>
 
@@ -314,12 +254,13 @@ export default function ReportsScreen() {
                             key={item}
                             style={styles.contentRow}
                         >
-                            <Check
-                                size={18}
+                            <AppIcon
+                                name="checkCircle"
+                                size={22}
                                 color={colors.primary}
                             />
 
-                            <AppText style={styles.flex}>
+                            <AppText style={styles.contentText}>
                                 {item}
                             </AppText>
                         </View>
@@ -342,26 +283,29 @@ export default function ReportsScreen() {
                             ? 'Saving report...'
                             : isSaving
                                 ? 'Updating expenses...'
-                                : 'Save PDF'
+                                : 'Save as PDF'
                     }
-                    icon={FileDown}
+                    icon="download"
+                    segmented
+                    loading={isGenerating}
                     disabled={!canGenerate}
                     onPress={handleGenerateReport}
                 />
             </Card>
 
             <View style={styles.privacyNotice}>
-                <ShieldCheck
-                    size={20}
+                <AppIcon
+                    name="shield"
+                    size={24}
                     color={colors.textSecondary}
                 />
 
                 <AppText
-                    variant="caption"
                     color={colors.textSecondary}
-                    style={styles.flex}
+                    style={styles.privacyText}
                 >
                     Reports are generated on your device.
+                    {'\n'}
                     No internet connection is required.
                 </AppText>
             </View>
@@ -370,16 +314,8 @@ export default function ReportsScreen() {
 }
 
 const styles = StyleSheet.create({
-    header: {
-        gap: spacing.xs,
-    },
-
-    flex: {
-        flex: 1,
-    },
-
     reportCard: {
-        gap: spacing.lg,
+        gap: 14,
     },
 
     reportHeader: {
@@ -389,8 +325,9 @@ const styles = StyleSheet.create({
     },
 
     reportIcon: {
-        width: 44,
-        height: 44,
+        width: 60,
+        height: 60,
+        flexShrink: 0,
 
         borderRadius: radius.md,
         backgroundColor: colors.primaryMuted,
@@ -399,50 +336,55 @@ const styles = StyleSheet.create({
         justifyContent: 'center',
     },
 
-    divider: {
-        height: StyleSheet.hairlineWidth,
-        backgroundColor: colors.divider,
+    reportDetails: {
+        flex: 1,
+        minWidth: 0,
+        gap: 6,
     },
 
-    yearSelector: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        justifyContent: 'space-between',
+    reportTitle: {
+        fontSize: 16,
+        lineHeight: 22,
+        fontWeight: '500',
+        includeFontPadding: false,
     },
 
-    yearButton: {
-        width: 48,
-        height: 48,
-
-        alignItems: 'center',
-        justifyContent: 'center',
-
-        borderRadius: radius.md,
-    },
-
-    inactive: {
-        opacity: 0.35,
-    },
-
-    summary: {
-        alignItems: 'center',
-        gap: spacing.xs,
-        paddingVertical: spacing.sm,
-    },
-
-    totalAmount: {
-        textAlign: 'center',
-        fontVariant: ['tabular-nums'],
+    reportSubtitle: {
+        fontSize: 12,
+        lineHeight: 18,
+        includeFontPadding: false,
     },
 
     contents: {
         gap: spacing.md,
+        paddingTop: 2,
+        paddingBottom: spacing.xs,
+    },
+
+    contentsTitle: {
+        fontSize: 14,
+        lineHeight: 20,
+        fontWeight: '500',
+        includeFontPadding: false,
     },
 
     contentRow: {
         flexDirection: 'row',
         alignItems: 'center',
+        gap: 10,
+    },
+
+    contentText: {
+        flex: 1,
+        fontSize: 13,
+        lineHeight: 19,
+        includeFontPadding: false,
+    },
+
+    unavailable: {
+        alignItems: 'center',
         gap: spacing.sm,
+        paddingVertical: spacing.md,
     },
 
     centeredText: {
@@ -452,6 +394,14 @@ const styles = StyleSheet.create({
     privacyNotice: {
         flexDirection: 'row',
         alignItems: 'flex-start',
-        gap: spacing.sm,
+        gap: 10,
+        paddingHorizontal: spacing.sm,
+    },
+
+    privacyText: {
+        flex: 1,
+        fontSize: 12,
+        lineHeight: 18,
+        includeFontPadding: false,
     },
 });

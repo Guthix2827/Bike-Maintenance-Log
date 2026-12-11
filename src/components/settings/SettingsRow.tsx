@@ -4,45 +4,79 @@ import {
     StyleSheet,
 } from 'react-native';
 
-import {
-    ChevronRight,
-    ExternalLink,
-    type LucideIcon,
-} from 'lucide-react-native';
+import type { LucideIcon } from 'lucide-react-native';
 
 import { AppText } from '@/components/ui/AppText';
-import { colors, spacing, radius } from '@/theme';
+import { AppIcon } from '@/components/ui/AppIcon';
+
+import type {
+    IconName,
+} from '@/components/ui/iconRegistry';
+
+import { useLocalization } from '@/localization';
+
+import {
+    colors,
+    spacing,
+    radius,
+} from '@/theme';
 
 type SettingsRowProps = {
     title: string;
     description?: string;
-    icon: LucideIcon;
+    icon: IconName | LucideIcon;
     onPress?: () => void;
     external?: boolean;
+    currency?: boolean;
+    compact?: boolean;
 };
 
-export function SettingsRow({title, description, icon: Icon, onPress, external = false}: SettingsRowProps) {
-    const TrailingIcon = external
-        ? ExternalLink
-        : ChevronRight;
+export function SettingsRow({
+                                title,
+                                description,
+                                icon,
+                                onPress,
+                                external = false,
+                                currency = false,
+                                compact = false,
+                            }: SettingsRowProps) {
+    const { direction } = useLocalization();
+
+    const LegacyIcon =
+        typeof icon !== 'string' ? icon : null;
+
     const content = (
         <>
-            <View style={styles.icon}>
-                <Icon
-                    size={22}
-                    color={colors.primary}
-                />
+            <View
+                style={[
+                    styles.iconContainer,
+                    compact && styles.compactIconContainer,
+                ]}
+            >
+                {typeof icon === 'string' ? (
+                    <AppIcon
+                        name={icon}
+                        size={compact ? 30 : 42}
+                        color={colors.primary}
+                    />
+                ) : LegacyIcon ? (
+                    <LegacyIcon
+                        size={compact ? 30 : 42}
+                        color={colors.primary}
+                    />
+                ) : null}
             </View>
 
             <View style={styles.details}>
-                <AppText variant="label">
+                <AppText style={styles.title}>
                     {title}
                 </AppText>
 
-                {description && (
+                {!!description && (
                     <AppText
-                        variant="caption"
+                        currency={currency}
                         color={colors.textSecondary}
+                        style={styles.description}
                     >
                         {description}
                     </AppText>
@@ -50,8 +84,13 @@ export function SettingsRow({title, description, icon: Icon, onPress, external =
             </View>
 
             {onPress && (
-                <TrailingIcon
-                    size={20}
+                <AppIcon
+                    name={
+                        external
+                            ? 'externalLink'
+                            : 'chevronForward'
+                    }
+                    size={16}
                     color={colors.textSecondary}
                 />
             )}
@@ -60,7 +99,7 @@ export function SettingsRow({title, description, icon: Icon, onPress, external =
 
     if (!onPress) {
         return (
-            <View style={styles.row}>
+            <View style={[styles.row, { direction }, compact && styles.compactRow]}>
                 {content}
             </View>
         );
@@ -70,10 +109,17 @@ export function SettingsRow({title, description, icon: Icon, onPress, external =
         <Pressable
             style={({ pressed }) => [
                 styles.row,
+                { direction },
                 pressed && styles.pressed,
+                compact && styles.compactRow,
             ]}
             onPress={onPress}
             accessibilityRole="button"
+            accessibilityLabel={
+                description
+                    ? `${title}, ${description}`
+                    : title
+            }
         >
             {content}
         </Pressable>
@@ -85,24 +131,52 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         alignItems: 'center',
         gap: spacing.md,
-        minHeight: 64,
+        paddingVertical: 14,
+        minHeight: 88,
     },
 
-    icon: {
-        width: 44,
-        height: 44,
+    iconContainer: {
+        width: 60,
+        height: 60,
+        flexShrink: 0,
+
         borderRadius: radius.md,
-        backgroundColor: colors.surfaceElevated,
+        backgroundColor: colors.primaryMuted,
+
         alignItems: 'center',
         justifyContent: 'center',
     },
 
     details: {
         flex: 1,
-        gap: spacing.xs,
+        minWidth: 0,
+        gap: 6,
+    },
+
+    title: {
+        fontSize: 14,
+        lineHeight: 20,
+        fontWeight: '500',
+        includeFontPadding: false,
+    },
+
+    description: {
+        fontSize: 12,
+        lineHeight: 18,
+        includeFontPadding: false,
     },
 
     pressed: {
         opacity: 0.7,
+    },
+
+    compactRow: {
+        minHeight: 76,
+        paddingVertical: 12,
+    },
+
+    compactIconContainer: {
+        width: 44,
+        height: 44,
     },
 });

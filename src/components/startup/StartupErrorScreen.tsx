@@ -1,24 +1,19 @@
 import {
     StyleSheet,
     View,
+    ScrollView,
 } from 'react-native';
-
-import {
-    Database,
-    RefreshCw,
-} from 'lucide-react-native';
 
 import {
     SafeAreaView,
 } from 'react-native-safe-area-context';
 
-import {
-    AppText,
-} from '@/components/ui/AppText';
+import { AppText } from '@/components/ui/AppText';
+import { AppIcon } from '@/components/ui/AppIcon';
+import { AppButton } from '@/components/ui/AppButton';
+import { Card } from '@/components/ui/Card';
 
-import {
-    AppButton,
-} from '@/components/ui/AppButton';
+import { useLocalization } from '@/localization';
 
 import {
     colors,
@@ -33,47 +28,77 @@ type StartupErrorScreenProps = {
 export function StartupErrorScreen({
                                        onRetry,
                                    }: StartupErrorScreenProps) {
+    const { direction } = useLocalization();
+
     return (
-        <SafeAreaView style={styles.container}>
-            <View style={styles.content}>
-                <View style={styles.iconContainer}>
-                    <Database
-                        size={36}
+        <SafeAreaView
+            style={[
+                styles.container,
+                { direction },
+            ]}
+        >
+            <ScrollView
+                contentContainerStyle={styles.content}
+                showsVerticalScrollIndicator={false}
+            >
+                <View style={styles.hero}>
+                    <AppIcon
+                        name="database"
+                        size={54}
                         color={colors.danger}
                     />
                 </View>
 
                 <AppText
                     variant="h1"
-                    style={styles.centeredText}
+                    color={colors.textStrong}
+                    style={styles.title}
+                    accessibilityRole="header"
                 >
                     Unable to start
                 </AppText>
 
                 <AppText
                     color={colors.textSecondary}
-                    style={styles.centeredText}
+                    style={styles.description}
                 >
                     The application could not initialize
                     its local database.
                 </AppText>
 
-                <View style={styles.notice}>
-                    <AppText
-                        color={colors.textSecondary}
-                        style={styles.centeredText}
-                    >
-                        No automatic database reset
-                        has been performed.
-                    </AppText>
-                </View>
+                <Card style={styles.notice}>
+                    <View style={styles.shield}>
+                        <AppIcon
+                            name="shield"
+                            size={30}
+                            color={colors.primary}
+                        />
+                    </View>
 
-                <AppButton
-                    title="Try again"
-                    icon={RefreshCw}
-                    onPress={onRetry}
-                />
-            </View>
+                    <View style={styles.noticeDetails}>
+                        <AppText style={styles.noticeTitle}>
+                            Your local data
+                        </AppText>
+
+                        <AppText
+                            color={colors.textSecondary}
+                            style={styles.noticeText}
+                        >
+                            No automatic database reset
+                            has been performed.
+                        </AppText>
+                    </View>
+                </Card>
+
+                <View style={styles.retry}>
+                    <AppButton
+                        title="Try again"
+                        icon="refresh"
+                        segmented
+                        onPress={onRetry}
+                    />
+                </View>
+            </ScrollView>
         </SafeAreaView>
     );
 }
@@ -81,44 +106,87 @@ export function StartupErrorScreen({
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-
-        backgroundColor:
-        colors.background,
-
-        justifyContent: 'center',
-
-        padding: spacing.xl,
+        backgroundColor: colors.background,
     },
 
     content: {
-        gap: spacing.lg,
+        flexGrow: 1,
+        justifyContent: 'center',
+        padding: spacing.xl,
     },
 
-    iconContainer: {
-        width: 76,
-        height: 76,
+    hero: {
+        width: 88,
+        height: 88,
 
         alignSelf: 'center',
-
         alignItems: 'center',
         justifyContent: 'center',
 
         borderRadius: radius.xl,
+        backgroundColor: colors.dangerMuted,
 
-        backgroundColor:
-        colors.dangerMuted,
+        marginBottom: 24,
     },
 
-    centeredText: {
+    title: {
+        fontSize: 25,
+        lineHeight: 33,
+        fontWeight: '700',
+        letterSpacing: -0.7,
         textAlign: 'center',
+        includeFontPadding: false,
+    },
+
+    description: {
+        fontSize: 14,
+        lineHeight: 22,
+        textAlign: 'center',
+        includeFontPadding: false,
+
+        marginTop: 12,
+        marginBottom: 26,
     },
 
     notice: {
-        padding: spacing.lg,
+        flexDirection: 'row',
+        alignItems: 'flex-start',
+        padding: 16,
+        gap: spacing.md,
+    },
 
-        borderRadius: radius.lg,
+    shield: {
+        width: 44,
+        height: 44,
+        flexShrink: 0,
 
-        backgroundColor:
-        colors.surface,
+        borderRadius: radius.md,
+        backgroundColor: colors.primaryMuted,
+
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
+
+    noticeDetails: {
+        flex: 1,
+        minWidth: 0,
+        gap: 6,
+    },
+
+    noticeTitle: {
+        fontSize: 14,
+        lineHeight: 20,
+        fontWeight: '600',
+        includeFontPadding: false,
+    },
+
+    noticeText: {
+        fontSize: 12,
+        lineHeight: 19,
+        includeFontPadding: false,
+    },
+
+    retry: {
+        marginTop: 26,
     },
 });

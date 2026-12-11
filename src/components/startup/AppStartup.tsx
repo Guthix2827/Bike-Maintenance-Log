@@ -5,12 +5,13 @@ import {
 } from 'react';
 
 import {
-    ActivityIndicator,
     StyleSheet,
     View,
 } from 'react-native';
 
 import * as SplashScreen from 'expo-splash-screen';
+
+import { useLocalization } from '@/localization';
 
 import {
     initializeDatabase,
@@ -23,6 +24,10 @@ import {
 import {
     StartupErrorScreen,
 } from './StartupErrorScreen';
+
+import {
+    StartupLoadingScreen,
+} from './StartupLoadingScreen';
 
 import type {
     AppSettings,
@@ -73,6 +78,7 @@ import type {
 export function AppStartup({
                                children,
                            }: AppStartupProps) {
+    const { direction } = useLocalization();
     const [state, setState] =
         useState<StartupState>({
             status: 'loading',
@@ -147,14 +153,9 @@ export function AppStartup({
     }
 
     return (
-        <View style={styles.container}>
+        <View style={[styles.container, { direction }]}>
             {state.status === 'loading' && (
-                <View style={styles.loading}>
-                    <ActivityIndicator
-                        size="large"
-                        color={colors.primary}
-                    />
-                </View>
+                <StartupLoadingScreen />
             )}
 
             {state.status === 'error' && (
@@ -175,12 +176,5 @@ const styles = StyleSheet.create({
 
         backgroundColor:
         colors.background,
-    },
-
-    loading: {
-        flex: 1,
-
-        alignItems: 'center',
-        justifyContent: 'center',
     },
 });

@@ -1,63 +1,53 @@
-import { useGarage } from '@/context/GarageContext';
-import { View, StyleSheet, Pressable, Alert } from 'react-native';
-import { useRouter } from 'expo-router';
-import { useSettings } from '@/context/SettingsContext';
-import {
-    Bell,
-    Plus,
-    Wallet,
-    Wrench,
-    Receipt,
-    ChevronRight
-} from 'lucide-react-native';
+import { Fragment } from 'react';
 
 import {
-    getBicycleSubtitle,
-} from '@/types/bicycle';
+    View,
+    StyleSheet,
+    Pressable,
+} from 'react-native';
+
+import { useRouter } from 'expo-router';
+
+import { useGarage } from '@/context/GarageContext';
+import { useSettings } from '@/context/SettingsContext';
 
 import {
     getMaintenanceReminders,
 } from '@/types/maintenance';
 
 import {
-    MaintenanceReminderCard,
-} from '@/components/maintenance/MaintenanceReminderCard';
+    MaintenanceReminderRow,
+} from '@/components/maintenance/MaintenanceReminderRow';
 
 import { Screen } from '@/components/ui/Screen';
 import { Card } from '@/components/ui/Card';
 import { AppText } from '@/components/ui/AppText';
-import { useExpenses } from '@/context/ExpenseContext';
-import { useCurrency } from '@/hooks/useCurrency';
+import { AppIcon } from '@/components/ui/AppIcon';
+import { AppButton } from '@/components/ui/AppButton';
+import { Divider } from '@/components/ui/Divider';
+import { ScreenHeader } from '@/components/ui/ScreenHeader';
+import { QuickActionCard } from '@/components/ui/QuickActionCard';
 
 import {
-    filterExpensesByPeriod,
-    getExpenseTotal,
-    formatMoney,
-} from '@/types/expense';
+    colors,
+    spacing,
+} from '@/theme';
 
-import { colors, spacing, radius } from '@/theme';
+import { useLocalization } from '@/localization';
 
 export default function HomeScreen() {
     const router = useRouter();
 
     const { garage } = useGarage();
     const { bicycle } = garage;
-    const bicycleSubtitle = getBicycleSubtitle(bicycle);
 
     const { settings } = useSettings();
+
+    const { locale, direction } = useLocalization();
 
     const maintenance = getMaintenanceReminders(
         garage,
         settings.maintenance,
-    );
-
-    const { expenses } = useExpenses();
-
-    const monthlyExpenses = getExpenseTotal(
-        filterExpensesByPeriod(
-            expenses,
-            'month',
-        ),
     );
 
     const upcomingMaintenance = maintenance.filter(
@@ -65,286 +55,285 @@ export default function HomeScreen() {
             item.status === 'due-soon' ||
             item.status === 'due',
     );
-    const placeholder = (action: string) => {
-        Alert.alert(action, 'This feature will be implemented soon.');
-    };
 
-    const currency = useCurrency();
+    const sortedMaintenance = [...maintenance].sort(
+        (a, b) =>
+            (b.progress ?? -1) -
+            (a.progress ?? -1),
+    );
+
+    const attentionCount =
+        upcomingMaintenance.length;
+
+    const hasDueMaintenance = maintenance.some(
+        (item) => item.status === 'due',
+    );
+
+    const attentionColor = hasDueMaintenance
+        ? colors.danger
+        : colors.warningText;
+
+    const formattedMileage =
+        bicycle.totalMileageKm.toLocaleString(
+            locale === 'he' ? 'he-IL' : 'en-US',
+        );
 
     return (
         <Screen>
-            {/* Header */}
-            <View style={styles.header}>
-                <View>
-                    <AppText variant="h1">Bike Maintenance Log</AppText>
-                </View>
-
-                <Pressable
-                    style={styles.iconButton}
-                    onPress={() => placeholder('Notifications')}
-                    accessibilityLabel="Notifications"
-                    accessibilityRole="button"
-                >
-                    <Bell size={24} color={colors.text} />
-                </Pressable>
-            </View>
+            <ScreenHeader
+                title="Bike Maintenance Log"
+            />
 
             {/* Bicycle overview */}
+
             <Card style={styles.bicycleCard}>
                 <Pressable
-                    style={styles.bicycleDetails}
-                    onPress={() => router.push('/garage')}
+                    onPress={() =>
+                        router.push('/garage')
+                    }
                     accessibilityRole="button"
+                    accessibilityLabel={
+                        `View ${bicycle.name}`
+                    }
+                    style={({ pressed }) => [
+                        styles.bicycleHeader,
+                        { direction },
+                        pressed && styles.pressed,
+                    ]}
                 >
-                    <View style={styles.flex}>
-                        <AppText variant="h2">
-                            {bicycle.name}
-                        </AppText>
+                    <AppText
+                        style={styles.bicycleName}
+                    >
+                        {bicycle.name}
+                    </AppText>
 
-                        {bicycleSubtitle !== '' && (
-                            <AppText color={colors.textSecondary}>
-                                {bicycleSubtitle}
-                            </AppText>
-                        )}
-                    </View>
-
-                    <ChevronRight
-                        size={20}
+                    <AppIcon
+                        name="chevronForward"
+                        size="md"
                         color={colors.textSecondary}
                     />
                 </Pressable>
 
-                <View style={styles.divider} />
+                <Divider />
 
-                <View style={styles.mileageRow}>
-                    <View style={styles.flex}>
+                <View
+                    style={[
+                        styles.mileageRow,
+                        { direction },
+                    ]}
+                >
+                    <AppText
+                        color={colors.textSecondary}
+                        style={styles.mileageLabel}
+                    >
+                        Total mileage
+                    </AppText>
+
+                    <View style={styles.mileageValue}>
+                        <AppText
+                            variant="metric"
+                            color={colors.primary}
+                        >
+                            {formattedMileage}
+                        </AppText>
+
                         <AppText
                             variant="caption"
                             color={colors.textSecondary}
                         >
-                            Total km
-                        </AppText>
-
-                        <AppText
-                            variant="display"
-                            color={colors.primary}
-                        >
-                            {bicycle.totalMileageKm.toLocaleString('en-US')}
-                            <AppText color={colors.primary}> km</AppText>
+                            km
                         </AppText>
                     </View>
-
-                    <Pressable
-                        style={styles.mileageButton}
-                        onPress={() => router.push('/garage/add-km')}
-                        accessibilityRole="button"
-                    >
-                        <Plus size={18} color={colors.primary} />
-
-                        <AppText variant="label" color={colors.primary}>
-                            Add km
-                        </AppText>
-                    </Pressable>
                 </View>
+
+                <AppButton
+                    title="Add km"
+                    icon="plus"
+                    onPress={() =>
+                        router.push('/garage/add-km')
+                    }
+                />
             </Card>
 
-            {/* Summary cards */}
-            <View style={styles.summaryRow}>
-                <Card style={styles.summaryCard}>
-                    <Wallet size={24} color={colors.primary} />
+            {/* Quick actions */}
 
+            <View
+                style={[
+                    styles.quickActions,
+                    { direction },
+                ]}
+            >
+                <QuickActionCard
+                    title="Add expense"
+                    icon="receipt"
+                    onPress={() =>
+                        router.push('/expenses/add')
+                    }
+                />
+
+                <QuickActionCard
+                    title="Log service"
+                    icon="maintenance"
+                    onPress={() =>
+                        router.push('/garage/service-form')
+                    }
+                />
+            </View>
+
+            {/* Maintenance overview */}
+
+            <View style={styles.maintenanceSection}>
+                <View
+                    style={[
+                        styles.maintenanceHeader,
+                        { direction },
+                    ]}
+                >
                     <AppText
-                        variant="caption"
-                        color={colors.textSecondary}
-                    >
-                        This month
-                    </AppText>
-
-                    <AppText variant="metric">
-                        {formatMoney(monthlyExpenses, currency.code)}
-                    </AppText>
-
-                    <AppText
-                        variant="caption"
-                        color={colors.textSecondary}
-                    >
-                        Expenses
-                    </AppText>
-                </Card>
-
-                <Card style={styles.summaryCard}>
-                    <Wrench size={24} color={colors.warning} />
-
-                    <AppText
-                        variant="caption"
-                        color={colors.textSecondary}
+                        variant="h3"
+                        accessibilityRole="header"
+                        style={styles.sectionTitle}
                     >
                         Maintenance
                     </AppText>
 
-                    <AppText variant="metric">
-                        {upcomingMaintenance.length}
-                    </AppText>
-
-                    <AppText
-                        variant="caption"
-                        color={colors.warning}
-                    >
-                        Needs attention
-                    </AppText>
-                </Card>
-            </View>
-
-            {/* Maintenance reminders */}
-            <View style={styles.section}>
-                <AppText variant="h3">
-                    Maintenance reminders
-                </AppText>
-
-                {maintenance.map((reminder) => (
-                    <MaintenanceReminderCard
-                        key={reminder.componentId}
-                        reminder={reminder}
-                        onPress={() =>
-                            router.push({
-                                pathname: '/maintenance/[id]',
-                                params: {
-                                    id: reminder.componentId,
-                                },
-                            })
-                        }
-                    />
-                ))}
-            </View>
-
-            {/* Quick actions */}
-            <View style={styles.section}>
-                <AppText variant="h3">Quick actions</AppText>
-
-                <View style={styles.actionsRow}>
-                    {[
-                        { label: 'Expense', icon: Receipt },
-                        { label: 'Repair', icon: Wrench },
-                    ].map(({ label, icon: Icon }) => (
-                        <Pressable
-                            key={label}
-                            style={({ pressed }) => [
-                                styles.actionButton,
-                                pressed && styles.pressed,
-                            ]}
-                            onPress={() => {
-                                switch (label) {
-                                    case 'Expense':
-                                        router.push('/expenses/add');
-                                        break;
-
-                                    case 'Repair':
-                                        router.push('/garage/service-form');
-                                        break;
-
-                                    default:
-                                        placeholder(`Add ${label}`);
-                                        break;
-                                }
-                            }}
-                            accessibilityRole="button"
+                    {attentionCount > 0 && (
+                        <View
+                            style={styles.attention}
                         >
-                            <Icon size={25} color={colors.primary} />
+                            <AppIcon
+                                name="error"
+                                size="sm"
+                                color={attentionColor}
+                            />
 
-                            <AppText variant="caption">
-                                {label}
+                            <AppText
+                                variant="caption"
+                                color={attentionColor}
+                                style={
+                                    styles.attentionText
+                                }
+                            >
+                                {attentionCount} needs attention
                             </AppText>
-                        </Pressable>
-                    ))}
+                        </View>
+                    )}
                 </View>
+
+                <Card
+                    style={styles.maintenanceCard}
+                >
+                    {sortedMaintenance.map(
+                        (reminder, index) => (
+                            <Fragment
+                                key={
+                                    reminder.componentId
+                                }
+                            >
+                                {index > 0 && (
+                                    <Divider />
+                                )}
+
+                                <MaintenanceReminderRow
+                                    reminder={reminder}
+                                    onPress={() =>
+                                        router.push({
+                                            pathname:
+                                                '/maintenance/[id]',
+                                            params: {
+                                                id:
+                                                reminder.componentId,
+                                            },
+                                        })
+                                    }
+                                />
+                            </Fragment>
+                        ),
+                    )}
+                </Card>
             </View>
         </Screen>
     );
 }
 
 const styles = StyleSheet.create({
-    flex: {
-        flex: 1,
-    },
-
-    header: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-    },
-
-    iconButton: {
-        width: 36,
-        height: 48,
-        alignItems: 'flex-start',
-        justifyContent: 'center',
-    },
-
     bicycleCard: {
-        backgroundColor: colors.surfaceHighlight,
         gap: spacing.md,
     },
 
-    bicycleDetails: {
+    bicycleHeader: {
         flexDirection: 'row',
         alignItems: 'center',
+
         minHeight: 48,
+
+        gap: spacing.sm,
     },
 
-    divider: {
-        height: StyleSheet.hairlineWidth,
-        backgroundColor: colors.border,
+    bicycleName: {
+        flex: 1,
+        fontSize: 16,
+        fontWeight: '500',
     },
 
     mileageRow: {
         flexDirection: 'row',
         alignItems: 'center',
+        justifyContent: 'space-between',
+
+        flexWrap: 'wrap',
+
         gap: spacing.sm,
     },
 
-    mileageButton: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        justifyContent: 'center',
-        minHeight: 48,
-        gap: spacing.xs,
-        paddingHorizontal: spacing.md,
-        backgroundColor: colors.primaryMuted,
-        borderRadius: radius.md,
+    mileageLabel: {
+        flexShrink: 1,
     },
 
-    summaryRow: {
+    mileageValue: {
+        flexDirection: 'row',
+        alignItems: 'baseline',
+        gap: spacing.xs,
+    },
+
+    quickActions: {
         flexDirection: 'row',
         gap: spacing.md,
     },
 
-    summaryCard: {
+    maintenanceSection: {
+        gap: spacing.md,
+        marginTop: spacing.xs,
+    },
+
+    maintenanceHeader: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: spacing.sm,
+    },
+
+    sectionTitle: {
         flex: 1,
         minWidth: 0,
-        gap: spacing.xs,
-        padding: spacing.md,
     },
 
-    section: {
-        gap: spacing.md,
-    },
-
-    actionsRow: {
+    attention: {
         flexDirection: 'row',
-        gap: spacing.md,
+        alignItems: 'center',
+
+        flexShrink: 1,
+        maxWidth: '50%',
+
+        gap: spacing.xs,
     },
 
-    actionButton: {
-        flex: 1,
-        minHeight: 84,
-        backgroundColor: colors.surface,
-        borderRadius: radius.lg,
-        borderWidth: 1,
-        borderColor: colors.divider,
-        alignItems: 'center',
-        justifyContent: 'center',
-        gap: spacing.sm,
-        padding: spacing.md,
+    attentionText: {
+        flexShrink: 1,
+        fontSize: 11,
+    },
+
+    maintenanceCard: {
+        paddingVertical: 0,
     },
 
     pressed: {

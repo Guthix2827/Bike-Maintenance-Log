@@ -14,23 +14,32 @@ import {
     useRouter,
 } from 'expo-router';
 
-import {
-    ArrowLeft,
-    Pencil,
-    Wrench,
-    Disc,
-    CircleDot,
-    Cog,
-    BatteryCharging,
-    History,
-    type LucideIcon,
-} from 'lucide-react-native';
+import { AppIcon } from '@/components/ui/AppIcon';
+import { IconButton } from '@/components/ui/IconButton';
+import { Divider } from '@/components/ui/Divider';
 
+import type {
+    IconName,
+} from '@/components/ui/iconRegistry';
+
+import {
+    MaintenanceDistanceProgress,
+} from '@/components/maintenance/MaintenanceDistanceProgress';
+
+import {
+    getMaintenanceReminder,
+} from '@/types/maintenance';
+
+import { useSettings } from '@/context/SettingsContext';
+import { useLocalization } from '@/localization';
+
+import { ScreenHeader } from '@/components/ui/ScreenHeader';
 import { Screen } from '@/components/ui/Screen';
 import { Card } from '@/components/ui/Card';
 import { AppText } from '@/components/ui/AppText';
 import { AppButton } from '@/components/ui/AppButton';
 import { InfoRow } from '@/components/ui/InfoRow';
+import {ServiceActionButton} from '@/components/garage/ServiceActionButton';
 
 import { useGarage } from '@/context/GarageContext';
 
@@ -44,13 +53,13 @@ import {
 import { colors, spacing, radius } from '@/theme';
 import {ReplacementHistoryCard} from "@/components/garage/ReplacementHistoryCard";
 
-const componentIcons: Record<ComponentId, LucideIcon> = {
-    'front-brakes': Disc,
-    'rear-brakes': Disc,
-    'front-wheel': CircleDot,
-    'rear-wheel': CircleDot,
-    motor: Cog,
-    battery: BatteryCharging,
+const componentIcons: Record<ComponentId, IconName> = {
+    'front-brakes': 'brake',
+    'rear-brakes': 'brake',
+    'front-wheel': 'wheel',
+    'rear-wheel': 'wheel',
+    motor: 'motor',
+    battery: 'battery',
 };
 
 type HistoryTab = 'service' | 'replacement';
@@ -65,6 +74,8 @@ export default function ComponentDetailsScreen() {
     }>();
 
     const { garage } = useGarage();
+    const { settings } = useSettings();
+    const { direction } = useLocalization();
 
     const [historyTab, setHistoryTab] =
         useState<HistoryTab>('service');
@@ -96,14 +107,18 @@ export default function ComponentDetailsScreen() {
         );
     }
 
-    const Icon = componentIcons[component.id];
     const energyWh = getBatteryEnergyWh(component);
-
     const totalKm = garage.bicycle.totalMileageKm;
 
     const componentKm = getComponentKm(
         component,
         totalKm,
+    );
+
+    const reminder = getMaintenanceReminder(
+        component,
+        totalKm,
+        settings.maintenance,
     );
 
     const serviceHistory = getServiceHistory(garage)
@@ -143,62 +158,76 @@ export default function ComponentDetailsScreen() {
 
     return (
         <Screen>
-            <View style={styles.header}>
-                <Pressable
-                    style={styles.iconButton}
-                    onPress={() => router.back()}
-                    accessibilityRole="button"
-                    accessibilityLabel="Go back"
-                >
-                    <ArrowLeft
-                        size={24}
-                        color={colors.text}
+            <ScreenHeader
+                title={component.name}
+                variant="secondary"
+                onBack={() => router.back()}
+                action={
+                    <IconButton
+                        icon="edit"
+                        variant="muted"
+                        accessibilityLabel="Edit component"
+                        onPress={() => openEditor('edit')}
+                        style={styles.editButton}
                     />
-                </Pressable>
-
-                <AppText
-                    variant="h1"
-                    style={styles.flex}
-                >
-                    {component.name}
-                </AppText>
-
-                <Pressable
-                    style={styles.iconButton}
-                    onPress={() => openEditor('edit')}
-                    accessibilityRole="button"
-                    accessibilityLabel="Edit component"
-                >
-                    <Pencil
-                        size={20}
-                        color={colors.textSecondary}
-                    />
-                </Pressable>
-            </View>
+                }
+            />
 
             <Card style={styles.card}>
-                <View style={styles.hero}>
+                <View
+                    style={[
+                        styles.hero,
+                        { direction },
+                    ]}
+                >
                     <View style={styles.componentIcon}>
-                        <Icon
-                            size={44}
+                        <AppIcon
+                            name={componentIcons[component.id]}
+                            size="xxl"
                             color={colors.primary}
-                            strokeWidth={1.5}
                         />
                     </View>
 
-                    <AppText
-                        variant="display"
-                        color={colors.primary}
-                    >
-                        {formatKm(componentKm)}
-                    </AppText>
+                    <View style={styles.heroDetails}>
+                        <AppText style={styles.componentName}>
+                            {component.name}
+                        </AppText>
 
-                    <AppText color={colors.textSecondary}>
-                        Since installation
-                    </AppText>
+                        <AppText
+                            color={colors.textSecondary}
+                            style={styles.heroCaption}
+                        >
+                            Distance since installation
+                        </AppText>
+                    </View>
                 </View>
 
-                <View style={styles.divider} />
+                {reminder ? (
+                    <MaintenanceDistanceProgress
+                        reminder={reminder}
+                        warningPercent={
+                            settings.maintenance.warningPercent
+                        }
+                    />
+                ) : (
+                    <View style={styles.batteryDistance}>
+                        <AppText
+                            color={colors.textSecondary}
+                            style={styles.heroCaption}
+                        >
+                            Distance travelled
+                        </AppText>
+
+                        <AppText
+                            variant="metric"
+                            color={colors.primary}
+                        >
+                            {formatKm(componentKm)}
+                        </AppText>
+                    </View>
+                )}
+
+                <Divider />
 
                 <InfoRow
                     label="Installed on"
@@ -227,7 +256,7 @@ export default function ComponentDetailsScreen() {
 
                 {component.id === 'battery' && (
                     <>
-                        <View style={styles.divider} />
+                        <Divider />
 
                         <InfoRow
                             label="Voltage"
@@ -262,7 +291,7 @@ export default function ComponentDetailsScreen() {
 
                 {component.notes && (
                     <>
-                        <View style={styles.divider} />
+                        <Divider />
 
                         <AppText
                             variant="caption"
@@ -278,33 +307,39 @@ export default function ComponentDetailsScreen() {
                 )}
             </Card>
 
-            <View style={styles.actions}>
-                <AppButton
-                    title="Record replacement"
-                    icon={History}
-                    variant="secondary"
-                    onPress={() => openEditor('replace')}
-                />
+            <View style={styles.section}>
+                <AppText
+                    variant="h3"
+                    accessibilityRole="header"
+                >
+                    Record service
+                </AppText>
 
-                <AppButton
-                    title="Edit component details"
-                    icon={Pencil}
-                    variant="secondary"
-                    onPress={() => openEditor('edit')}
-                />
+                <View
+                    style={[
+                        styles.actions,
+                        { direction },
+                    ]}
+                >
+                    <ServiceActionButton
+                        title="Repair / maintenance"
+                        icon="maintenance"
+                        onPress={() =>
+                            router.push({
+                                pathname: '/garage/service-form',
+                                params: {
+                                    id: component.id,
+                                },
+                            })
+                        }
+                    />
 
-                <AppButton
-                    title="Record repair / maintenance"
-                    icon={Wrench}
-                    onPress={() =>
-                        router.push({
-                            pathname: '/garage/service-form',
-                            params: {
-                                id: component.id,
-                            },
-                        })
-                    }
-                />
+                    <ServiceActionButton
+                        title="Replacement"
+                        icon="refresh"
+                        onPress={() => openEditor('replace')}
+                    />
+                </View>
             </View>
 
             <View style={styles.section}>
@@ -312,7 +347,12 @@ export default function ComponentDetailsScreen() {
                     History
                 </AppText>
 
-                <View style={styles.historyTabs}>
+                <View
+                    style={[
+                        styles.historyTabs,
+                        { direction },
+                    ]}
+                >
                     <Pressable
                         style={[
                             styles.historyTab,
@@ -332,7 +372,11 @@ export default function ComponentDetailsScreen() {
                                     ? colors.primary
                                     : colors.textSecondary
                             }
-                            style={styles.historyTabText}
+                            style={[
+                                styles.historyTabText,
+                                historyTab === 'service' &&
+                                styles.historyTabTextActive,
+                            ]}
                         >
                             Repairs & maintenance
                         </AppText>
@@ -357,7 +401,11 @@ export default function ComponentDetailsScreen() {
                                     ? colors.primary
                                     : colors.textSecondary
                             }
-                            style={styles.historyTabText}
+                            style={[
+                                styles.historyTabText,
+                                historyTab === 'replacement' &&
+                                styles.historyTabTextActive,
+                            ]}
                         >
                             Replacements
                         </AppText>
@@ -367,11 +415,11 @@ export default function ComponentDetailsScreen() {
                 {historyTab === 'service' ? (
                     serviceHistory.length === 0 ? (
                         <Card style={styles.empty}>
-                            <Wrench
-                                size={32}
+                            <AppIcon
+                                name="maintenance"
+                                size="xl"
                                 color={colors.textMuted}
                             />
-
                             <AppText variant="h3">
                                 No service records
                             </AppText>
@@ -398,11 +446,11 @@ export default function ComponentDetailsScreen() {
                 ) : (
                     history.length === 0 ? (
                         <Card style={styles.empty}>
-                            <History
-                                size={32}
+                            <AppIcon
+                                name="refresh"
+                                size="xl"
                                 color={colors.textMuted}
                             />
-
                             <AppText variant="h3">
                                 No replacements yet
                             </AppText>
@@ -467,29 +515,64 @@ const styles = StyleSheet.create({
     },
 
     hero: {
+        flexDirection: 'row',
         alignItems: 'center',
-        paddingVertical: spacing.lg,
-        gap: spacing.sm,
+        gap: spacing.md,
     },
 
     componentIcon: {
-        width: 88,
-        height: 88,
-        borderRadius: radius.xl,
-        backgroundColor: colors.surfaceElevated,
+        width: 60,
+        height: 60,
+
+        flexShrink: 0,
+
+        borderRadius: radius.md,
+        backgroundColor: colors.primaryMuted,
+
         alignItems: 'center',
         justifyContent: 'center',
-        marginBottom: spacing.sm,
     },
 
-    divider: {
-        height: 1,
-        backgroundColor: colors.divider,
-        marginVertical: spacing.sm,
+    heroDetails: {
+        flex: 1,
+        minWidth: 0,
+        gap: 6,
+    },
+
+    componentName: {
+        fontSize: 16,
+        lineHeight: 22,
+        fontWeight: '600',
+        includeFontPadding: false,
+    },
+
+    heroCaption: {
+        fontSize: 12,
+        lineHeight: 16,
+        includeFontPadding: false,
+    },
+
+    editButton: {
+        borderWidth: 1,
+        borderColor: colors.primaryTrack,
+    },
+
+    batteryDistance: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        flexWrap: 'wrap',
+
+        backgroundColor: colors.primaryMuted,
+        borderRadius: radius.md,
+        padding: spacing.md,
+        gap: spacing.sm,
     },
 
     actions: {
-        gap: spacing.md,
+        flexDirection: 'row',
+        alignItems: 'stretch',
+        gap: 10,
     },
 
     section: {
@@ -508,8 +591,13 @@ const styles = StyleSheet.create({
 
     historyTabs: {
         flexDirection: 'row',
+
         backgroundColor: colors.surface,
-        borderRadius: radius.md,
+
+        borderWidth: 1,
+        borderColor: colors.divider,
+        borderRadius: 10,
+
         padding: spacing.xs,
         gap: spacing.xs,
     },
@@ -517,18 +605,30 @@ const styles = StyleSheet.create({
     historyTab: {
         flex: 1,
         minHeight: 48,
+
         alignItems: 'center',
         justifyContent: 'center',
+
         paddingHorizontal: spacing.sm,
         paddingVertical: spacing.sm,
-        borderRadius: radius.sm,
+
+        borderRadius: radius.md,
     },
 
     historyTabActive: {
-        backgroundColor: colors.primaryMuted,
+        backgroundColor: colors.primaryTrack,
     },
 
     historyTabText: {
+        fontSize: 12,
+        lineHeight: 17,
+        fontWeight: '400',
+
         textAlign: 'center',
+        includeFontPadding: false,
+    },
+
+    historyTabTextActive: {
+        fontWeight: '600',
     },
 });

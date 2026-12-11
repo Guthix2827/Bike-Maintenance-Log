@@ -1,81 +1,127 @@
-import { View, StyleSheet, Pressable } from 'react-native';
-import { Plus } from 'lucide-react-native';
+import {
+    View,
+    StyleSheet,
+} from 'react-native';
 
 import { Card } from '@/components/ui/Card';
 import { AppText } from '@/components/ui/AppText';
-import { colors, spacing, radius } from '@/theme';
+import { AppButton } from '@/components/ui/AppButton';
+import { IconButton } from '@/components/ui/IconButton';
+import { InfoRow } from '@/components/ui/InfoRow';
+import { Divider } from '@/components/ui/Divider';
+
+import type { Bicycle } from '@/types/bicycle';
+
+import { formatDate } from '@/types/garage';
+
 import {
-    getBicycleSubtitle,
-    type Bicycle,
-} from '@/types/bicycle';
+    colors,
+    spacing,
+} from '@/theme';
+
+import { useLocalization } from '@/localization';
 
 type BicycleOverviewProps = {
     bicycle: Bicycle;
-    onAddKm: () => void;
+    onEdit: () => void;
+    onRecordService: () => void;
 };
 
-export function BicycleOverview({bicycle, onAddKm}: BicycleOverviewProps) {
-    const subtitle = getBicycleSubtitle(bicycle);
+export function BicycleOverview({
+                                    bicycle,
+                                    onEdit,
+                                    onRecordService,
+                                }: BicycleOverviewProps) {
+    const { locale, direction } = useLocalization();
+
+    const mileage =
+        bicycle.totalMileageKm.toLocaleString(
+            locale === 'he' ? 'he-IL' : 'en-US',
+        );
+
     return (
         <Card style={styles.card}>
-            <View>
-                <AppText variant="h2">
+            <View
+                style={[
+                    styles.header,
+                    { direction },
+                ]}
+            >
+                <AppText style={styles.name}>
                     {bicycle.name}
                 </AppText>
 
-                {subtitle !== '' && (
-                    <AppText color={colors.textSecondary}>
-                        {subtitle}
-                    </AppText>
-                )}
+                <IconButton
+                    icon="edit"
+                    variant="muted"
+                    accessibilityLabel="Edit bicycle"
+                    onPress={onEdit}
+                    style={styles.editButton}
+                />
             </View>
 
-            <View style={styles.divider} />
+            <Divider />
 
-            <View style={styles.row}>
-                <View style={styles.flex}>
+            <View>
+                <InfoRow
+                    label="Brand"
+                    value={bicycle.brand || 'Unknown'}
+                />
+
+                <InfoRow
+                    label="Model"
+                    value={bicycle.model || 'Unknown'}
+                />
+
+                <InfoRow
+                    label="Purchase date"
+                    value={
+                        bicycle.purchasedAt
+                            ? formatDate(
+                                bicycle.purchasedAt,
+                            )
+                            : 'Unknown'
+                    }
+                />
+            </View>
+
+            <Divider />
+
+            <View
+                style={[
+                    styles.mileageRow,
+                    { direction },
+                ]}
+            >
+                <AppText
+                    color={colors.textSecondary}
+                    style={styles.mileageLabel}
+                >
+                    Total mileage
+                </AppText>
+
+                <View style={styles.mileageValue}>
+                    <AppText
+                        variant="metric"
+                        color={colors.primary}
+                    >
+                        {mileage}
+                    </AppText>
+
                     <AppText
                         variant="caption"
                         color={colors.textSecondary}
                     >
-                        Total km
-                    </AppText>
-
-                    <AppText variant="display">
-                        {bicycle.totalMileageKm.toLocaleString(
-                            'en-US',
-                        )}
-
-                        <AppText color={colors.textSecondary}>
-                            {' km'}
-                        </AppText>
+                        km
                     </AppText>
                 </View>
-
-                <Pressable
-                    style={({ pressed }) => [
-                        styles.button,
-                        pressed && styles.pressed,
-                    ]}
-                    onPress={onAddKm}
-                    accessibilityRole="button"
-                >
-                    <Plus size={20} color={colors.onPrimary} />
-
-                    <AppText
-                        variant="label"
-                        color={colors.onPrimary}
-                    >
-                        Add km
-                    </AppText>
-                </Pressable>
             </View>
 
-            {bicycle.notes && (
+            {!!bicycle.notes && (
                 <>
-                    <View style={styles.divider} />
+                    <Divider />
 
-                    <View style={styles.details}>
+                    <View style={styles.notes}>
                         <AppText
                             variant="caption"
                             color={colors.textSecondary}
@@ -89,54 +135,57 @@ export function BicycleOverview({bicycle, onAddKm}: BicycleOverviewProps) {
                     </View>
                 </>
             )}
+
+            <AppButton
+                title="Record service"
+                icon="maintenance"
+                onPress={onRecordService}
+            />
         </Card>
     );
 }
 
 const styles = StyleSheet.create({
     card: {
-        gap: spacing.lg,
+        gap: spacing.md,
     },
 
-    illustration: {
-        height: 130,
-        backgroundColor: colors.surfaceElevated,
-        borderRadius: radius.lg,
-        alignItems: 'center',
-        justifyContent: 'center',
-    },
-
-    divider: {
-        height: 1,
-        backgroundColor: colors.divider,
-    },
-
-    row: {
+    header: {
         flexDirection: 'row',
         alignItems: 'center',
         gap: spacing.md,
     },
 
-    flex: {
+    name: {
         flex: 1,
+        fontSize: 16,
+        fontWeight: '500',
     },
 
-    button: {
+    editButton: {
+        borderWidth: 1,
+        borderColor: colors.primaryTrack,
+    },
+
+    mileageRow: {
         flexDirection: 'row',
         alignItems: 'center',
-        justifyContent: 'center',
-        minHeight: 48,
-        paddingHorizontal: spacing.md,
-        gap: spacing.xs,
-        borderRadius: radius.md,
-        backgroundColor: colors.primary,
-    },
-
-    pressed: {
-        opacity: 0.7,
-    },
-
-    details: {
+        justifyContent: 'space-between',
+        flexWrap: 'wrap',
         gap: spacing.sm,
+    },
+
+    mileageLabel: {
+        flexShrink: 1,
+    },
+
+    mileageValue: {
+        flexDirection: 'row',
+        alignItems: 'baseline',
+        gap: spacing.xs,
+    },
+
+    notes: {
+        gap: spacing.xs,
     },
 });

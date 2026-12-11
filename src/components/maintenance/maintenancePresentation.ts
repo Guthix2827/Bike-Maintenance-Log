@@ -16,6 +16,35 @@ import type {
 import { formatKm } from '@/types/garage';
 import { colors } from '@/theme';
 
+import type {
+    IconName,
+} from '@/components/ui/iconRegistry';
+
+import type {
+    MaintenanceTone,
+} from '@/theme';
+
+export const maintenanceIconNames: Record<
+    MaintenanceComponentId,
+    IconName
+> = {
+    'front-brakes': 'brake',
+    'rear-brakes': 'brake',
+    'front-wheel': 'wheel',
+    'rear-wheel': 'wheel',
+    motor: 'motor',
+};
+
+export const maintenanceStatusTones: Record<
+    MaintenanceReminderStatus,
+    MaintenanceTone | null
+> = {
+    normal: 'normal',
+    'due-soon': 'warning',
+    due: 'overdue',
+    unknown: null,
+};
+
 export const maintenanceIcons = {
     'front-brakes': Disc3,
     'rear-brakes': Disc3,

@@ -1,23 +1,18 @@
 import {
     View,
     StyleSheet,
-    Pressable,
     Linking,
     Alert,
 } from 'react-native';
 
 import { useRouter } from 'expo-router';
 
-import {
-    ArrowLeft,
-    Bike,
-    CodeXml,
-    FileText,
-} from 'lucide-react-native';
-
 import { Screen } from '@/components/ui/Screen';
 import { Card } from '@/components/ui/Card';
 import { AppText } from '@/components/ui/AppText';
+import { Divider } from '@/components/ui/Divider';
+import { ScreenHeader } from '@/components/ui/ScreenHeader';
+import { SectionHeader } from '@/components/ui/SectionHeader';
 
 import {
     SettingsRow,
@@ -27,7 +22,10 @@ import {
     applicationConfig,
 } from '@/config/application';
 
-import { colors, spacing, radius } from '@/theme';
+import {
+    colors,
+    spacing,
+} from '@/theme';
 
 export default function AboutScreen() {
     const router = useRouter();
@@ -47,137 +45,113 @@ export default function AboutScreen() {
 
     return (
         <Screen>
-            {/* Header */}
-            <View style={styles.header}>
-                <Pressable
-                    style={styles.iconButton}
-                    onPress={() => router.back()}
-                    accessibilityRole="button"
-                    accessibilityLabel="Go back"
-                >
-                    <ArrowLeft
-                        size={24}
-                        color={colors.text}
-                    />
-                </Pressable>
-
-                <AppText
-                    variant="h1"
-                    style={styles.flex}
-                >
-                    About
-                </AppText>
-            </View>
+            <ScreenHeader
+                title="About"
+                variant="secondary"
+                onBack={() => router.back()}
+            />
 
             {/* Application identity */}
-            <View style={styles.hero}>
-                <View style={styles.appIcon}>
-                    <Bike
-                        size={48}
-                        color={colors.primary}
-                        strokeWidth={1.5}
-                    />
+
+            <Card style={styles.identityCard}>
+                <View style={styles.identity}>
+                    <AppText style={styles.appName}>
+                        {applicationConfig.name}
+                    </AppText>
+
+                    <AppText
+                        color={colors.textSecondary}
+                        style={styles.version}
+                    >
+                        Version {applicationConfig.version}
+                    </AppText>
                 </View>
 
-                <AppText
-                    variant="h1"
-                    style={styles.centered}
-                >
-                    {applicationConfig.name}
-                </AppText>
+                <Divider />
 
                 <AppText
                     color={colors.textSecondary}
-                >
-                    Version {applicationConfig.version}
-                </AppText>
-            </View>
-
-            {/* Application information */}
-            <Card style={styles.card}>
-                <AppText
-                    color={colors.textSecondary}
+                    style={styles.description}
                 >
                     {applicationConfig.description}
                 </AppText>
-
-                <View style={styles.divider} />
-
-                {applicationConfig.repositoryUrl && (
-                    <>
-                        <SettingsRow
-                            title="Source code"
-                            icon={CodeXml}
-                            external
-                            onPress={() =>
-                                openExternalLink(
-                                    applicationConfig.repositoryUrl,
-                                )
-                            }
-                        />
-
-                        <View style={styles.divider} />
-                    </>
-                )}
-
-                <SettingsRow
-                    title="Licenses"
-                    description="Application and third-party licenses"
-                    icon={FileText}
-                    onPress={() =>
-                        router.push('/settings/licenses')
-                    }
-                />
             </Card>
+
+            {/* Application information */}
+
+            <View style={styles.section}>
+                <SectionHeader
+                    title="Application information"
+                />
+
+                <Card style={styles.informationCard}>
+                    {!!applicationConfig.repositoryUrl && (
+                        <>
+                            <SettingsRow
+                                title="Source code"
+                                icon="code"
+                                external
+                                onPress={() =>
+                                    openExternalLink(
+                                        applicationConfig.repositoryUrl,
+                                    )
+                                }
+                            />
+
+                            <Divider />
+                        </>
+                    )}
+
+                    <SettingsRow
+                        title="Licenses"
+                        description="Application and third-party licenses"
+                        icon="document"
+                        onPress={() =>
+                            router.push('/settings/licenses')
+                        }
+                    />
+                </Card>
+            </View>
         </Screen>
     );
 }
 
 const styles = StyleSheet.create({
-    header: {
-        flexDirection: 'row',
-        alignItems: 'center',
+    identityCard: {
+        paddingVertical: 18,
+        gap: spacing.lg,
+    },
+
+    identity: {
         gap: spacing.sm,
     },
 
-    iconButton: {
-        width: 36,
-        height: 48,
-        alignItems: 'flex-start',
-        justifyContent: 'center',
+    appName: {
+        fontSize: 22,
+        lineHeight: 30,
+        fontWeight: '600',
+        letterSpacing: -0.7,
+        includeFontPadding: false,
     },
 
-    flex: {
-        flex: 1,
+    version: {
+        fontSize: 12,
+        lineHeight: 18,
+        includeFontPadding: false,
     },
 
-    hero: {
-        alignItems: 'center',
-        paddingVertical: spacing.xl,
-        gap: spacing.sm,
+    description: {
+        fontSize: 13,
+        lineHeight: 21,
+        includeFontPadding: false,
     },
 
-    appIcon: {
-        width: 88,
-        height: 88,
-        borderRadius: radius.xl,
-        backgroundColor: colors.primaryMuted,
-        alignItems: 'center',
-        justifyContent: 'center',
-        marginBottom: spacing.md,
+    section: {
+        gap: 12,
     },
 
-    centered: {
-        textAlign: 'center',
-    },
-
-    card: {
-        gap: spacing.sm,
-    },
-
-    divider: {
-        height: StyleSheet.hairlineWidth,
-        backgroundColor: colors.divider,
-        marginVertical: spacing.xs,
+    informationCard: {
+        paddingVertical: 0,
+        gap: 0,
     },
 });

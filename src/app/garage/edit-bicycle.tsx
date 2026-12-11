@@ -3,45 +3,57 @@ import { useState } from 'react';
 import {
     View,
     StyleSheet,
-    Pressable,
     Alert,
 } from 'react-native';
 
 import { useRouter } from 'expo-router';
 
-import {
-    ArrowLeft,
-    Check,
-} from 'lucide-react-native';
-
 import { Screen } from '@/components/ui/Screen';
 import { Card } from '@/components/ui/Card';
-import { AppText } from '@/components/ui/AppText';
 import { AppButton } from '@/components/ui/AppButton';
 import { FormField } from '@/components/ui/FormField';
 import { DateField } from '@/components/ui/DateField';
+import { ScreenHeader } from '@/components/ui/ScreenHeader';
+import { SectionHeader } from '@/components/ui/SectionHeader';
 
 import { useGarage } from '@/context/GarageContext';
 
 import {
-    formatKm,
     getTodayDate,
     isValidDate,
 } from '@/types/garage';
 
-import { colors, spacing, radius } from '@/theme';
+import { spacing } from '@/theme';
 
 export default function EditBicycleScreen() {
     const router = useRouter();
 
-    const { garage, updateBicycle, isSaving } = useGarage();
+    const {
+        garage,
+        updateBicycle,
+        isSaving,
+    } = useGarage();
+
     const { bicycle } = garage;
 
-    const [name, setName] = useState(bicycle.name);
-    const [brand, setBrand] = useState(bicycle.brand ?? '');
-    const [model, setModel] = useState(bicycle.model ?? '');
-    const [purchaseDate, setPurchaseDate] = useState(bicycle.purchasedAt ?? '');
-    const [notes, setNotes] = useState(bicycle.notes ?? '');
+    const [name, setName] = useState(
+        bicycle.name,
+    );
+
+    const [brand, setBrand] = useState(
+        bicycle.brand ?? '',
+    );
+
+    const [model, setModel] = useState(
+        bicycle.model ?? '',
+    );
+
+    const [purchaseDate, setPurchaseDate] =
+        useState(bicycle.purchasedAt ?? '');
+
+    const [notes, setNotes] = useState(
+        bicycle.notes ?? '',
+    );
 
     const handleSave = async () => {
         if (isSaving) {
@@ -79,6 +91,7 @@ export default function EditBicycleScreen() {
             purchasedAt: purchaseDate || undefined,
             notes: notes.trim() || undefined,
         });
+
         if (!saved) {
             Alert.alert(
                 'Unable to save',
@@ -91,155 +104,103 @@ export default function EditBicycleScreen() {
         router.back();
     };
 
+    const canSave =
+        name.trim().length > 0 &&
+        !isSaving;
+
     return (
-        <Screen>
-            <View style={styles.header}>
-                <Pressable
-                    style={styles.backButton}
-                    onPress={() => router.back()}
-                    accessibilityRole="button"
-                    accessibilityLabel="Go back"
-                >
-                    <ArrowLeft
-                        size={24}
-                        color={colors.text}
-                    />
-                </Pressable>
-
-                <AppText
-                    variant="h1"
-                    style={styles.flex}
-                >
-                    Edit bicycle
-                </AppText>
-            </View>
-
-            <Card style={styles.preview}>
-                <AppText variant="h2">
-                    {name.trim() || 'My Electric Bike'}
-                </AppText>
-
-                <AppText color={colors.textSecondary}>
-                    {formatKm(bicycle.totalMileageKm)}
-                </AppText>
-            </Card>
-
-            <View style={styles.section}>
-                <AppText variant="h3">
-                    General information
-                </AppText>
-
-                <FormField
-                    label="Bicycle name"
-                    editable={!isSaving}
-                    value={name}
-                    onChangeText={setName}
-                    placeholder="My Electric Bike"
-                    maxLength={80}
+        <Screen
+            footer={
+                <AppButton
+                    title={
+                        isSaving
+                            ? 'Saving...'
+                            : 'Save changes'
+                    }
+                    icon="check"
+                    segmented
+                    loading={isSaving}
+                    disabled={!canSave}
+                    onPress={handleSave}
                 />
-
-                <FormField
-                    label="Brand"
-                    editable={!isSaving}
-                    value={brand}
-                    onChangeText={setBrand}
-                    placeholder="Optional"
-                    maxLength={80}
-                />
-
-                <FormField
-                    label="Model"
-                    editable={!isSaving}
-                    value={model}
-                    onChangeText={setModel}
-                    placeholder="Optional"
-                    maxLength={80}
-                />
-            </View>
-
-            <View style={styles.divider} />
-
-            <View style={styles.section}>
-                <AppText variant="h3">
-                    Purchase information
-                </AppText>
-
-                <DateField
-                    label="Purchase date"
-                    value={purchaseDate}
-                    onChange={setPurchaseDate}
-                    maximumDate={new Date()}
-                    clearable
-                />
-            </View>
-
-            <View style={styles.divider} />
-
-            <View style={styles.section}>
-                <AppText variant="h3">
-                    Additional information
-                </AppText>
-
-                <FormField
-                    label="Notes"
-                    editable={!isSaving}
-                    value={notes}
-                    onChangeText={setNotes}
-                    multiline
-                    placeholder="Additional bicycle information..."
-                />
-            </View>
-
-            <AppButton
-                title={isSaving ? 'Saving...' : 'Save changes'}
-                icon={Check}
-                onPress={handleSave}
-                disabled={isSaving}
+            }
+        >
+            <ScreenHeader
+                title="Edit bicycle"
+                variant="secondary"
+                onBack={() => {
+                    if (!isSaving) {
+                        router.back();
+                    }
+                }}
             />
+
+            <View style={styles.section}>
+                <SectionHeader
+                    title="General information"
+                />
+
+                <Card style={styles.form}>
+                    <FormField
+                        label="Bicycle name"
+                        required
+                        editable={!isSaving}
+                        value={name}
+                        onChangeText={setName}
+                        placeholder="My Electric Bike"
+                        maxLength={80}
+                    />
+
+                    <FormField
+                        label="Brand"
+                        optional
+                        editable={!isSaving}
+                        value={brand}
+                        onChangeText={setBrand}
+                        placeholder="Enter brand"
+                        maxLength={80}
+                    />
+
+                    <FormField
+                        label="Model"
+                        optional
+                        editable={!isSaving}
+                        value={model}
+                        onChangeText={setModel}
+                        placeholder="Enter model"
+                        maxLength={80}
+                    />
+
+                    <DateField
+                        label="Purchase date"
+                        optional
+                        value={purchaseDate}
+                        onChange={setPurchaseDate}
+                        maximumDate={new Date()}
+                        clearable
+                    />
+
+                    <FormField
+                        label="Notes"
+                        optional
+                        editable={!isSaving}
+                        value={notes}
+                        onChangeText={setNotes}
+                        multiline
+                        placeholder="Additional bicycle information..."
+                    />
+                </Card>
+            </View>
         </Screen>
     );
 }
 
 const styles = StyleSheet.create({
-    header: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: spacing.sm,
-    },
-
-    backButton: {
-        width: 36,
-        height: 48,
-        alignItems: 'flex-start',
-        justifyContent: 'center',
-    },
-
-    flex: {
-        flex: 1,
-    },
-
-    preview: {
-        alignItems: 'center',
-        gap: spacing.sm,
-        paddingVertical: spacing.xl,
-    },
-
-    bicycleIcon: {
-        width: 100,
-        height: 100,
-        borderRadius: radius.xl,
-        backgroundColor: colors.surfaceElevated,
-        alignItems: 'center',
-        justifyContent: 'center',
-        marginBottom: spacing.sm,
-    },
-
     section: {
         gap: spacing.md,
     },
 
-    divider: {
-        height: 1,
-        backgroundColor: colors.divider,
+    form: {
+        gap: spacing.lg,
     },
 });

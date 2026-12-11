@@ -1,4 +1,5 @@
 import type { PropsWithChildren } from 'react';
+
 import {
   View,
   StyleSheet,
@@ -6,7 +7,12 @@ import {
   type StyleProp,
 } from 'react-native';
 
-import { colors, radius, layout } from '../../theme';
+import {
+  colors,
+  radius,
+  layout,
+  shadows,
+} from '@/theme';
 
 type CardProps = PropsWithChildren<{
   style?: StyleProp<ViewStyle>;
@@ -14,20 +20,20 @@ type CardProps = PropsWithChildren<{
 }>;
 
 export function Card({
-  children,
-  style,
-  elevated = false,
-}: CardProps) {
+                       children,
+                       style,
+                       elevated = false,
+                     }: CardProps) {
   return (
-    <View
-      style={[
-        styles.card,
-        elevated && styles.elevated,
-        style,
-      ]}
-    >
-      {children}
-    </View>
+      <View
+          style={[
+            styles.card,
+            elevated && styles.elevated,
+            style,
+          ]}
+      >
+        {children}
+      </View>
   );
 }
 
@@ -36,11 +42,11 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
     borderRadius: radius.lg,
     padding: layout.cardPadding,
-    borderWidth: 1,
-    borderColor: colors.divider,
+
+    ...shadows.card,
   },
 
   elevated: {
-    backgroundColor: colors.surfaceElevated,
+    ...shadows.elevated,
   },
 });

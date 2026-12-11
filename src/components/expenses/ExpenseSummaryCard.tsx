@@ -1,168 +1,72 @@
-import {
-    View,
-    StyleSheet,
-    Pressable,
-} from 'react-native';
-
-import {
-    CalendarDays,
-    ChevronLeft,
-    ChevronRight,
-} from 'lucide-react-native';
+import { StyleSheet } from 'react-native';
 
 import { Card } from '@/components/ui/Card';
-import { AppText } from '@/components/ui/AppText';
-
-import { formatMoney } from '@/types/expense';
-import { useCurrency } from '@/hooks/useCurrency';
+import { AppButton } from '@/components/ui/AppButton';
+import { Divider } from '@/components/ui/Divider';
 
 import {
-    colors,
-    spacing,
-    radius,
-} from '@/theme';
+    ReportingYearSelector,
+} from '@/components/ui/ReportingYearSelector';
+
+import {
+    CurrencyAmountSummary,
+} from '@/components/ui/CurrencyAmountSummary';
+
+import {formatCurrencyAmount} from '@/types/expense';
+import { useCurrency } from '@/hooks/useCurrency';
 
 type ExpenseSummaryCardProps = {
     year: number;
     totalAmountMinor: number;
-    transactionCount: number;
     onYearChange: (year: number) => void;
+    onAddExpense: () => void;
 };
 
-export function ExpenseSummaryCard({year, totalAmountMinor, transactionCount, onYearChange}: ExpenseSummaryCardProps) {
-    const currentYear = new Date().getFullYear();
-
-    const canGoForward = year < currentYear;
+export function ExpenseSummaryCard({
+                                       year,
+                                       totalAmountMinor,
+                                       onYearChange,
+                                       onAddExpense,
+                                   }: ExpenseSummaryCardProps) {
     const currency = useCurrency();
+
+    const currentYear = new Date().getFullYear();
 
     return (
         <Card style={styles.card}>
-            <View style={styles.yearNavigation}>
-                <Pressable
-                    style={({ pressed }) => [
-                        styles.navigationButton,
-                        pressed && styles.pressed,
-                    ]}
-                    onPress={() => onYearChange(year - 1)}
-                    accessibilityRole="button"
-                    accessibilityLabel="Previous year"
-                >
-                    <ChevronLeft
-                        size={22}
-                        color={colors.text}
-                    />
-                </Pressable>
+            <ReportingYearSelector
+                year={year}
+                canSelectPreviousYear={year > 1000}
+                canSelectNextYear={year < currentYear}
+                onPreviousYear={() =>
+                    onYearChange(year - 1)
+                }
+                onNextYear={() =>
+                    onYearChange(year + 1)
+                }
+            />
 
-                <View style={styles.yearLabel}>
-                    <CalendarDays
-                        size={20}
-                        color={colors.textSecondary}
-                    />
+            <Divider />
 
-                    <AppText variant="h2">
-                        {year}
-                    </AppText>
-                </View>
+            <CurrencyAmountSummary
+                label="Total expenses"
+                amount={formatCurrencyAmount(
+                    totalAmountMinor,
+                    currency.code,
+                )}
+            />
 
-                <Pressable
-                    style={({ pressed }) => [
-                        styles.navigationButton,
-                        !canGoForward && styles.disabled,
-                        pressed && styles.pressed,
-                    ]}
-                    disabled={!canGoForward}
-                    onPress={() => onYearChange(year + 1)}
-                    accessibilityRole="button"
-                    accessibilityLabel="Next year"
-                >
-                    <ChevronRight
-                        size={22}
-                        color={colors.text}
-                    />
-                </Pressable>
-            </View>
-
-            <View style={styles.divider} />
-
-            <View style={styles.summary}>
-                <AppText color={colors.textSecondary}>
-                    Total annual expenses
-                </AppText>
-
-                <AppText
-                    variant="display"
-                    color={colors.primary}
-                    style={styles.amount}
-                    numberOfLines={1}
-                    adjustsFontSizeToFit
-                >
-                    {formatMoney(totalAmountMinor, currency.code)}
-                </AppText>
-
-                <AppText
-                    variant="caption"
-                    color={colors.textSecondary}
-                >
-                    {transactionCount}{' '}
-                    {transactionCount === 1
-                        ? 'transaction'
-                        : 'transactions'}
-                </AppText>
-            </View>
+            <AppButton
+                title="Add expense"
+                icon="plus"
+                onPress={onAddExpense}
+            />
         </Card>
     );
 }
 
 const styles = StyleSheet.create({
     card: {
-        gap: spacing.lg,
-    },
-
-    yearNavigation: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-    },
-
-    navigationButton: {
-        width: 48,
-        height: 48,
-        borderRadius: radius.md,
-        backgroundColor: colors.surfaceElevated,
-        alignItems: 'center',
-        justifyContent: 'center',
-    },
-
-    yearLabel: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: spacing.sm,
-    },
-
-    divider: {
-        height: 1,
-        backgroundColor: colors.divider,
-    },
-
-    summary: {
-        alignItems: 'center',
-        gap: spacing.sm,
-        paddingVertical: spacing.md,
-    },
-
-    amount: {
-        fontSize: 36,
-        lineHeight: 44,
-        fontVariant: ['tabular-nums'],
-        textAlign: 'center',
-        width: '100%',
-    },
-
-    disabled: {
-        opacity: 0.25,
-    },
-
-    pressed: {
-        opacity: 0.7,
+        gap: 14,
     },
 });

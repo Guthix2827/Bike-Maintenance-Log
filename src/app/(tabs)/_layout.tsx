@@ -1,37 +1,22 @@
 import { Tabs } from 'expo-router';
-import {
-    LayoutDashboard,
-    Bike,
-    Wallet,
-    ChartNoAxesColumn,
-    Settings,
-} from 'lucide-react-native';
+
+import { AppTabBar } from '@/navigation/AppTabBar';
 
 import { colors } from '@/theme';
 
 export default function TabsLayout() {
     return (
         <Tabs
+            tabBar={(props) => (
+                <AppTabBar {...props} />
+            )}
+
             screenOptions={{
                 headerShown: false,
 
-                tabBarActiveTintColor: colors.primary,
-                tabBarInactiveTintColor: colors.textSecondary,
-
-                tabBarStyle: {
-                    backgroundColor: colors.surface,
-                    borderTopColor: colors.border,
-                    borderTopWidth: 1,
-                    paddingTop: 8,
-                },
-
-                tabBarLabelStyle: {
-                    fontSize: 11,
-                    fontWeight: '500',
-                },
-
                 sceneStyle: {
-                    backgroundColor: colors.background,
+                    backgroundColor:
+                    colors.background,
                 },
             }}
         >
@@ -39,9 +24,6 @@ export default function TabsLayout() {
                 name="home"
                 options={{
                     title: 'Home',
-                    tabBarIcon: ({ color, size }) => (
-                        <LayoutDashboard color={color} size={size} />
-                    ),
                 }}
             />
 
@@ -49,9 +31,6 @@ export default function TabsLayout() {
                 name="garage"
                 options={{
                     title: 'Garage',
-                    tabBarIcon: ({ color, size }) => (
-                        <Bike color={color} size={size} />
-                    ),
                 }}
             />
 
@@ -59,9 +38,6 @@ export default function TabsLayout() {
                 name="expenses"
                 options={{
                     title: 'Expenses',
-                    tabBarIcon: ({ color, size }) => (
-                        <Wallet color={color} size={size} />
-                    ),
                 }}
             />
 
@@ -69,9 +45,6 @@ export default function TabsLayout() {
                 name="reports"
                 options={{
                     title: 'Reports',
-                    tabBarIcon: ({ color, size }) => (
-                        <ChartNoAxesColumn color={color} size={size} />
-                    ),
                 }}
             />
 
@@ -79,9 +52,6 @@ export default function TabsLayout() {
                 name="settings"
                 options={{
                     title: 'Settings',
-                    tabBarIcon: ({ color, size }) => (
-                        <Settings color={color} size={size} />
-                    ),
                 }}
             />
         </Tabs>

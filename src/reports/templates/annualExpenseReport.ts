@@ -1,6 +1,6 @@
 
 import {
-    formatMoney,
+    formatCurrencyAmount,
 } from '@/types/expense';
 
 import type {
@@ -203,7 +203,7 @@ export function renderAnnualExpenseReport(
     report: AnnualExpenseReport,
 ): string {
     const total = escapeHtml(
-        formatMoney(
+        formatCurrencyAmount(
             report.totalAmountMinor,
             report.currency,
         ),
@@ -237,7 +237,7 @@ export function renderAnnualExpenseReport(
                     );
 
                     const amount = escapeHtml(
-                        formatMoney(
+                        formatCurrencyAmount(
                             expense.amountMinor,
                             expense.currency,
                         ),

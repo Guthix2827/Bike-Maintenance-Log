@@ -1,17 +1,27 @@
+import { Fragment } from 'react';
+
 import {
     View,
     StyleSheet,
 } from 'react-native';
 
-import { Check } from 'lucide-react-native';
-
 import { AppText } from '@/components/ui/AppText';
+import { AppIcon } from '@/components/ui/AppIcon';
 import { Card } from '@/components/ui/Card';
-import { InfoRow } from '@/components/ui/InfoRow';
+import { Divider } from '@/components/ui/Divider';
+import { SectionHeader } from '@/components/ui/SectionHeader';
+
+import type {
+    IconName,
+} from '@/components/ui/iconRegistry';
 
 import {
     getCurrencyConfig,
 } from '@/config/currency';
+
+import type {
+    MaintenanceComponentId,
+} from '@/config/maintenance';
 
 import type {
     CurrencyCode,
@@ -36,6 +46,17 @@ type SummaryStepProps = {
     maintenance: MaintenanceSettings;
 };
 
+const componentIcons: Record<
+    MaintenanceComponentId,
+    IconName
+> = {
+    'front-brakes': 'brake',
+    'rear-brakes': 'brake',
+    'front-wheel': 'wheel',
+    'rear-wheel': 'wheel',
+    motor: 'motor',
+};
+
 export function SummaryStep({
                                 currency,
                                 maintenance,
@@ -44,66 +65,200 @@ export function SummaryStep({
 
     return (
         <>
+            {/* Confirmation heading */}
+
             <View style={styles.hero}>
                 <View style={styles.heroIcon}>
-                    <Check
-                        size={44}
+                    <AppIcon
+                        name="check"
+                        size={42}
                         color={colors.primary}
                     />
                 </View>
 
-                <AppText variant="h1">
-                    Ready to go!
-                </AppText>
+                <View style={styles.heading}>
+                    <AppText
+                        color={colors.textStrong}
+                        style={styles.title}
+                    >
+                        Ready to go!
+                    </AppText>
 
-                <AppText
-                    color={colors.textSecondary}
-                    style={styles.center}
-                >
-                    Your application preferences
-                    are ready.
-                </AppText>
+                    <AppText
+                        color={colors.textSecondary}
+                        style={styles.description}
+                    >
+                        Review your preferences before
+                        completing setup.
+                    </AppText>
+                </View>
             </View>
 
+            {/* Currency preferences */}
+
             <View style={styles.section}>
-                <AppText variant="h3">
-                    Your preferences
-                </AppText>
+                <SectionHeader
+                    title="Currency preferences"
+                />
 
-                <Card style={styles.card}>
-                    <InfoRow
-                        label="Currency"
-                        value={`${config.code} (${config.symbol})`}
-                    />
-
-                    <View style={styles.divider} />
-
-                    {MAINTENANCE_COMPONENT_FIELDS.map(
-                        ({ id, label }) => (
-                            <InfoRow
-                                key={id}
-                                label={label}
-                                value={
-                                    `${maintenance.reminderIntervals[id].toLocaleString('en-US')} km`
-                                }
+                <Card style={styles.currencyCard}>
+                    <View style={styles.currencyRow}>
+                        <View style={styles.currencyIcon}>
+                            <AppIcon
+                                name="coins"
+                                size={34}
+                                color={colors.primary}
                             />
-                        ),
-                    )}
+                        </View>
 
-                    <View style={styles.divider} />
+                        <View style={styles.currencyDetails}>
+                            <AppText
+                                color={colors.textSecondary}
+                                style={styles.currencyLabel}
+                            >
+                                Selected currency
+                            </AppText>
 
-                    <InfoRow
-                        label="Warning threshold"
-                        value={`${maintenance.warningPercent}%`}
-                    />
+                            <AppText
+                                style={styles.currencyName}
+                            >
+                                {config.name}
+                            </AppText>
+                        </View>
+
+                        <View style={styles.currencyValue}>
+                            <AppText
+                                color={colors.primary}
+                                style={styles.currencyCode}
+                            >
+                                {config.code}
+                            </AppText>
+
+                            <AppText
+                                currency
+                                color={colors.primary}
+                                style={styles.currencySymbol}
+                            >
+                                ({config.symbol})
+                            </AppText>
+                        </View>
+                    </View>
+
+                    <Divider />
+
+                    <View style={styles.currencyNotice}>
+                        <AppIcon
+                            name="lock"
+                            size={18}
+                            color={colors.warningTextStrong}
+                        />
+
+                        <AppText
+                            color={colors.warningTextStrong}
+                            style={styles.currencyNoticeText}
+                        >
+                            Cannot be changed after setup.
+                        </AppText>
+                    </View>
                 </Card>
             </View>
 
-            <AppText color={colors.textSecondary}>
-                You can configure your bicycle and
-                its components in the Garage after
-                setup.
-            </AppText>
+            {/* Maintenance intervals */}
+
+            <View style={styles.section}>
+                <SectionHeader
+                    title="Maintenance intervals"
+                />
+
+                <Card style={styles.intervalsCard}>
+                    {MAINTENANCE_COMPONENT_FIELDS.map(
+                        ({ id, label }, index) => (
+                            <Fragment key={id}>
+                                {index > 0 && <Divider />}
+
+                                <View style={styles.summaryRow}>
+                                    <View style={styles.summaryIcon}>
+                                        <AppIcon
+                                            name={componentIcons[id]}
+                                            size={24}
+                                            color={colors.primary}
+                                        />
+                                    </View>
+
+                                    <AppText style={styles.summaryLabel}>
+                                        {label}
+                                    </AppText>
+
+                                    <View style={styles.summaryValue}>
+                                        <AppText style={styles.value}>
+                                            {maintenance
+                                                .reminderIntervals[id]
+                                                .toLocaleString('en-US')}
+                                        </AppText>
+
+                                        <AppText
+                                            color={colors.textSecondary}
+                                            style={styles.unit}
+                                        >
+                                            km
+                                        </AppText>
+                                    </View>
+                                </View>
+                            </Fragment>
+                        ),
+                    )}
+
+                    <Divider />
+
+                    {/* Warning threshold */}
+
+                    <View style={styles.summaryRow}>
+                        <View
+                            style={[
+                                styles.summaryIcon,
+                                styles.warningIcon,
+                            ]}
+                        >
+                            <AppIcon
+                                name="error"
+                                size={24}
+                                color={colors.warningText}
+                            />
+                        </View>
+
+                        <AppText style={styles.summaryLabel}>
+                            Warning threshold
+                        </AppText>
+
+                        <AppText
+                            color={colors.warningText}
+                            style={styles.value}
+                        >
+                            {maintenance.warningPercent}%
+                        </AppText>
+                    </View>
+                </Card>
+            </View>
+
+            {/* Setup information */}
+
+            <View style={styles.notice}>
+                <AppIcon
+                    name="info"
+                    size={24}
+                    color={colors.textSecondary}
+                />
+
+                <AppText
+                    color={colors.textSecondary}
+                    style={styles.noticeText}
+                >
+                    You can configure your bicycle and
+                    its components in the Garage after
+                    setup. Maintenance intervals can be
+                    adjusted later in Settings.
+                </AppText>
+            </View>
         </>
     );
 }
@@ -111,33 +266,187 @@ export function SummaryStep({
 const styles = StyleSheet.create({
     hero: {
         alignItems: 'center',
-        gap: spacing.md,
-        paddingVertical: spacing.xl,
+        paddingTop: 4,
+        paddingBottom: 6,
+        gap: spacing.lg,
     },
 
     heroIcon: {
-        width: 80,
-        height: 80,
+        width: 68,
+        height: 68,
         borderRadius: radius.full,
+        backgroundColor: colors.primaryTrack,
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
+
+    heading: {
+        alignItems: 'center',
+        gap: spacing.sm,
+    },
+
+    title: {
+        fontSize: 25,
+        lineHeight: 34,
+        fontWeight: '700',
+        letterSpacing: -0.7,
+        textAlign: 'center',
+        includeFontPadding: false,
+    },
+
+    description: {
+        fontSize: 13,
+        lineHeight: 21,
+        textAlign: 'center',
+        includeFontPadding: false,
+    },
+
+    section: {
+        gap: 12,
+    },
+
+    currencyCard: {
+        gap: 14,
+    },
+
+    currencyRow: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: spacing.md,
+    },
+
+    currencyIcon: {
+        width: 52,
+        height: 52,
+        flexShrink: 0,
+        borderRadius: radius.md,
         backgroundColor: colors.primaryMuted,
         alignItems: 'center',
         justifyContent: 'center',
     },
 
-    center: {
-        textAlign: 'center',
+    currencyDetails: {
+        flex: 1,
+        minWidth: 0,
+        gap: 5,
     },
 
-    section: {
-        gap: spacing.md,
+    currencyLabel: {
+        fontSize: 12,
+        lineHeight: 18,
+        includeFontPadding: false,
     },
 
-    card: {
-        gap: spacing.md,
+    currencyName: {
+        fontSize: 16,
+        lineHeight: 22,
+        fontWeight: '600',
+        includeFontPadding: false,
     },
 
-    divider: {
-        height: StyleSheet.hairlineWidth,
-        backgroundColor: colors.divider,
+    currencyValue: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        flexShrink: 1,
+        flexWrap: 'wrap',
+        justifyContent: 'flex-end',
+        gap: 4,
+        direction: 'ltr',
+    },
+
+    currencyCode: {
+        fontSize: 18,
+        lineHeight: 24,
+        fontWeight: '600',
+        includeFontPadding: false,
+    },
+
+    currencySymbol: {
+        fontSize: 18,
+        lineHeight: 24,
+        fontWeight: '400',
+        includeFontPadding: false,
+    },
+
+    currencyNotice: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: spacing.sm,
+    },
+
+    currencyNoticeText: {
+        flex: 1,
+        fontSize: 11,
+        lineHeight: 17,
+        includeFontPadding: false,
+    },
+
+    intervalsCard: {
+        paddingVertical: 2,
+        gap: 0,
+    },
+
+    summaryRow: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        minHeight: 48,
+        paddingVertical: 10,
+        gap: 10,
+    },
+
+    summaryIcon: {
+        width: 36,
+        height: 36,
+        flexShrink: 0,
+        borderRadius: radius.md,
+        backgroundColor: colors.primaryMuted,
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
+
+    summaryLabel: {
+        flex: 1,
+        fontSize: 14,
+        lineHeight: 20,
+        fontWeight: '400',
+        includeFontPadding: false,
+    },
+
+    summaryValue: {
+        flexDirection: 'row',
+        alignItems: 'baseline',
+        gap: 4,
+        direction: 'ltr',
+    },
+
+    value: {
+        fontSize: 14,
+        lineHeight: 20,
+        fontWeight: '500',
+        includeFontPadding: false,
+    },
+
+    unit: {
+        fontSize: 12,
+        lineHeight: 18,
+        fontWeight: '400',
+        includeFontPadding: false,
+    },
+
+    warningIcon: {
+        backgroundColor: colors.warningMuted,
+    },
+
+    notice: {
+        flexDirection: 'row',
+        alignItems: 'flex-start',
+        gap: 10,
+    },
+
+    noticeText: {
+        flex: 1,
+        fontSize: 12,
+        lineHeight: 18,
+        includeFontPadding: false,
     },
 });

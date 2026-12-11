@@ -4,56 +4,81 @@ import {
     Pressable,
 } from 'react-native';
 
-import { ArrowLeft } from 'lucide-react-native';
-
 import { AppText } from '@/components/ui/AppText';
+import { AppIcon } from '@/components/ui/AppIcon';
+
+import { useLocalization } from '@/localization';
 
 import {
     colors,
-    spacing,
     radius,
+    layout,
 } from '@/theme';
 
 type OnboardingProgressProps = {
     step: number;
     totalSteps: number;
     onBack: () => void;
+    disabled?: boolean;
 };
 
 export function OnboardingProgress({
                                        step,
                                        totalSteps,
                                        onBack,
+                                       disabled = false,
                                    }: OnboardingProgressProps) {
+    const { direction } = useLocalization();
+
     return (
         <View style={styles.container}>
-            <View style={styles.header}>
-                {step > 0 ? (
+            <View
+                style={[
+                    styles.header,
+                    { direction },
+                ]}
+            >
+                {step > 0 && (
                     <Pressable
-                        style={styles.backButton}
-                        onPress={onBack}
                         accessibilityRole="button"
                         accessibilityLabel="Previous step"
-                        hitSlop={6}
+                        accessibilityState={{ disabled }}
+                        disabled={disabled}
+                        onPress={onBack}
+                        style={({ pressed }) => [
+                            styles.backButton,
+                            pressed && styles.pressed,
+                        ]}
                     >
-                        <ArrowLeft
-                            size={24}
+                        <AppIcon
+                            name="back"
+                            size={26}
                             color={colors.text}
                         />
                     </Pressable>
-                ) : (
-                    <View style={styles.backButton} />
                 )}
 
                 <AppText
-                    variant="caption"
                     color={colors.textSecondary}
+                    style={styles.stepCount}
                 >
                     Step {step + 1} of {totalSteps}
                 </AppText>
             </View>
 
-            <View style={styles.progress}>
+            <View
+                accessibilityRole="progressbar"
+                accessibilityLabel="Setup progress"
+                accessibilityValue={{
+                    min: 0,
+                    max: totalSteps,
+                    now: step + 1,
+                }}
+                style={[
+                    styles.progress,
+                    { direction },
+                ]}
+            >
                 {Array.from(
                     { length: totalSteps },
                     (_, index) => (
@@ -74,35 +99,55 @@ export function OnboardingProgress({
 
 const styles = StyleSheet.create({
     container: {
-        gap: spacing.sm,
+        gap: 10,
     },
 
     header: {
         flexDirection: 'row',
         alignItems: 'center',
-        justifyContent: 'space-between',
+        minHeight: layout.minTouchTarget,
     },
 
     backButton: {
-        width: 36,
-        height: 48,
+        width: layout.minTouchTarget,
+        minHeight: layout.minTouchTarget,
+
         alignItems: 'flex-start',
         justifyContent: 'center',
     },
 
+    stepTitle: {
+        flex: 1,
+        fontSize: 13,
+        lineHeight: 20,
+        fontWeight: '600',
+        includeFontPadding: false,
+    },
+
+    stepCount: {
+        fontSize: 12,
+        lineHeight: 18,
+        fontWeight: '400',
+        includeFontPadding: false,
+    },
+
     progress: {
         flexDirection: 'row',
-        gap: spacing.xs,
+        gap: 6,
     },
 
     segment: {
         flex: 1,
-        height: 4,
+        height: 5,
         borderRadius: radius.full,
-        backgroundColor: colors.border,
+        backgroundColor: colors.primaryTrack,
     },
 
     activeSegment: {
         backgroundColor: colors.primary,
+    },
+
+    pressed: {
+        opacity: 0.7,
     },
 });
