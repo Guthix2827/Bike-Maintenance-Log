@@ -1,54 +1,23 @@
 import type { PropsWithChildren } from 'react';
+import { View, StyleSheet, ViewProps } from 'react-native';
+import { colors, radius, layout, shadows } from '@/theme';
 
-import {
-    View,
-    StyleSheet,
-    ViewProps,
-} from 'react-native';
+type CardProps = PropsWithChildren<ViewProps & { elevated?: boolean }>;
 
-import {
-  colors,
-  radius,
-  layout,
-  shadows,
-} from '@/theme';
-
-type CardProps = PropsWithChildren<
-    ViewProps & {
-    elevated?: boolean;
-}
->;
-
-export function Card({
-                         children,
-                         style,
-                         elevated = false,
-                         ...props
-                     }: CardProps) {
+export function Card({ children, style, elevated = false, ...props }: CardProps) {
     return (
-        <View
-            {...props}
-            style={[
-                styles.card,
-                elevated && styles.elevated,
-                style,
-            ]}
-        >
+        <View {...props} style={[styles.card, elevated && styles.elevated, style]}>
             {children}
         </View>
     );
 }
 
 const styles = StyleSheet.create({
-  card: {
-    backgroundColor: colors.surface,
-    borderRadius: radius.lg,
-    padding: layout.cardPadding,
-
-    ...shadows.card,
-  },
-
-  elevated: {
-    ...shadows.elevated,
-  },
+    card: {
+        backgroundColor: colors.surface,
+        borderRadius: radius.lg,
+        padding: layout.cardPadding,
+        ...shadows.card,
+    },
+    elevated: { ...shadows.elevated },
 });

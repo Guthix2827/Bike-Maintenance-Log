@@ -1,4 +1,3 @@
-
 /**
  * Approved light-theme color tokens.
  * Source of truth: docs/design/README.md
@@ -55,7 +54,6 @@ export const colors = {
     white: '#FFFFFF',
     black: '#000000',
     transparent: 'transparent',
-
     warningBorder: '#FDE68A',
     warningTextStrong: '#92400E',
 } as const;

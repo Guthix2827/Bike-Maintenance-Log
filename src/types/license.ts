@@ -1,7 +1,4 @@
-export type LicenseFile = {
-    filename: string;
-    text: string;
-};
+export type LicenseFile = { filename: string; text: string };
 
 export type LicenseEntry = {
     id: string;
@@ -12,7 +9,4 @@ export type LicenseEntry = {
     files: LicenseFile[];
 };
 
-export type LicenseRegistry = {
-    application: LicenseEntry;
-    dependencies: LicenseEntry[];
-};
+export type LicenseRegistry = { application: LicenseEntry; dependencies: LicenseEntry[] };

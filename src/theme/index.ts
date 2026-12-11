@@ -1,6 +1,6 @@
 export { colors } from './colors';
-export {spacing, radius, layout,} from './spacing';
-export {typography, type TypographyVariant,} from './typography';
+export { spacing, radius, layout } from './spacing';
+export { typography, type TypographyVariant } from './typography';
 export { iconSizes } from './icons';
 export type { IconSize } from './icons';
 export { shadows } from './shadows';

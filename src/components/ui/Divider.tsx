@@ -1,9 +1,4 @@
-import {
-    View,
-    StyleSheet,
-    PixelRatio,
-} from 'react-native';
-
+import { View, StyleSheet, PixelRatio } from 'react-native';
 import { colors } from '@/theme';
 
 export function Divider() {

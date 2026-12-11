@@ -1,23 +1,12 @@
 import { Fragment } from 'react';
-
-import {
-    View,
-    StyleSheet,
-} from 'react-native';
-
+import { View, StyleSheet } from 'react-native';
 import { useRouter } from 'expo-router';
-
 import { Screen } from '@/components/ui/Screen';
 import { ScreenHeader } from '@/components/ui/ScreenHeader';
 import { Card } from '@/components/ui/Card';
 import { AppText } from '@/components/ui/AppText';
 import { Divider } from '@/components/ui/Divider';
-
-import {
-    typography,
-    colors,
-    spacing,
-} from '@/theme';
+import { typography, colors, spacing } from '@/theme';
 
 const POLICY_SECTIONS = [
     {
@@ -52,8 +41,7 @@ const POLICY_SECTIONS = [
     },
     {
         title: '7. Contact information',
-        content:
-            'Developer contact information will be provided before the public release of the application.',
+        content: 'Developer contact information will be provided before the public release of the application.',
     },
 ] as const;
 
@@ -62,52 +50,26 @@ export default function PrivacyPolicyScreen() {
 
     return (
         <Screen>
-            <ScreenHeader
-                title="Privacy policy"
-                variant="secondary"
-                onBack={() => router.back()}
-            />
-
+            <ScreenHeader title="Privacy policy" variant="secondary" onBack={() => router.back()} />
             <Card style={styles.card}>
                 <View style={styles.introduction}>
-                    <AppText variant="h3">
-                        Bike Maintenance Log
-                    </AppText>
-
-                    <AppText
-                        color={colors.textSecondary}
-                        style={styles.updatedDate}
-                    >
+                    <AppText variant="h3">Bike Maintenance Log</AppText>
+                    <AppText color={colors.textSecondary} style={styles.updatedDate}>
                         Last updated: 11 December 2026
                     </AppText>
-
-                    <AppText
-                        color={colors.textSecondary}
-                        style={styles.paragraph}
-                    >
-                        Bike Maintenance Log is designed
-                        to help you manage your bicycle
-                        maintenance and expenses while
+                    <AppText color={colors.textSecondary} style={styles.paragraph}>
+                        Bike Maintenance Log is designed to help you manage your bicycle maintenance and expenses while
                         keeping your data under your control.
                     </AppText>
                 </View>
-
-                {POLICY_SECTIONS.map((section) => (
+                {POLICY_SECTIONS.map(section => (
                     <Fragment key={section.title}>
                         <Divider />
-
                         <View style={styles.section}>
-                            <AppText
-                                accessibilityRole="header"
-                                style={styles.sectionTitle}
-                            >
+                            <AppText accessibilityRole="header" style={styles.sectionTitle}>
                                 {section.title}
                             </AppText>
-
-                            <AppText
-                                color={colors.textSecondary}
-                                style={styles.paragraph}
-                            >
+                            <AppText color={colors.textSecondary} style={styles.paragraph}>
                                 {section.content}
                             </AppText>
                         </View>
@@ -119,16 +81,8 @@ export default function PrivacyPolicyScreen() {
 }
 
 const styles = StyleSheet.create({
-    card: {
-        paddingTop: 18,
-        paddingBottom: spacing.xs,
-        gap: 0,
-    },
-
-    introduction: {
-        paddingBottom: spacing.lg,
-    },
-
+    card: { paddingTop: 18, paddingBottom: spacing.xs, gap: 0 },
+    introduction: { paddingBottom: spacing.lg },
     updatedDate: {
         fontSize: typography.captionCompact.fontSize,
         lineHeight: typography.captionCompact.lineHeight,
@@ -136,19 +90,7 @@ const styles = StyleSheet.create({
         marginBottom: spacing.lg,
         includeFontPadding: false,
     },
-
-    section: {
-        paddingVertical: spacing.lg,
-        gap: spacing.sm,
-    },
-
-    sectionTitle: {
-        ...typography.bodySemibold,
-        includeFontPadding: false,
-    },
-
-    paragraph: {
-        ...typography.bodySmall,
-        includeFontPadding: false,
-    },
+    section: { paddingVertical: spacing.lg, gap: spacing.sm },
+    sectionTitle: { ...typography.bodySemibold, includeFontPadding: false },
+    paragraph: { ...typography.bodySmall, includeFontPadding: false },
 });

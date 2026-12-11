@@ -1,71 +1,29 @@
 import { sql } from 'drizzle-orm';
-
-import {
-    sqliteTable,
-    text,
-    integer,
-    real,
-    uniqueIndex,
-    check,
-} from 'drizzle-orm/sqlite-core';
-
+import { sqliteTable, text, integer, real, uniqueIndex, check } from 'drizzle-orm/sqlite-core';
 import { bicycles } from './bicycles';
-
-import type {
-    ComponentId,
-} from '@/types/garage';
+import type { ComponentId } from '@/types/garage';
 
 export const components = sqliteTable(
     'components',
     {
-        id: text('id')
-            .primaryKey()
-            .notNull(),
-
+        id: text('id').primaryKey().notNull(),
         bicycleId: text('bicycle_id')
             .notNull()
-            .references(
-                () => bicycles.id,
-                { onDelete: 'cascade' },
-            ),
-
-        componentType: text('component_type')
-            .$type<ComponentId>()
-            .notNull(),
-
-        name: text('name')
-            .notNull(),
-
+            .references(() => bicycles.id, { onDelete: 'cascade' }),
+        componentType: text('component_type').$type<ComponentId>().notNull(),
+        name: text('name').notNull(),
         installedAt: text('installed_at'),
-
-        installedAtM: integer(
-            'installed_at_m',
-        ),
-
+        installedAtM: integer('installed_at_m'),
         brand: text('brand'),
-
         model: text('model'),
-
         notes: text('notes'),
-
         voltage: real('voltage'),
-
         capacityAh: real('capacity_ah'),
-
-        createdAt: integer('created_at')
-            .notNull(),
-
-        updatedAt: integer('updated_at')
-            .notNull(),
+        createdAt: integer('created_at').notNull(),
+        updatedAt: integer('updated_at').notNull(),
     },
-    (table) => [
-        uniqueIndex(
-            'components_bicycle_type_unique',
-        ).on(
-            table.bicycleId,
-            table.componentType,
-        ),
-
+    table => [
+        uniqueIndex('components_bicycle_type_unique').on(table.bicycleId, table.componentType),
         check(
             'components_valid_type',
             sql`${table.componentType} IN (
@@ -77,12 +35,7 @@ export const components = sqliteTable(
                 'battery'
             )`,
         ),
-
-        check(
-            'components_valid_name',
-            sql`length(trim(${table.name})) > 0`,
-        ),
-
+        check('components_valid_name', sql`length(trim(${table.name})) > 0`),
         check(
             'components_valid_mileage',
             sql`
@@ -90,7 +43,6 @@ export const components = sqliteTable(
                 ${table.installedAtM} >= 0
             `,
         ),
-
         check(
             'components_valid_voltage',
             sql`
@@ -98,7 +50,6 @@ export const components = sqliteTable(
                 ${table.voltage} > 0
             `,
         ),
-
         check(
             'components_valid_capacity',
             sql`
@@ -106,7 +57,6 @@ export const components = sqliteTable(
                 ${table.capacityAh} > 0
             `,
         ),
-
         check(
             'components_battery_specs_only',
             sql`
@@ -120,8 +70,6 @@ export const components = sqliteTable(
     ],
 );
 
-export type ComponentRow =
-    typeof components.$inferSelect;
+export type ComponentRow = typeof components.$inferSelect;
 
-export type NewComponentRow =
-    typeof components.$inferInsert;
+export type NewComponentRow = typeof components.$inferInsert;

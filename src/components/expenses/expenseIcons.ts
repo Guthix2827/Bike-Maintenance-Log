@@ -1,15 +1,7 @@
-import type {
-    ExpenseCategory,
-} from '@/types/expense';
+import type { ExpenseCategory } from '@/types/expense';
+import type { IconName } from '@/components/ui/iconRegistry';
 
-import type {
-    IconName,
-} from '@/components/ui/iconRegistry';
-
-export const expenseCategoryIcons: Record<
-    ExpenseCategory,
-    IconName
-> = {
+export const expenseCategoryIcons: Record<ExpenseCategory, IconName> = {
     bicycle: 'bike',
     parts: 'motor',
     battery: 'battery',

@@ -1,45 +1,22 @@
-import {
-    Pressable,
-    StyleSheet,
-    type StyleProp,
-    type ViewStyle,
-} from 'react-native';
-
+import { Pressable, StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
 import { AppIcon } from './AppIcon';
-
 import type { IconName } from './iconRegistry';
-
 import type { IconSize } from '@/theme/icons';
+import { colors, radius, layout } from '@/theme';
 
-import {
-    colors,
-    radius,
-    layout,
-} from '@/theme';
-
-type IconButtonVariant =
-    | 'ghost'
-    | 'surface'
-    | 'muted'
-    | 'primary'
-    | 'destructive';
+type IconButtonVariant = 'ghost' | 'surface' | 'muted' | 'primary' | 'destructive';
 
 type IconButtonProps = {
     icon: IconName;
     accessibilityLabel: string;
     onPress: () => void;
-
     variant?: IconButtonVariant;
     iconSize?: IconSize | number;
-
     disabled?: boolean;
     style?: StyleProp<ViewStyle>;
 };
 
-const foregroundColors: Record<
-    IconButtonVariant,
-    string
-> = {
+const foregroundColors: Record<IconButtonVariant, string> = {
     ghost: colors.text,
     surface: colors.text,
     muted: colors.primary,
@@ -48,14 +25,14 @@ const foregroundColors: Record<
 };
 
 export function IconButton({
-                               icon,
-                               accessibilityLabel,
-                               onPress,
-                               variant = 'ghost',
-                               iconSize = 'lg',
-                               disabled = false,
-                               style,
-                           }: IconButtonProps) {
+    icon,
+    accessibilityLabel,
+    onPress,
+    variant = 'ghost',
+    iconSize = 'lg',
+    disabled = false,
+    style,
+}: IconButtonProps) {
     return (
         <Pressable
             accessibilityRole="button"
@@ -66,21 +43,12 @@ export function IconButton({
             style={({ pressed }) => [
                 styles.button,
                 styles[variant],
-
-                pressed &&
-                !disabled &&
-                styles.pressed,
-
+                pressed && !disabled && styles.pressed,
                 disabled && styles.disabled,
-
                 style,
             ]}
         >
-            <AppIcon
-                name={icon}
-                size={iconSize}
-                color={foregroundColors[variant]}
-            />
+            <AppIcon name={icon} size={iconSize} color={foregroundColors[variant]} />
         </Pressable>
     );
 }
@@ -89,38 +57,15 @@ const styles = StyleSheet.create({
     button: {
         minWidth: layout.minTouchTarget,
         minHeight: layout.minTouchTarget,
-
         borderRadius: radius.md,
-
         alignItems: 'center',
         justifyContent: 'center',
     },
-
-    ghost: {
-        backgroundColor: colors.transparent,
-    },
-
-    surface: {
-        backgroundColor: colors.surface,
-    },
-
-    muted: {
-        backgroundColor: colors.primaryMuted,
-    },
-
-    primary: {
-        backgroundColor: colors.primary,
-    },
-
-    destructive: {
-        backgroundColor: colors.surface,
-    },
-
-    pressed: {
-        opacity: 0.75,
-    },
-
-    disabled: {
-        opacity: 0.45,
-    },
+    ghost: { backgroundColor: colors.transparent },
+    surface: { backgroundColor: colors.surface },
+    muted: { backgroundColor: colors.primaryMuted },
+    primary: { backgroundColor: colors.primary },
+    destructive: { backgroundColor: colors.surface },
+    pressed: { opacity: 0.75 },
+    disabled: { opacity: 0.45 },
 });

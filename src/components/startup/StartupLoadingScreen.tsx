@@ -1,19 +1,7 @@
-import {
-    ActivityIndicator,
-    StyleSheet,
-    View,
-    useWindowDimensions,
-} from 'react-native';
-
+import { ActivityIndicator, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
 import { AppText } from '@/components/ui/AppText';
-
-import {
-    typography,
-    colors,
-    radius,
-    spacing,
-} from '@/theme';
+import { typography, colors, radius, spacing } from '@/theme';
 
 export function StartupLoadingScreen() {
     const reduceMotion = useReducedMotion();
@@ -30,28 +18,13 @@ export function StartupLoadingScreen() {
                 {reduceMotion ? (
                     <View style={styles.staticSpinner} />
                 ) : (
-                    <ActivityIndicator
-                        size="large"
-                        color={colors.primary}
-                    />
+                    <ActivityIndicator size="large" color={colors.primary} />
                 )}
             </View>
-
-            <AppText style={styles.title}>
-                Starting application...
-            </AppText>
-
+            <AppText style={styles.title}>Starting application...</AppText>
             <AppText
                 color={colors.textSecondary}
-                style={[
-                    styles.description,
-                    {
-                        marginTop:
-                            fontScale > 1.5
-                                ? spacing.md
-                                : spacing.sm,
-                    },
-                ]}
+                style={[styles.description, { marginTop: fontScale > 1.5 ? spacing.md : spacing.sm }]}
             >
                 Please wait.
             </AppText>
@@ -60,21 +33,8 @@ export function StartupLoadingScreen() {
 }
 
 const styles = StyleSheet.create({
-    container: {
-        flex: 1,
-        alignItems: 'center',
-        justifyContent: 'center',
-        padding: spacing.xl,
-    },
-
-    spinnerContainer: {
-        width: 36,
-        height: 36,
-        alignItems: 'center',
-        justifyContent: 'center',
-        marginBottom: 20,
-    },
-
+    container: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: spacing.xl },
+    spinnerContainer: { width: 36, height: 36, alignItems: 'center', justifyContent: 'center', marginBottom: 20 },
     staticSpinner: {
         width: 34,
         height: 34,
@@ -83,15 +43,7 @@ const styles = StyleSheet.create({
         borderColor: colors.primaryTrack,
         borderTopColor: colors.primary,
     },
-
-    title: {
-        fontSize: 14,
-        lineHeight: 22,
-        fontWeight: '500',
-        textAlign: 'center',
-        includeFontPadding: false,
-    },
-
+    title: { fontSize: 14, lineHeight: 22, fontWeight: '500', textAlign: 'center', includeFontPadding: false },
     description: {
         fontSize: typography.captionCompact.fontSize,
         lineHeight: typography.captionCompact.lineHeight,

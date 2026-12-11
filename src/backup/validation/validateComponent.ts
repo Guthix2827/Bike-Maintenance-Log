@@ -1,21 +1,7 @@
-import type {
-    ComponentId,
-} from '@/types/garage';
-
-import type {
-    BackupComponent,
-    BackupComponentData,
-    BackupComponentSnapshot,
-} from '../types/backup';
-
-import {
-    BackupValidationError,
-} from './backupValidationError';
-
-import {
-    getTodayDate,
-} from '@/types/garage';
-
+import type { ComponentId } from '@/types/garage';
+import type { BackupComponent, BackupComponentData, BackupComponentSnapshot } from '../types/backup';
+import { BackupValidationError } from './backupValidationError';
+import { getTodayDate } from '@/types/garage';
 import {
     requireObject,
     requireEnum,
@@ -42,116 +28,41 @@ function validateComponentData(
     componentType: ComponentId,
     path: string,
 ): BackupComponentData {
-    const voltage =
-        requireNullablePositiveNumber(
-            component.voltage,
-            `${path}.voltage`,
-        );
+    const voltage = requireNullablePositiveNumber(component.voltage, `${path}.voltage`);
+    const capacityAh = requireNullablePositiveNumber(component.capacityAh, `${path}.capacityAh`);
 
-    const capacityAh =
-        requireNullablePositiveNumber(
-            component.capacityAh,
-            `${path}.capacityAh`,
-        );
-
-    if (
-        componentType !== 'battery' &&
-        (voltage !== null || capacityAh !== null)
-    ) {
-        throw new BackupValidationError(
-            'invalid-value',
-            'Only batteries may contain battery specifications.',
-            path,
-        );
+    if (componentType !== 'battery' && (voltage !== null || capacityAh !== null)) {
+        throw new BackupValidationError('invalid-value', 'Only batteries may contain battery specifications.', path);
     }
 
     return {
-        name: requireNonEmptyString(
-            component.name,
-            `${path}.name`,
-        ),
-
-        installedAt: requireNullableDate(
-            component.installedAt,
-            `${path}.installedAt`,
-        ),
-
-        installedAtM:
-            requireNullableNonNegativeInteger(
-                component.installedAtM,
-                `${path}.installedAtM`,
-            ),
-
-        brand: requireNullableString(
-            component.brand,
-            `${path}.brand`,
-        ),
-
-        model: requireNullableString(
-            component.model,
-            `${path}.model`,
-        ),
-
-        notes: requireNullableString(
-            component.notes,
-            `${path}.notes`,
-        ),
-
+        name: requireNonEmptyString(component.name, `${path}.name`),
+        installedAt: requireNullableDate(component.installedAt, `${path}.installedAt`),
+        installedAtM: requireNullableNonNegativeInteger(component.installedAtM, `${path}.installedAtM`),
+        brand: requireNullableString(component.brand, `${path}.brand`),
+        model: requireNullableString(component.model, `${path}.model`),
+        notes: requireNullableString(component.notes, `${path}.notes`),
         voltage,
         capacityAh,
     };
 }
 
-export function validateComponent(
-    value: unknown,
-    path: string,
-): BackupComponent {
-    const component =
-        requireObject(value, path);
-
-    const componentType = requireEnum(
-        component.componentType,
-        BACKUP_COMPONENT_TYPES,
-        `${path}.componentType`,
-    );
+export function validateComponent(value: unknown, path: string): BackupComponent {
+    const component = requireObject(value, path);
+    const componentType = requireEnum(component.componentType, BACKUP_COMPONENT_TYPES, `${path}.componentType`);
 
     return {
-        id: requireNonEmptyString(
-            component.id,
-            `${path}.id`,
-        ),
-
-        bicycleId: requireNonEmptyString(
-            component.bicycleId,
-            `${path}.bicycleId`,
-        ),
-
+        id: requireNonEmptyString(component.id, `${path}.id`),
+        bicycleId: requireNonEmptyString(component.bicycleId, `${path}.bicycleId`),
         componentType,
-
-        ...validateComponentData(
-            component,
-            componentType,
-            path,
-        ),
-
-        createdAt: requireTimestamp(
-            component.createdAt,
-            `${path}.createdAt`,
-        ),
-
-        updatedAt: requireTimestamp(
-            component.updatedAt,
-            `${path}.updatedAt`,
-        ),
+        ...validateComponentData(component, componentType, path),
+        createdAt: requireTimestamp(component.createdAt, `${path}.createdAt`),
+        updatedAt: requireTimestamp(component.updatedAt, `${path}.updatedAt`),
     };
 }
 
-export function validateComponentSnapshot(
-    value: unknown,
-    path: string,
-): BackupComponentSnapshot {
-    const snapshot =
-        requireObject(value, path);
+export function validateComponentSnapshot(value: unknown, path: string): BackupComponentSnapshot {
+    const snapshot = requireObject(value, path);
 
     if (snapshot.version !== 1) {
         throw new BackupValidationError(
@@ -161,27 +72,11 @@ export function validateComponentSnapshot(
         );
     }
 
-    const component = requireObject(
-        snapshot.component,
-        `${path}.component`,
-    );
+    const component = requireObject(snapshot.component, `${path}.component`);
+    const componentType = requireEnum(component.id, BACKUP_COMPONENT_TYPES, `${path}.component.id`);
+    const componentData = validateComponentData(component, componentType, `${path}.component`);
 
-    const componentType = requireEnum(
-        component.id,
-        BACKUP_COMPONENT_TYPES,
-        `${path}.component.id`,
-    );
-
-    const componentData = validateComponentData(
-        component,
-        componentType,
-        `${path}.component`,
-    );
-
-    if (
-        componentData.installedAt !== null &&
-        componentData.installedAt > getTodayDate()
-    ) {
+    if (componentData.installedAt !== null && componentData.installedAt > getTodayDate()) {
         throw new BackupValidationError(
             'invalid-value',
             'Snapshot installation date cannot be in the future.',
@@ -189,11 +84,5 @@ export function validateComponentSnapshot(
         );
     }
 
-    return {
-        version: 1,
-        component: {
-            id: componentType,
-            ...componentData,
-        },
-    };
+    return { version: 1, component: { id: componentType, ...componentData } };
 }

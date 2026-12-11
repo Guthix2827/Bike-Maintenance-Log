@@ -1,52 +1,24 @@
-import {
-    type Expense,
-    type ExpenseInput,
-} from '@/types/expense';
-
+import { type Expense, type ExpenseInput } from '@/types/expense';
 import { getCurrencyConfig } from '@/config/currency';
+import type { CurrencyCode } from '@/constants/currencies';
 
-import type {
-    CurrencyCode,
-} from '@/constants/currencies';
-
-function createMockExpense(
-    id: string,
-    input: ExpenseInput,
-    currency: CurrencyCode,
-): Expense {
+function createMockExpense(id: string, input: ExpenseInput, currency: CurrencyCode): Expense {
     const timestamp = `${input.date}T12:00:00.000Z`;
-
-    const { decimalPlaces } =
-        getCurrencyConfig(currency);
+    const { decimalPlaces } = getCurrencyConfig(currency);
 
     return {
         ...input,
-
-        amountMinor: Math.round(
-            input.amountMinor / 100 *
-            10 ** decimalPlaces,
-        ),
-
+        amountMinor: Math.round((input.amountMinor / 100) * 10 ** decimalPlaces),
         id,
         currency,
-
         createdAt: timestamp,
         updatedAt: timestamp,
     };
 }
 
-export function createMockExpenses(
-    currency: CurrencyCode,
-): Expense[] {
-    const create = (
-        id: string,
-        input: ExpenseInput,
-    ): Expense => {
-        return createMockExpense(
-            id,
-            input,
-            currency,
-        );
+export function createMockExpenses(currency: CurrencyCode): Expense[] {
+    const create = (id: string, input: ExpenseInput): Expense => {
+        return createMockExpense(id, input, currency);
     };
 
     return [
@@ -59,7 +31,6 @@ export function createMockExpenses(
             paymentMethod: 'cash',
             notes: 'Replacement brake pads for the front wheel.',
         }),
-
         create('expense-002', {
             description: 'Rear wheel puncture repair',
             category: 'repair',
@@ -68,7 +39,6 @@ export function createMockExpenses(
             supplier: 'Local bicycle shop',
             paymentMethod: 'cash',
         }),
-
         create('expense-003', {
             description: 'Heavy-duty bicycle lock',
             category: 'accessories',
@@ -76,7 +46,6 @@ export function createMockExpenses(
             date: '2026-12-02',
             paymentMethod: 'card',
         }),
-
         create('expense-004', {
             description: 'Rear tire',
             category: 'parts',
@@ -84,7 +53,6 @@ export function createMockExpenses(
             date: '2026-11-02',
             paymentMethod: 'card',
         }),
-
         create('expense-005', {
             description: 'Brake adjustment',
             category: 'maintenance',
@@ -92,7 +60,6 @@ export function createMockExpenses(
             date: '2026-10-24',
             paymentMethod: 'cash',
         }),
-
         create('expense-006', {
             description: 'Spare 48V battery',
             category: 'battery',
@@ -101,7 +68,6 @@ export function createMockExpenses(
             paymentMethod: 'bank-transfer',
             notes: 'Additional battery for longer delivery shifts.',
         }),
-
         create('expense-007', {
             description: 'Rear brake pads',
             category: 'parts',
@@ -109,7 +75,6 @@ export function createMockExpenses(
             date: '2026-09-24',
             paymentMethod: 'cash',
         }),
-
         create('expense-008', {
             description: 'Waterproof phone holder',
             category: 'accessories',
@@ -117,7 +82,6 @@ export function createMockExpenses(
             date: '2026-08-18',
             paymentMethod: 'card',
         }),
-
         create('expense-010', {
             description: 'Front tire',
             category: 'parts',
@@ -125,7 +89,6 @@ export function createMockExpenses(
             date: '2026-06-15',
             paymentMethod: 'card',
         }),
-
         create('expense-011', {
             description: 'Bicycle transportation',
             category: 'other',
@@ -133,7 +96,6 @@ export function createMockExpenses(
             date: '2026-04-20',
             paymentMethod: 'cash',
         }),
-
         create('expense-012', {
             description: 'Electric bicycle purchase',
             category: 'bicycle',
@@ -141,7 +103,6 @@ export function createMockExpenses(
             date: '2026-03-10',
             paymentMethod: 'bank-transfer',
         }),
-
         create('expense-013', {
             description: 'Bicycle helmet',
             category: 'accessories',
@@ -149,7 +110,6 @@ export function createMockExpenses(
             date: '2025-12-18',
             paymentMethod: 'card',
         }),
-
         create('expense-014', {
             description: 'Portable bicycle pump',
             category: 'accessories',

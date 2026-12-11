@@ -1,9 +1,6 @@
 import { colors } from './colors';
 
-export type MaintenanceTone =
-    | 'normal'
-    | 'warning'
-    | 'overdue';
+export type MaintenanceTone = 'normal' | 'warning' | 'overdue';
 
 export const maintenanceTones = {
     normal: {
@@ -12,14 +9,12 @@ export const maintenanceTones = {
         progress: colors.primary,
         track: colors.primaryTrack,
     },
-
     warning: {
         foreground: colors.warningText,
         background: colors.warningMuted,
         progress: colors.warning,
         track: colors.warningMuted,
     },
-
     overdue: {
         foreground: colors.danger,
         background: colors.dangerMuted,

@@ -13,7 +13,6 @@ export class BackupValidationError extends Error {
         public readonly path?: string,
     ) {
         super(message);
-
         this.name = 'BackupValidationError';
     }
 }

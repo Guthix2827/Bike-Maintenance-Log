@@ -62,56 +62,43 @@ export const iconRegistry = {
     reports: ChartBar,
     settings: Gear,
     document: FileText,
-
     plus: Plus,
     minus: Minus,
-
     back: ArrowLeft,
     forward: ArrowRight,
-
     chevronBack: CaretLeft,
     chevronForward: CaretRight,
     chevronDown: CaretDown,
     chevronUp: CaretUp,
-
     check: Check,
     checkCircle: CheckCircle,
     close: X,
-
     warning: Warning,
     error: WarningCircle,
     info: Info,
-
     delete: Trash,
     edit: PencilSimple,
     maintenance: Wrench,
-
     calendar: CalendarBlank,
     clock: Clock,
     search: MagnifyingGlass,
-
     download: DownloadSimple,
     upload: UploadSimple,
     pdf: FilePdf,
-
     database: Database,
     refresh: ArrowsClockwise,
     shield: ShieldCheck,
-
     language: Globe,
     currency: CurrencyCircleDollar,
-
     more: DotsThree,
     menu: List,
     odometer: Gauge,
-
     receipt: Receipt,
     brake: Disc,
     wheel: Tire,
     motor: Engine,
     battery: BatteryHigh,
     road: RoadHorizon,
-
     user: User,
     storefront: Storefront,
     filter: Funnel,
@@ -127,10 +114,9 @@ export const iconRegistry = {
 
 export type IconName = keyof typeof iconRegistry;
 
-export const directionalIcons: ReadonlySet<IconName> =
-    new Set<IconName>([
-        'back',
-        'forward',
-        'chevronBack',
-        'chevronForward',
-    ]);
+export const directionalIcons: ReadonlySet<IconName> = new Set<IconName>([
+    'back',
+    'forward',
+    'chevronBack',
+    'chevronForward',
+]);

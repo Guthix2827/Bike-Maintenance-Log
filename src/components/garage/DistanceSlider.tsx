@@ -1,39 +1,15 @@
 import { useState } from 'react';
-
-import {
-    View,
-    StyleSheet,
-    useWindowDimensions,
-    type GestureResponderEvent,
-} from 'react-native';
-
-import Svg, {
-    Circle,
-    Path,
-} from 'react-native-svg';
-
+import { View, StyleSheet, useWindowDimensions, type GestureResponderEvent } from 'react-native';
+import Svg, { Circle, Path } from 'react-native-svg';
 import { AppText } from '@/components/ui/AppText';
-
-import {
-    spacing,
-    colors,
-    shadows,
-    radius,
-    layout,
-} from '@/theme';
-
+import { spacing, colors, shadows, radius, layout } from '@/theme';
 import { useLocalization } from '@/localization';
 
 const MAX_DISTANCE = 30;
 const THUMB_SIZE = 20;
-
 const ticks = [0, 5, 10, 15, 20, 25, 30];
 
-type DistanceSliderProps = {
-    value: number;
-    onChange: (value: number) => void;
-    disabled?: boolean;
-};
+type DistanceSliderProps = { value: number; onChange: (value: number) => void; disabled?: boolean };
 
 function CyclingIllustration() {
     return (
@@ -48,26 +24,9 @@ function CyclingIllustration() {
                 strokeLinecap="round"
                 strokeLinejoin="round"
             >
-                <Circle
-                    cx={23}
-                    cy={35}
-                    r={10}
-                />
-
-                <Circle
-                    cx={53}
-                    cy={35}
-                    r={10}
-                />
-
-                <Circle
-                    cx={43}
-                    cy={7}
-                    r={4}
-                    fill={colors.primary}
-                    stroke="none"
-                />
-
+                <Circle cx={23} cy={35} r={10} />
+                <Circle cx={53} cy={35} r={10} />
+                <Circle cx={43} cy={7} r={4} fill={colors.primary} stroke="none" />
                 <Path
                     d={
                         'M40 15L30 25 42 31 35 41' +
@@ -83,122 +42,56 @@ function CyclingIllustration() {
     );
 }
 
-export function DistanceSlider({
-                                   value,
-                                   onChange,
-                                   disabled = false,
-                               }: DistanceSliderProps) {
+export function DistanceSlider({ value, onChange, disabled = false }: DistanceSliderProps) {
     const { locale } = useLocalization();
     const { fontScale } = useWindowDimensions();
     const largeText = fontScale > 1.3;
-
     const [width, setWidth] = useState(0);
-
-    const safeValue = Number.isFinite(value)
-        ? Math.max(0, value)
-        : 0;
-
-    const sliderValue = Math.min(
-        safeValue,
-        MAX_DISTANCE,
-    );
-
-    const progress =
-        sliderValue / MAX_DISTANCE;
-
-    const trackWidth = Math.max(
-        0,
-        width - THUMB_SIZE,
-    );
-
+    const safeValue = Number.isFinite(value) ? Math.max(0, value) : 0;
+    const sliderValue = Math.min(safeValue, MAX_DISTANCE);
+    const progress = sliderValue / MAX_DISTANCE;
+    const trackWidth = Math.max(0, width - THUMB_SIZE);
     const position = progress;
-    const thumbCenter =
-        THUMB_SIZE / 2 +
-        position * trackWidth;
-
-    const formattedValue =
-        sliderValue.toLocaleString(
-            locale === 'he' ? 'he-IL' : 'en-US',
-            {
-                maximumFractionDigits: 3,
-            },
-        );
-
-    const updateValue = (
-        event: GestureResponderEvent,
-    ) => {
+    const thumbCenter = THUMB_SIZE / 2 + position * trackWidth;
+    const formattedValue = sliderValue.toLocaleString(locale === 'he' ? 'he-IL' : 'en-US', {
+        maximumFractionDigits: 3,
+    });
+    const updateValue = (event: GestureResponderEvent) => {
         if (disabled || trackWidth <= 0) {
             return;
         }
 
         const x = event.nativeEvent.locationX;
-
-        const ratio = Math.max(
-            0,
-            Math.min(
-                1,
-                (x - THUMB_SIZE / 2) /
-                trackWidth,
-            ),
-        );
-
-        const nextValue = Math.round(
-            ratio * MAX_DISTANCE,
-        );
-
+        const ratio = Math.max(0, Math.min(1, (x - THUMB_SIZE / 2) / trackWidth));
+        const nextValue = Math.round(ratio * MAX_DISTANCE);
         onChange(nextValue);
     };
 
     return (
         <View
-            style={[
-                styles.container,
-                disabled && styles.disabled,
-            ]}
-            onLayout={(event) =>
-                setWidth(
-                    event.nativeEvent.layout.width,
-                )
-            }
+            style={[styles.container, disabled && styles.disabled]}
+            onLayout={event => setWidth(event.nativeEvent.layout.width)}
         >
             {/* Value bubble and cycling illustration */}
-
             <View
                 style={[styles.markerArea, largeText && styles.largeMarkerArea]}
                 pointerEvents="none"
                 accessible={false}
                 accessibilityElementsHidden
-                importantForAccessibility={
-                    'no-hide-descendants'
-                }
+                importantForAccessibility={'no-hide-descendants'}
             >
-                {width > 0 &&
-                    safeValue <= MAX_DISTANCE && (
-                        <View
-                            style={[
-                                styles.marker,
-                                largeText ? styles.largeMarker : {
-                                    left:
-                                        thumbCenter - 40,
-                                },
-                            ]}
-                        >
-                            <View style={styles.bubble}>
-                                <AppText
-                                    color={colors.onPrimary}
-                                    style={styles.bubbleText}
-                                >
-                                    {formattedValue} km
-                                </AppText>
-                            </View>
-
-                            <CyclingIllustration/>
+                {width > 0 && safeValue <= MAX_DISTANCE && (
+                    <View style={[styles.marker, largeText ? styles.largeMarker : { left: thumbCenter - 40 }]}>
+                        <View style={styles.bubble}>
+                            <AppText color={colors.onPrimary} style={styles.bubbleText}>
+                                {formattedValue} km
+                            </AppText>
                         </View>
-                    )}
+                        <CyclingIllustration />
+                    </View>
+                )}
             </View>
-
             {/* Interactive slider */}
-
             <View
                 style={styles.touchArea}
                 accessible
@@ -211,124 +104,57 @@ export function DistanceSlider({
                     now: sliderValue,
                     text:
                         safeValue > MAX_DISTANCE
-                            ? `Slider maximum: ${MAX_DISTANCE} km. ` +
-                            `Entered distance: ${safeValue} km`
+                            ? `Slider maximum: ${MAX_DISTANCE} km. ` + `Entered distance: ${safeValue} km`
                             : `${formattedValue} km`,
                 }}
-                accessibilityActions={
-                    disabled
-                        ? []
-                        : [
-                            { name: 'increment' },
-                            { name: 'decrement' },
-                        ]
-                }
-                onAccessibilityAction={(event) => {
+                accessibilityActions={disabled ? [] : [{ name: 'increment' }, { name: 'decrement' }]}
+                onAccessibilityAction={event => {
                     if (disabled) {
                         return;
                     }
 
-                    const action =
-                        event.nativeEvent.actionName;
+                    const action = event.nativeEvent.actionName;
 
                     if (action === 'increment') {
-                        onChange(
-                            Math.min(
-                                MAX_DISTANCE,
-                                Math.floor(sliderValue) + 1,
-                            ),
-                        );
+                        onChange(Math.min(MAX_DISTANCE, Math.floor(sliderValue) + 1));
                     }
 
                     if (action === 'decrement') {
-                        onChange(
-                            Math.max(
-                                0,
-                                Math.ceil(sliderValue) - 1,
-                            ),
-                        );
+                        onChange(Math.max(0, Math.ceil(sliderValue) - 1));
                     }
                 }}
-                onStartShouldSetResponder={() =>
-                    !disabled
-                }
-                onMoveShouldSetResponder={() =>
-                    !disabled
-                }
+                onStartShouldSetResponder={() => !disabled}
+                onMoveShouldSetResponder={() => !disabled}
                 onResponderGrant={updateValue}
                 onResponderMove={updateValue}
-                onResponderTerminationRequest={() =>
-                    false
-                }
+                onResponderTerminationRequest={() => false}
             >
-                <View
-                    style={styles.track}
-                    pointerEvents="none"
-                >
-                    <View
-                        style={[
-                            styles.fill,
-                            {
-                                width: `${progress * 100}%`,
-                                left: 0
-                            },
-                        ]}
-                    />
+                <View style={styles.track} pointerEvents="none">
+                    <View style={[styles.fill, { width: `${progress * 100}%`, left: 0 }]} />
                 </View>
-
                 {width > 0 && (
-                    <View
-                        pointerEvents="none"
-                        style={[
-                            styles.thumb,
-                            {
-                                left:
-                                    thumbCenter -
-                                    THUMB_SIZE / 2,
-                            },
-                        ]}
-                    />
+                    <View pointerEvents="none" style={[styles.thumb, { left: thumbCenter - THUMB_SIZE / 2 }]} />
                 )}
             </View>
-
             {/* Tick marks */}
-
             <View
                 style={[styles.ticks, largeText && styles.largeTicks]}
                 pointerEvents="none"
                 accessible={false}
                 accessibilityElementsHidden
-                importantForAccessibility={
-                    'no-hide-descendants'
-                }
+                importantForAccessibility={'no-hide-descendants'}
             >
                 {width > 0 &&
-                    (largeText ? [0, MAX_DISTANCE] : ticks).map((tick) => {
-                        const ratio =
-                            tick / MAX_DISTANCE;
+                    (largeText ? [0, MAX_DISTANCE] : ticks).map(tick => {
+                        const ratio = tick / MAX_DISTANCE;
                         const tickPosition = THUMB_SIZE / 2 + ratio * trackWidth;
                         return (
                             <View
                                 key={tick}
-                                style={[
-                                    styles.tick,
-                                    largeText ? styles.largeTick : {
-                                        left:
-                                            tickPosition -
-                                            20,
-                                    },
-                                ]}
+                                style={[styles.tick, largeText ? styles.largeTick : { left: tickPosition - 20 }]}
                             >
-                                <View
-                                    style={styles.tickLine}
-                                />
-
-                                <AppText
-                                    color={
-                                        colors.textSecondary
-                                    }
-                                    style={styles.tickText}
-                                >
+                                <View style={styles.tickLine} />
+                                <AppText color={colors.textSecondary} style={styles.tickText}>
                                     {tick} km
                                 </AppText>
                             </View>
@@ -340,122 +166,35 @@ export function DistanceSlider({
 }
 
 const styles = StyleSheet.create({
-    container: {
-        marginHorizontal: spacing.md,
-        direction: 'ltr',
-    },
-
-    markerArea: {
-        height: 42,
-        position: 'relative',
-    },
-
-    largeMarkerArea: {
-        height: 'auto',
-        minHeight: 42,
-        alignItems: 'center',
-    },
-
-    largeMarker: {
-        position: 'relative',
-        width: '100%',
-    },
-
-    marker: {
-        position: 'absolute',
-        top: 0,
-        width: 80,
-        alignItems: 'center',
-    },
-
+    container: { marginHorizontal: spacing.md, direction: 'ltr' },
+    markerArea: { height: 42, position: 'relative' },
+    largeMarkerArea: { height: 'auto', minHeight: 42, alignItems: 'center' },
+    largeMarker: { position: 'relative', width: '100%' },
+    marker: { position: 'absolute', top: 0, width: 80, alignItems: 'center' },
     bubble: {
         backgroundColor: colors.primary,
         borderRadius: radius.full,
         paddingHorizontal: 9,
         paddingVertical: spacing.xs,
     },
-
-    bubbleText: {
-        fontSize: 12,
-        fontWeight: '600',
-        lineHeight: 16,
-        textAlign: 'center',
-        includeFontPadding: false,
-    },
-
-    touchArea: {
-        height: layout.minTouchTarget,
-        position: 'relative',
-        justifyContent: 'center',
-    },
-
-    track: {
-        height: 8,
-        borderRadius: radius.md,
-        backgroundColor: colors.primaryTrack,
-        overflow: 'hidden',
-    },
-
-    fill: {
-        position: 'absolute',
-        top: 0,
-        bottom: 0,
-        backgroundColor: colors.primary,
-        borderRadius: radius.md,
-    },
-
+    bubbleText: { fontSize: 12, fontWeight: '600', lineHeight: 16, textAlign: 'center', includeFontPadding: false },
+    touchArea: { height: layout.minTouchTarget, position: 'relative', justifyContent: 'center' },
+    track: { height: 8, borderRadius: radius.md, backgroundColor: colors.primaryTrack, overflow: 'hidden' },
+    fill: { position: 'absolute', top: 0, bottom: 0, backgroundColor: colors.primary, borderRadius: radius.md },
     thumb: {
         position: 'absolute',
         top: (layout.minTouchTarget - THUMB_SIZE) / 2,
-
         width: THUMB_SIZE,
         height: THUMB_SIZE,
-
         borderRadius: THUMB_SIZE / 2,
         backgroundColor: colors.surface,
-
         ...shadows.sliderThumb,
     },
-
-    ticks: {
-        position: 'relative',
-        minHeight: 24,
-        marginTop: -10,
-    },
-
-    largeTicks: {
-        flexDirection: 'row',
-        justifyContent: 'space-between',
-        marginTop: 0,
-    },
-
-    largeTick: {
-        position: 'relative',
-        width: 'auto',
-    },
-
-    tick: {
-        position: 'absolute',
-        top: 0,
-        width: 40,
-        alignItems: 'center',
-        gap: 5,
-    },
-
-    tickLine: {
-        width: 1,
-        height: 5,
-        backgroundColor: colors.controlMarker,
-    },
-
-    tickText: {
-        fontSize: 10,
-        lineHeight: 14,
-        textAlign: 'center',
-        includeFontPadding: false,
-    },
-
-    disabled: {
-        opacity: 0.45,
-    },
+    ticks: { position: 'relative', minHeight: 24, marginTop: -10 },
+    largeTicks: { flexDirection: 'row', justifyContent: 'space-between', marginTop: 0 },
+    largeTick: { position: 'relative', width: 'auto' },
+    tick: { position: 'absolute', top: 0, width: 40, alignItems: 'center', gap: 5 },
+    tickLine: { width: 1, height: 5, backgroundColor: colors.controlMarker },
+    tickText: { fontSize: 10, lineHeight: 14, textAlign: 'center', includeFontPadding: false },
+    disabled: { opacity: 0.45 },
 });

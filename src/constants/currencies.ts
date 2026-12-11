@@ -47,17 +47,8 @@ export const CURRENCIES = {
 
 export type CurrencyCode = keyof typeof CURRENCIES;
 
-export const CURRENCY_CODES =
-    Object.keys(CURRENCIES) as CurrencyCode[];
+export const CURRENCY_CODES = Object.keys(CURRENCIES) as CurrencyCode[];
 
-export function isValidCurrencyCode(
-    value: unknown,
-): value is CurrencyCode {
-    return (
-        typeof value === 'string' &&
-        Object.prototype.hasOwnProperty.call(
-            CURRENCIES,
-            value,
-        )
-    );
+export function isValidCurrencyCode(value: unknown): value is CurrencyCode {
+    return typeof value === 'string' && Object.prototype.hasOwnProperty.call(CURRENCIES, value);
 }

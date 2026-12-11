@@ -1,13 +1,5 @@
-import {
-    View,
-    StyleSheet,
-} from 'react-native';
-
-import {
-    useLocalSearchParams,
-    useRouter,
-} from 'expo-router';
-
+import { View, StyleSheet } from 'react-native';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { AppIcon } from '@/components/ui/AppIcon';
 import { ScreenHeader } from '@/components/ui/ScreenHeader';
 import { Screen } from '@/components/ui/Screen';
@@ -15,194 +7,85 @@ import { Card } from '@/components/ui/Card';
 import { AppText } from '@/components/ui/AppText';
 import { InfoRow } from '@/components/ui/InfoRow';
 import { ProgressBar } from '@/components/ui/ProgressBar';
-
 import { useGarage } from '@/context/GarageContext';
 import { useSettings } from '@/context/SettingsContext';
-
-import {
-    getMaintenanceReminders,
-} from '@/types/maintenance';
-
-import {
-    formatDate,
-    formatKm,
-} from '@/types/garage';
-
+import { getMaintenanceReminders } from '@/types/maintenance';
+import { formatDate, formatKm } from '@/types/garage';
 import {
     maintenanceIconNames,
     maintenanceStatusColors,
     maintenanceStatusLabels,
     getMaintenanceDescription,
 } from '@/components/maintenance/maintenancePresentation';
-
-import {colors, spacing, radius} from '@/theme';
-import {Divider} from "@/components/ui/Divider";
+import { colors, spacing, radius } from '@/theme';
+import { Divider } from '@/components/ui/Divider';
 
 export default function MaintenanceDetailsScreen() {
     const router = useRouter();
-
-    const { id } = useLocalSearchParams<{
-        id: string;
-    }>();
-
+    const { id } = useLocalSearchParams<{ id: string }>();
     const { garage } = useGarage();
-
     const { settings } = useSettings();
-
-    const reminder = getMaintenanceReminders(
-        garage,
-        settings.maintenance,
-    ).find((item) => item.componentId === id);
+    const reminder = getMaintenanceReminders(garage, settings.maintenance).find(item => item.componentId === id);
 
     if (!reminder) {
         return (
             <Screen>
-                <ScreenHeader
-                    title="Reminder not found"
-                    variant="secondary"
-                    onBack={() => router.back()}
-                />
+                <ScreenHeader title="Reminder not found" variant="secondary" onBack={() => router.back()} />
             </Screen>
         );
     }
 
-    const statusColor =
-        maintenanceStatusColors[reminder.status];
-
-    const statusLabel =
-        maintenanceStatusLabels[reminder.status];
-
-    const description =
-        getMaintenanceDescription(reminder);
+    const statusColor = maintenanceStatusColors[reminder.status];
+    const statusLabel = maintenanceStatusLabels[reminder.status];
+    const description = getMaintenanceDescription(reminder);
 
     return (
         <Screen>
             {/* Header */}
-            <ScreenHeader
-                title={reminder.name}
-                variant="secondary"
-                onBack={() => router.back()}
-            />
-
+            <ScreenHeader title={reminder.name} variant="secondary" onBack={() => router.back()} />
             {/* Maintenance overview */}
             <Card style={styles.card}>
-                <View
-                    accessible
-                    accessibilityLabel={
-                        `${statusLabel}. ${description}`
-                    }
-                    style={styles.hero}
-                >
+                <View accessible accessibilityLabel={`${statusLabel}. ${description}`} style={styles.hero}>
                     <View style={styles.componentIcon}>
-                        <AppIcon
-                            name={maintenanceIconNames[reminder.componentId]}
-                            size={44}
-                            color={statusColor}
-                        />
+                        <AppIcon name={maintenanceIconNames[reminder.componentId]} size={44} color={statusColor} />
                     </View>
-
-                    <AppText
-                        variant="h2"
-                        color={statusColor}
-                        style={styles.centered}
-                    >
+                    <AppText variant="h2" color={statusColor} style={styles.centered}>
                         {description}
                     </AppText>
-
-                    <AppText
-                        color={colors.textSecondary}
-                        style={styles.centered}
-                    >
+                    <AppText color={colors.textSecondary} style={styles.centered}>
                         {statusLabel}
                     </AppText>
                 </View>
-
                 {reminder.progress !== null && (
                     <View style={styles.progressSection}>
-                        <ProgressBar
-                            progress={reminder.progress}
-                            color={statusColor}
-                            height={8}
-                        />
-
+                        <ProgressBar progress={reminder.progress} color={statusColor} height={8} />
                         <View style={styles.progressLabels}>
-                            <AppText
-                                variant="caption"
-                                color={colors.textSecondary}
-                            >
-                                {formatKm(
-                                    reminder.distanceInServiceKm,
-                                )}
+                            <AppText variant="caption" color={colors.textSecondary}>
+                                {formatKm(reminder.distanceInServiceKm)}
                                 {' / '}
                                 {formatKm(reminder.intervalKm)}
                             </AppText>
-
-                            <AppText
-                                variant="label"
-                                color={statusColor}
-                            >
+                            <AppText variant="label" color={statusColor}>
                                 {Math.round(reminder.progress)}%
                             </AppText>
                         </View>
                     </View>
                 )}
-
-                <Divider/>
-
-                <InfoRow
-                    label="Installation date"
-                    value={formatDate(reminder.installedAt)}
-                />
-
-                <InfoRow
-                    label="Installed at"
-                    value={formatKm(reminder.installedAtKm)}
-                />
-
-                <InfoRow
-                    label="Current mileage"
-                    value={formatKm(
-                        reminder.currentMileageKm,
-                    )}
-                />
-
-                <InfoRow
-                    label="Distance in service"
-                    value={formatKm(
-                        reminder.distanceInServiceKm,
-                    )}
-                />
-
-                <Divider/>
-
-                <InfoRow
-                    label="Reminder interval"
-                    value={formatKm(reminder.intervalKm)}
-                />
-
-                <InfoRow
-                    label="Reminder due at"
-                    value={formatKm(reminder.dueAtKm)}
-                />
+                <Divider />
+                <InfoRow label="Installation date" value={formatDate(reminder.installedAt)} />
+                <InfoRow label="Installed at" value={formatKm(reminder.installedAtKm)} />
+                <InfoRow label="Current mileage" value={formatKm(reminder.currentMileageKm)} />
+                <InfoRow label="Distance in service" value={formatKm(reminder.distanceInServiceKm)} />
+                <Divider />
+                <InfoRow label="Reminder interval" value={formatKm(reminder.intervalKm)} />
+                <InfoRow label="Reminder due at" value={formatKm(reminder.dueAtKm)} />
             </Card>
-
             {/* Maintenance notice */}
             <Card style={styles.notice}>
-                <AppIcon
-                    name="info"
-                    size={20}
-                    color={colors.textSecondary}
-                />
-
-                <AppText
-                    color={colors.textSecondary}
-                    style={styles.flex}
-                >
-                    Maintenance intervals are estimates.
-                    Actual component condition depends on
-                    usage, quality and riding conditions.
-                    Inspect components regularly regardless
-                    of reminder status.
+                <AppIcon name="info" size={20} color={colors.textSecondary} />
+                <AppText color={colors.textSecondary} style={styles.flex}>
+                    Maintenance intervals are estimates. Actual component condition depends on usage, quality and riding
+                    conditions. Inspect components regularly regardless of reminder status.
                 </AppText>
             </Card>
         </Screen>
@@ -210,20 +93,9 @@ export default function MaintenanceDetailsScreen() {
 }
 
 const styles = StyleSheet.create({
-    flex: {
-        flex: 1,
-    },
-
-    card: {
-        gap: spacing.sm,
-    },
-
-    hero: {
-        alignItems: 'center',
-        paddingVertical: spacing.lg,
-        gap: spacing.sm,
-    },
-
+    flex: { flex: 1 },
+    card: { gap: spacing.sm },
+    hero: { alignItems: 'center', paddingVertical: spacing.lg, gap: spacing.sm },
     componentIcon: {
         width: 88,
         height: 88,
@@ -233,25 +105,8 @@ const styles = StyleSheet.create({
         justifyContent: 'center',
         marginBottom: spacing.sm,
     },
-
-    centered: {
-        textAlign: 'center',
-    },
-
-    progressSection: {
-        gap: spacing.sm,
-    },
-
-    progressLabels: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        gap: spacing.sm,
-    },
-
-    notice: {
-        flexDirection: 'row',
-        alignItems: 'flex-start',
-        gap: spacing.md,
-    },
+    centered: { textAlign: 'center' },
+    progressSection: { gap: spacing.sm },
+    progressLabels: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.sm },
+    notice: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.md },
 });

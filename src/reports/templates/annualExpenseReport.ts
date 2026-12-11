@@ -1,11 +1,5 @@
-
-import {
-    formatCurrencyAmount,
-} from '@/types/expense';
-
-import type {
-    AnnualExpenseReport,
-} from '@/types/annualExpenseReport';
+import { formatCurrencyAmount } from '@/types/expense';
+import type { AnnualExpenseReport } from '@/types/annualExpenseReport';
 
 function escapeHtml(value: string): string {
     return value
@@ -16,17 +10,10 @@ function escapeHtml(value: string): string {
         .replace(/'/g, '&#39;');
 }
 
-function formatTransactionDate(
-    value: string,
-): string {
-    const date = new Date(
-        `${value}T00:00:00`,
-    );
+function formatTransactionDate(value: string): string {
+    const date = new Date(`${value}T00:00:00`);
 
-    return date.toLocaleDateString('en-GB', {
-        day: '2-digit',
-        month: 'short',
-    });
+    return date.toLocaleDateString('en-GB', { day: '2-digit', month: 'short' });
 }
 
 const REPORT_STYLES = `
@@ -199,49 +186,18 @@ const REPORT_STYLES = `
     }
 `;
 
-export function renderAnnualExpenseReport(
-    report: AnnualExpenseReport,
-): string {
-    const total = escapeHtml(
-        formatCurrencyAmount(
-            report.totalAmountMinor,
-            report.currency,
-        ),
-    );
-
-    const period = escapeHtml(
-        `01 January ${report.year} - ` +
-        `31 December ${report.year}`,
-    );
-
-    const currency = escapeHtml(
-        report.currency,
-    );
-
+export function renderAnnualExpenseReport(report: AnnualExpenseReport): string {
+    const total = escapeHtml(formatCurrencyAmount(report.totalAmountMinor, report.currency));
+    const period = escapeHtml(`01 January ${report.year} - ` + `31 December ${report.year}`);
+    const currency = escapeHtml(report.currency);
     const transactionGroups = report.groups
-        .map((group) => {
-            const monthHeading = escapeHtml(
-                `${group.label} ${report.year}`,
-            );
-
+        .map(group => {
+            const monthHeading = escapeHtml(`${group.label} ${report.year}`);
             const rows = group.expenses
-                .map((expense) => {
-                    const date = escapeHtml(
-                        formatTransactionDate(
-                            expense.date,
-                        ),
-                    );
-
-                    const description = escapeHtml(
-                        expense.description,
-                    );
-
-                    const amount = escapeHtml(
-                        formatCurrencyAmount(
-                            expense.amountMinor,
-                            expense.currency,
-                        ),
-                    );
+                .map(expense => {
+                    const date = escapeHtml(formatTransactionDate(expense.date));
+                    const description = escapeHtml(expense.description);
+                    const amount = escapeHtml(formatCurrencyAmount(expense.amountMinor, expense.currency));
 
                     return `
                         <tr>
@@ -299,7 +255,6 @@ export function renderAnnualExpenseReport(
             `;
         })
         .join('');
-
     const transactionHistory =
         report.groups.length > 0
             ? transactionGroups

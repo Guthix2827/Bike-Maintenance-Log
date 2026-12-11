@@ -1,39 +1,14 @@
-import {
-    HistoryRecordCard,
-} from './HistoryRecordCard';
+import { HistoryRecordCard } from './HistoryRecordCard';
+import { formatDate, formatKm, type ServiceHistoryEntry } from '@/types/garage';
+import type { IconName } from '@/components/ui/iconRegistry';
 
-import {
-    formatDate,
-    formatKm,
-    type ServiceHistoryEntry,
-} from '@/types/garage';
+type ServiceHistoryCardProps = { record: ServiceHistoryEntry; componentName: string };
 
-import type {
-    IconName,
-} from '@/components/ui/iconRegistry';
-
-type ServiceHistoryCardProps = {
-    record: ServiceHistoryEntry;
-    componentName: string;
-};
-
-export function ServiceHistoryCard({
-                                       record,
-                                       componentName,
-                                   }: ServiceHistoryCardProps) {
+export function ServiceHistoryCard({ record, componentName }: ServiceHistoryCardProps) {
     const icon: IconName =
-        record.type === 'replacement'
-            ? 'refresh'
-            : record.type === 'maintenance'
-                ? 'settings'
-                : 'maintenance';
-
+        record.type === 'replacement' ? 'refresh' : record.type === 'maintenance' ? 'settings' : 'maintenance';
     const typeLabel =
-        record.type === 'replacement'
-            ? 'Replacement'
-            : record.type === 'maintenance'
-                ? 'Maintenance'
-                : 'Repair';
+        record.type === 'replacement' ? 'Replacement' : record.type === 'maintenance' ? 'Maintenance' : 'Repair';
 
     return (
         <HistoryRecordCard
@@ -41,27 +16,10 @@ export function ServiceHistoryCard({
             date={formatDate(record.date)}
             icon={icon}
             rows={[
-                {
-                    label: 'Type',
-                    value: typeLabel,
-                    highlighted: true,
-                },
-                {
-                    label: 'Component',
-                    value: componentName,
-                },
-                {
-                    label: 'Total km at service',
-                    value: formatKm(record.km),
-                    highlighted: true,
-                },
-                {
-                    label: 'Performed by',
-                    value:
-                        record.method === 'self'
-                            ? 'Self'
-                            : 'Repair shop',
-                },
+                { label: 'Type', value: typeLabel, highlighted: true },
+                { label: 'Component', value: componentName },
+                { label: 'Total km at service', value: formatKm(record.km), highlighted: true },
+                { label: 'Performed by', value: record.method === 'self' ? 'Self' : 'Repair shop' },
             ]}
             notes={record.notes}
         />

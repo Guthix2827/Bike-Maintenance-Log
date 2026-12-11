@@ -1,61 +1,23 @@
-import {
-    View,
-    StyleSheet,
-} from 'react-native';
-
+import { View, StyleSheet } from 'react-native';
 import { AppText } from './AppText';
-
-import {
-    colors,
-    spacing,
-} from '@/theme';
-
+import { colors, spacing } from '@/theme';
 import { useLocalization } from '@/localization';
 
-type InfoRowProps = {
-    label: string;
-    value: string;
-    valueColor?: string;
-    currency?: boolean;
-    divider?: boolean;
-};
+type InfoRowProps = { label: string; value: string; valueColor?: string; currency?: boolean; divider?: boolean };
 
-export function InfoRow({
-                            label,
-                            value,
-                            valueColor = colors.text,
-                            currency = false,
-                            divider = false,
-                        }: InfoRowProps) {
+export function InfoRow({ label, value, valueColor = colors.text, currency = false, divider = false }: InfoRowProps) {
     const { direction, isRTL } = useLocalization();
 
     return (
-        <View
-            style={[
-                styles.container,
-                { direction },
-                divider && styles.divider,
-            ]}
-        >
+        <View style={[styles.container, { direction }, divider && styles.divider]}>
             <View style={styles.row}>
-                <AppText
-                    color={colors.textSecondary}
-                    style={styles.label}
-                >
+                <AppText color={colors.textSecondary} style={styles.label}>
                     {label}
                 </AppText>
-
                 <AppText
                     color={valueColor}
                     currency={currency}
-                    style={[
-                        styles.value,
-                        {
-                            textAlign: isRTL
-                                ? 'left'
-                                : 'right',
-                        },
-                    ]}
+                    style={[styles.value, { textAlign: isRTL ? 'left' : 'right' }]}
                 >
                     {value}
                 </AppText>
@@ -65,10 +27,7 @@ export function InfoRow({
 }
 
 const styles = StyleSheet.create({
-    container: {
-        paddingVertical: spacing.sm,
-    },
-
+    container: { paddingVertical: spacing.sm },
     row: {
         flexDirection: 'row',
         alignItems: 'center',
@@ -76,21 +35,10 @@ const styles = StyleSheet.create({
         gap: spacing.md,
         minHeight: 24,
     },
-
-    label: {
-        flex: 1,
-    },
-
-    value: {
-        flexShrink: 1,
-        maxWidth: '60%',
-        fontWeight: '500',
-    },
-
+    label: { flex: 1 },
+    value: { flexShrink: 1, maxWidth: '60%', fontWeight: '500' },
     divider: {
-        borderBottomWidth:
-        StyleSheet.hairlineWidth,
-
+        borderBottomWidth: StyleSheet.hairlineWidth,
         borderBottomColor: colors.divider,
     },
 });

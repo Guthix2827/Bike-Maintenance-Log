@@ -1,21 +1,9 @@
 import { useState } from 'react';
 import { DateField } from '@/components/ui/DateField';
-import {
-    View,
-    StyleSheet,
-    Alert,
-} from 'react-native';
+import { View, StyleSheet, Alert } from 'react-native';
 import { SelectField } from '@/components/ui/SelectField';
-import {
-    BATTERY_VOLTAGES,
-    BATTERY_CAPACITIES,
-} from '@/constants/battery';
-
-import {
-    useLocalSearchParams,
-    useRouter,
-} from 'expo-router';
-
+import { BATTERY_VOLTAGES, BATTERY_CAPACITIES } from '@/constants/battery';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { AppIcon } from '@/components/ui/AppIcon';
 import { ScreenHeader } from '@/components/ui/ScreenHeader';
 import { SectionHeader } from '@/components/ui/SectionHeader';
@@ -24,32 +12,14 @@ import { Card } from '@/components/ui/Card';
 import { AppText } from '@/components/ui/AppText';
 import { AppButton } from '@/components/ui/AppButton';
 import { FormField } from '@/components/ui/FormField';
-
-import type {
-    IconName,
-} from '@/components/ui/iconRegistry';
-
-import {
-    ServiceProviderField,
-} from '@/components/garage/ServiceProviderField';
-
+import type { IconName } from '@/components/ui/iconRegistry';
+import { ServiceProviderField } from '@/components/garage/ServiceProviderField';
 import { useLocalization } from '@/localization';
-
 import { useGarage } from '@/context/GarageContext';
-
-import {
-    getTodayDate,
-    isValidDate,
-    type BikeComponent,
-    type InstallationMethod,
-} from '@/types/garage';
-
+import { getTodayDate, isValidDate, type BikeComponent, type InstallationMethod } from '@/types/garage';
 import { typography, colors, spacing, radius } from '@/theme';
 
-const componentIcons: Record<
-    BikeComponent['id'],
-    IconName
-> = {
+const componentIcons: Record<BikeComponent['id'], IconName> = {
     'front-brakes': 'brake',
     'rear-brakes': 'brake',
     'front-wheel': 'wheel',
@@ -60,19 +30,9 @@ const componentIcons: Record<
 
 export default function ComponentFormScreen() {
     const router = useRouter();
-
-    const { id, mode } = useLocalSearchParams<{
-        id: string;
-        mode: string;
-    }>();
-
-    const {
-        garage,
-    } = useGarage();
-
-    const component = garage.components.find(
-        (item) => item.id === id,
-    );
+    const { id, mode } = useLocalSearchParams<{ id: string; mode: string }>();
+    const { garage } = useGarage();
+    const component = garage.components.find(item => item.id === id);
 
     if (!component) {
         return (
@@ -80,99 +40,33 @@ export default function ComponentFormScreen() {
                 <AppText variant="h1" accessibilityRole="header">
                     Component not found
                 </AppText>
-
-                <AppButton
-                    title="Go back"
-                    onPress={() => router.back()}
-                />
+                <AppButton title="Go back" onPress={() => router.back()} />
             </Screen>
         );
     }
 
-    return (
-        <ComponentForm
-            key={`${component.id}-${mode}`}
-            component={component}
-            replacing={mode === 'replace'}
-        />
-    );
+    return <ComponentForm key={`${component.id}-${mode}`} component={component} replacing={mode === 'replace'} />;
 }
 
-type ComponentFormProps = {
-    component: BikeComponent;
-    replacing: boolean;
-};
+type ComponentFormProps = { component: BikeComponent; replacing: boolean };
 
-function ComponentForm({
-                           component,
-                           replacing,
-                       }: ComponentFormProps) {
+function ComponentForm({ component, replacing }: ComponentFormProps) {
     const router = useRouter();
     const { locale, direction } = useLocalization();
-
-    const {
-        garage,
-        updateComponent,
-        replaceComponent,
-        isSaving
-    } = useGarage();
-
+    const { garage, updateComponent, replaceComponent, isSaving } = useGarage();
     const totalKm = garage.bicycle.totalMileageKm;
-
-    const [date, setDate] = useState(
-        replacing
-            ? getTodayDate()
-            : component.installedAt ?? '',
-    );
-
-    const [km, setKm] = useState(
-        replacing
-            ? String(totalKm)
-            : component.installedAtKm?.toString() ?? '',
-    );
-
-    const [brand, setBrand] = useState(
-        replacing ? '' : component.brand ?? '',
-    );
-
-    const [model, setModel] = useState(
-        replacing ? '' : component.model ?? '',
-    );
-
-    const [voltage, setVoltage] = useState(
-        replacing
-            ? ''
-            : component.voltage?.toString() ?? '',
-    );
-
-    const [capacity, setCapacity] = useState(
-        replacing
-            ? ''
-            : component.capacityAh?.toString() ?? '',
-    );
-
-    const [notes, setNotes] = useState(
-        replacing ? '' : component.notes ?? '',
-    );
-
-    const [method, setMethod] =
-        useState<InstallationMethod>('self');
-
-    const parseNumber = (value: string) =>
-        Number(value.replace(',', '.'));
-
-    const optionalNumber = (value: string) =>
-        value.trim() === ''
-            ? undefined
-            : parseNumber(value);
-
+    const [date, setDate] = useState(replacing ? getTodayDate() : (component.installedAt ?? ''));
+    const [km, setKm] = useState(replacing ? String(totalKm) : (component.installedAtKm?.toString() ?? ''));
+    const [brand, setBrand] = useState(replacing ? '' : (component.brand ?? ''));
+    const [model, setModel] = useState(replacing ? '' : (component.model ?? ''));
+    const [voltage, setVoltage] = useState(replacing ? '' : (component.voltage?.toString() ?? ''));
+    const [capacity, setCapacity] = useState(replacing ? '' : (component.capacityAh?.toString() ?? ''));
+    const [notes, setNotes] = useState(replacing ? '' : (component.notes ?? ''));
+    const [method, setMethod] = useState<InstallationMethod>('self');
+    const parseNumber = (value: string) => Number(value.replace(',', '.'));
+    const optionalNumber = (value: string) => (value.trim() === '' ? undefined : parseNumber(value));
     const validPositiveNumber = (value: string) =>
-        value.trim() === '' ||
-        (
-            Number.isFinite(parseNumber(value)) &&
-            parseNumber(value) > 0
-        );
-
+        value.trim() === '' || (Number.isFinite(parseNumber(value)) && parseNumber(value) > 0);
     const handleSave = async () => {
         if (isSaving) {
             return;
@@ -183,113 +77,60 @@ function ComponentForm({
 
         if (
             (replacing || installationDate !== '') &&
-            (
-                !isValidDate(installationDate) ||
-                installationDate > getTodayDate()
-            )
+            (!isValidDate(installationDate) || installationDate > getTodayDate())
         ) {
-            Alert.alert(
-                'Invalid date',
-                'Enter a valid installation date in YYYY-MM-DD format.',
-            );
-
+            Alert.alert('Invalid date', 'Enter a valid installation date in YYYY-MM-DD format.');
             return;
         }
 
         if (
             (replacing || km.trim() !== '') &&
-            (
-                km.trim() === '' ||
-                !Number.isFinite(installationKm) ||
-                installationKm < 0 ||
-                installationKm > totalKm
-            )
+            (km.trim() === '' || !Number.isFinite(installationKm) || installationKm < 0 || installationKm > totalKm)
         ) {
-            Alert.alert(
-                'Invalid distance',
-                'Installation km must be between zero and the current bicycle total.',
-            );
-
+            Alert.alert('Invalid distance', 'Installation km must be between zero and the current bicycle total.');
             return;
         }
 
         if (
             replacing &&
-            (
-                (
-                    component.installedAt !== null &&
-                    installationDate < component.installedAt
-                ) ||
-                (
-                    component.installedAtKm !== null &&
-                    installationKm < component.installedAtKm
-                )
-            )
+            ((component.installedAt !== null && installationDate < component.installedAt) ||
+                (component.installedAtKm !== null && installationKm < component.installedAtKm))
         ) {
-            Alert.alert(
-                'Invalid replacement',
-                'The replacement cannot precede the current component installation.',
-            );
-
+            Alert.alert('Invalid replacement', 'The replacement cannot precede the current component installation.');
             return;
         }
 
-        if (
-            !validPositiveNumber(voltage) ||
-            !validPositiveNumber(capacity)
-        ) {
-            Alert.alert(
-                'Invalid specification',
-                'Specifications must be positive numbers.',
-            );
-
+        if (!validPositiveNumber(voltage) || !validPositiveNumber(capacity)) {
+            Alert.alert('Invalid specification', 'Specifications must be positive numbers.');
             return;
         }
 
         const updatedComponent: BikeComponent = {
             id: component.id,
             name: component.name,
-
             installedAt: installationDate || null,
-
-            installedAtKm:
-                km.trim() === ''
-                    ? null
-                    : installationKm,
-
+            installedAtKm: km.trim() === '' ? null : installationKm,
             brand: brand.trim() || undefined,
             model: model.trim() || undefined,
             notes: notes.trim() || undefined,
-
-            voltage:
-                component.id === 'battery'
-                    ? optionalNumber(voltage)
-                    : undefined,
-
-            capacityAh:
-                component.id === 'battery'
-                    ? optionalNumber(capacity)
-                    : undefined
+            voltage: component.id === 'battery' ? optionalNumber(voltage) : undefined,
+            capacityAh: component.id === 'battery' ? optionalNumber(capacity) : undefined,
         };
-
         const saved = replacing
             ? await replaceComponent({
-                component: updatedComponent,
-                replacedAt: installationDate,
-                replacedAtKm: installationKm,
-                method,
-                notes: notes.trim() || undefined,
-            })
+                  component: updatedComponent,
+                  replacedAt: installationDate,
+                  replacedAtKm: installationKm,
+                  method,
+                  notes: notes.trim() || undefined,
+              })
             : await updateComponent(updatedComponent);
 
         if (!saved) {
             Alert.alert(
                 'Unable to save',
-                replacing
-                    ? 'The replacement could not be saved.'
-                    : 'The component could not be updated.',
+                replacing ? 'The replacement could not be saved.' : 'The component could not be updated.',
             );
-
             return;
         }
 
@@ -300,11 +141,7 @@ function ComponentForm({
         <Screen
             footer={
                 <AppButton
-                    title={
-                        isSaving
-                            ? 'Saving...'
-                            : 'Save Changes'
-                    }
+                    title={isSaving ? 'Saving...' : 'Save Changes'}
                     icon="check"
                     segmented
                     loading={isSaving}
@@ -314,11 +151,7 @@ function ComponentForm({
             }
         >
             <ScreenHeader
-                title={
-                    replacing
-                        ? 'Record replacement'
-                        : 'Edit component'
-                }
+                title={replacing ? 'Record replacement' : 'Edit component'}
                 variant="secondary"
                 onBack={() => {
                     if (!isSaving) {
@@ -326,44 +159,21 @@ function ComponentForm({
                     }
                 }}
             />
-
             {/* Component overview */}
-
-            <Card
-                style={[
-                    styles.overview,
-                    { direction },
-                ]}
-            >
+            <Card style={[styles.overview, { direction }]}>
                 <View style={styles.componentIcon}>
-                    <AppIcon
-                        name={componentIcons[component.id]}
-                        size="xxl"
-                        color={colors.primary}
-                    />
+                    <AppIcon name={componentIcons[component.id]} size="xxl" color={colors.primary} />
                 </View>
-
                 <View style={styles.overviewDetails}>
-                    <AppText style={styles.componentName}>
-                        {component.name}
-                    </AppText>
-
-                    <AppText
-                        color={colors.textSecondary}
-                        style={styles.componentCaption}
-                    >
-                        {replacing
-                            ? 'Component to replace'
-                            : 'Component details'}
+                    <AppText style={styles.componentName}>{component.name}</AppText>
+                    <AppText color={colors.textSecondary} style={styles.componentCaption}>
+                        {replacing ? 'Component to replace' : 'Component details'}
                     </AppText>
                 </View>
             </Card>
-
             {/* Installation */}
-
             <View style={styles.section}>
                 <SectionHeader title="Installation" />
-
                 <Card style={styles.form}>
                     <DateField
                         label="Installation date"
@@ -374,19 +184,12 @@ function ComponentForm({
                         maximumDate={new Date()}
                         minimumDate={
                             replacing && component.installedAt
-                                ? new Date(
-                                    `${component.installedAt}T00:00:00`,
-                                )
+                                ? new Date(`${component.installedAt}T00:00:00`)
                                 : undefined
                         }
                         clearable={!replacing}
-                        hint={
-                            replacing
-                                ? 'Date the new component was installed.'
-                                : 'Leave empty if unknown.'
-                        }
+                        hint={replacing ? 'Date the new component was installed.' : 'Leave empty if unknown.'}
                     />
-
                     <FormField
                         editable={!isSaving}
                         label="Total km at installation"
@@ -397,24 +200,13 @@ function ComponentForm({
                         keyboardType="decimal-pad"
                         placeholder="0"
                         suffix="km"
-                        hint={
-                            `Current total: ${
-                                totalKm.toLocaleString(
-                                    locale === 'he'
-                                        ? 'he-IL'
-                                        : 'en-US',
-                                )
-                            } km`
-                        }
+                        hint={`Current total: ${totalKm.toLocaleString(locale === 'he' ? 'he-IL' : 'en-US')} km`}
                     />
                 </Card>
             </View>
-
             {/* Specifications */}
-
             <View style={styles.section}>
                 <SectionHeader title="Specifications" />
-
                 <Card style={styles.form}>
                     <FormField
                         editable={!isSaving}
@@ -424,7 +216,6 @@ function ComponentForm({
                         onChangeText={setBrand}
                         placeholder="Enter brand"
                     />
-
                     <FormField
                         editable={!isSaving}
                         label="Model"
@@ -433,7 +224,6 @@ function ComponentForm({
                         onChangeText={setModel}
                         placeholder="Enter model"
                     />
-
                     {component.id === 'battery' && (
                         <>
                             <SelectField
@@ -443,19 +233,10 @@ function ComponentForm({
                                 onChange={setVoltage}
                                 placeholder="Not specified"
                                 options={[
-                                    {
-                                        label: 'Not specified',
-                                        value: '',
-                                    },
-                                    ...BATTERY_VOLTAGES.map(
-                                        (value) => ({
-                                            label: `${value} V`,
-                                            value: String(value),
-                                        }),
-                                    ),
+                                    { label: 'Not specified', value: '' },
+                                    ...BATTERY_VOLTAGES.map(value => ({ label: `${value} V`, value: String(value) })),
                                 ]}
                             />
-
                             <SelectField
                                 label="Battery capacity"
                                 optional
@@ -463,31 +244,21 @@ function ComponentForm({
                                 onChange={setCapacity}
                                 placeholder="Not specified"
                                 options={[
-                                    {
-                                        label: 'Not specified',
-                                        value: '',
-                                    },
-                                    ...BATTERY_CAPACITIES.map(
-                                        (value) => ({
-                                            label: `${value} Ah`,
-                                            value: String(value),
-                                        }),
-                                    ),
+                                    { label: 'Not specified', value: '' },
+                                    ...BATTERY_CAPACITIES.map(value => ({
+                                        label: `${value} Ah`,
+                                        value: String(value),
+                                    })),
                                 ]}
                             />
                         </>
                     )}
                 </Card>
             </View>
-
             {/* Replacement details */}
-
             {replacing && (
                 <View style={styles.section}>
-                    <SectionHeader
-                        title="Replacement details"
-                    />
-
+                    <SectionHeader title="Replacement details" />
                     <Card>
                         <ServiceProviderField
                             label="Installed by"
@@ -499,12 +270,9 @@ function ComponentForm({
                     </Card>
                 </View>
             )}
-
             {/* Notes */}
-
             <View style={styles.section}>
                 <SectionHeader title="Notes" />
-
                 <Card>
                     <FormField
                         editable={!isSaving}
@@ -517,29 +285,13 @@ function ComponentForm({
                     />
                 </Card>
             </View>
-
             {/* Replacement information */}
-
             {replacing && (
-                <View
-                    style={[
-                        styles.notice,
-                        { direction },
-                    ]}
-                >
-                    <AppIcon
-                        name="info"
-                        size={24}
-                        color={colors.textSecondary}
-                    />
-
-                    <AppText
-                        color={colors.textSecondary}
-                        style={styles.noticeText}
-                    >
-                        The previous component will be saved
-                        in your replacement history.
-                        Your bicycle's total km will not change.
+                <View style={[styles.notice, { direction }]}>
+                    <AppIcon name="info" size={24} color={colors.textSecondary} />
+                    <AppText color={colors.textSecondary} style={styles.noticeText}>
+                        The previous component will be saved in your replacement history. Your bicycle's total km will
+                        not change.
                     </AppText>
                 </View>
             )}
@@ -548,56 +300,22 @@ function ComponentForm({
 }
 
 const styles = StyleSheet.create({
-    overview: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: spacing.md,
-    },
-
+    overview: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
     componentIcon: {
         width: 60,
         height: 60,
         flexShrink: 0,
-
         backgroundColor: colors.primaryMuted,
         borderRadius: radius.md,
-
         alignItems: 'center',
         justifyContent: 'center',
     },
-
-    overviewDetails: {
-        flex: 1,
-        minWidth: 0,
-        gap: spacing.xsPlus,
-    },
-
-    componentName: {
-        ...typography.cardTitle,
-        includeFontPadding: false,
-    },
-
-    componentCaption: {
-        fontSize: 12,
-        lineHeight: 16,
-        includeFontPadding: false,
-    },
-
-    section: {
-        gap: spacing.md,
-    },
-
-    form: {
-        gap: spacing.lg,
-    },
-
-    notice: {
-        flexDirection: 'row',
-        alignItems: 'flex-start',
-        gap: spacing.smPlus,
-        paddingHorizontal: spacing.xxs,
-    },
-
+    overviewDetails: { flex: 1, minWidth: 0, gap: spacing.xsPlus },
+    componentName: { ...typography.cardTitle, includeFontPadding: false },
+    componentCaption: { fontSize: 12, lineHeight: 16, includeFontPadding: false },
+    section: { gap: spacing.md },
+    form: { gap: spacing.lg },
+    notice: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.smPlus, paddingHorizontal: spacing.xxs },
     noticeText: {
         flex: 1,
         fontSize: typography.captionCompact.fontSize,

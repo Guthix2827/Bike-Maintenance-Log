@@ -1,16 +1,8 @@
-type FieldAccessibilityOptions = {
-    required?: boolean;
-    optional?: boolean;
-    unit?: string;
-};
+type FieldAccessibilityOptions = { required?: boolean; optional?: boolean; unit?: string };
 
 export function getFieldAccessibilityLabel(
     label: string,
-    {
-        required = false,
-        optional = false,
-        unit,
-    }: FieldAccessibilityOptions = {},
+    { required = false, optional = false, unit }: FieldAccessibilityOptions = {},
 ): string {
     const parts = [label];
 

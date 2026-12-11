@@ -1,46 +1,27 @@
 import { Fragment } from 'react';
-
-import {
-    View,
-    StyleSheet,
-} from 'react-native';
-
+import { View, StyleSheet } from 'react-native';
 import { AppText } from '@/components/ui/AppText';
 import { AppIcon } from '@/components/ui/AppIcon';
 import { Card } from '@/components/ui/Card';
 import { Divider } from '@/components/ui/Divider';
-
-import {
-    typography,
-    colors,
-    spacing,
-    radius,
-} from '@/theme';
+import { typography, colors, spacing, radius } from '@/theme';
 
 const features = [
     {
         icon: 'settings',
         title: 'Manage Components',
-        description:
-            'Track component installations, replacements and mileage history.',
+        description: 'Track component installations, replacements and mileage history.',
     },
     {
         icon: 'maintenance',
         title: 'Stay on top of maintenance',
-        description:
-            'Get distance-based inspection reminders.',
+        description: 'Get distance-based inspection reminders.',
     },
-    {
-        icon: 'calculator',
-        title: 'Track your expenses',
-        description:
-            'Keep your financial records organized.',
-    },
+    { icon: 'calculator', title: 'Track your expenses', description: 'Keep your financial records organized.' },
     {
         icon: 'mobile',
         title: 'Offline-first',
-        description:
-            'Designed to work without an account or internet connection.',
+        description: 'Designed to work without an account or internet connection.',
     },
 ] as const;
 
@@ -48,46 +29,24 @@ export function WelcomeStep() {
     return (
         <>
             <View style={styles.hero}>
-                <AppText
-                    color={colors.textSecondary}
-                    style={styles.welcome}
-                >
+                <AppText color={colors.textSecondary} style={styles.welcome}>
                     Welcome to
                 </AppText>
-
-                <AppText
-                    variant="h1"
-                    accessibilityRole="header"
-                    color={colors.textStrong}
-                    style={styles.title}
-                >
+                <AppText variant="h1" accessibilityRole="header" color={colors.textStrong} style={styles.title}>
                     Bike Maintenance Log
                 </AppText>
             </View>
-
             <Card>
                 {features.map((feature, index) => (
                     <Fragment key={feature.icon}>
                         {index > 0 && <Divider />}
-
                         <View style={styles.feature}>
                             <View style={styles.featureIcon}>
-                                <AppIcon
-                                    name={feature.icon}
-                                    size={34}
-                                    color={colors.primary}
-                                />
+                                <AppIcon name={feature.icon} size={34} color={colors.primary} />
                             </View>
-
                             <View style={styles.details}>
-                                <AppText style={styles.featureTitle}>
-                                    {feature.title}
-                                </AppText>
-
-                                <AppText
-                                    color={colors.textSecondary}
-                                    style={styles.description}
-                                >
+                                <AppText style={styles.featureTitle}>{feature.title}</AppText>
+                                <AppText color={colors.textSecondary} style={styles.description}>
                                     {feature.description}
                                 </AppText>
                             </View>
@@ -100,33 +59,10 @@ export function WelcomeStep() {
 }
 
 const styles = StyleSheet.create({
-    hero: {
-        alignItems: 'center',
-        gap: spacing.sm,
-        paddingTop: spacing.md,
-        paddingBottom: spacing.sm,
-    },
-
-    welcome: {
-        ...typography.bodyMedium,
-        textAlign: 'center',
-    },
-
-    title: {
-        fontSize: 22,
-        lineHeight: 30,
-        fontWeight: '700',
-        textAlign: 'center',
-        letterSpacing: -0.7,
-    },
-
-    feature: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: spacing.md,
-        paddingVertical: spacing.mdPlus,
-    },
-
+    hero: { alignItems: 'center', gap: spacing.sm, paddingTop: spacing.md, paddingBottom: spacing.sm },
+    welcome: { ...typography.bodyMedium, textAlign: 'center' },
+    title: { fontSize: 22, lineHeight: 30, fontWeight: '700', textAlign: 'center', letterSpacing: -0.7 },
+    feature: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingVertical: spacing.mdPlus },
     featureIcon: {
         width: 52,
         height: 52,
@@ -135,17 +71,7 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         justifyContent: 'center',
     },
-
-    details: {
-        flex: 1,
-        gap: spacing.xs,
-    },
-
-    featureTitle: {
-        ...typography.bodySemibold,
-    },
-
-    description: {
-        ...typography.captionCompact,
-    },
+    details: { flex: 1, gap: spacing.xs },
+    featureTitle: { ...typography.bodySemibold },
+    description: { ...typography.captionCompact },
 });
