@@ -8,7 +8,7 @@ import { AppButton } from '@/components/ui/AppButton';
 import type { IconName } from '@/components/ui/iconRegistry';
 
 import { useLocalization } from '@/localization';
-import { colors, spacing } from '@/theme';
+import { typography, colors, spacing } from '@/theme';
 
 type ServiceHistorySummaryProps = {
     total: number;
@@ -148,9 +148,7 @@ const styles = StyleSheet.create({
     },
 
     totalLabel: {
-        fontSize: 14,
-        lineHeight: 20,
-        fontWeight: '500',
+        ...typography.bodyMedium,
         includeFontPadding: false,
     },
 
@@ -172,9 +170,7 @@ const styles = StyleSheet.create({
         flex: 1,
         minWidth: 0,
 
-        fontSize: 14,
-        lineHeight: 20,
-        fontWeight: '500',
+        ...typography.bodyMedium,
         includeFontPadding: false,
     },
 

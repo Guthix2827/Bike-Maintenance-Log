@@ -1,7 +1,7 @@
 import { StyleSheet } from 'react-native';
 
 import { AppText } from './AppText';
-import { colors } from '@/theme';
+import { typography, colors } from '@/theme';
 
 type FieldLabelProps = {
     label: string;
@@ -18,6 +18,9 @@ export function FieldLabel({
         <AppText
             color={colors.text}
             style={styles.label}
+            accessible={false}
+            accessibilityElementsHidden
+            importantForAccessibility="no-hide-descendants"
         >
             {label}
 
@@ -42,9 +45,7 @@ export function FieldLabel({
 
 const styles = StyleSheet.create({
     label: {
-        fontSize: 14,
-        fontWeight: '600',
-        lineHeight: 20,
+        ...typography.bodySemibold,
         includeFontPadding: false,
     },
 

@@ -1,4 +1,9 @@
-import { useState } from 'react';
+import {
+    useEffect,
+    useRef,
+    useState,
+    type ComponentRef,
+} from 'react';
 
 import {
     View,
@@ -6,6 +11,8 @@ import {
     Pressable,
     ScrollView,
     StyleSheet,
+    AccessibilityInfo,
+    Platform,
 } from 'react-native';
 
 import { AppText } from './AppText';
@@ -13,6 +20,9 @@ import { AppIcon } from './AppIcon';
 import { IconButton } from './IconButton';
 import { FieldLabel } from './FieldLabel';
 import { FieldFeedback } from './FieldFeedback';
+import {
+    getFieldAccessibilityLabel,
+} from '@/utils/accessibility';
 
 import {
     colors,
@@ -67,15 +77,55 @@ export function SelectField({
                             }: SelectFieldProps) {
     const [visible, setVisible] = useState(false);
 
+    const fieldRef = useRef<ComponentRef<typeof Pressable>>(null);
+    const dialogTitleRef = useRef<ComponentRef<typeof View>>(null);
+    const restoreFocusPending = useRef(false);
+
     const { direction } = useLocalization();
 
     const selected = options.find(
         (option) => option.value === value,
     );
 
+    function focusDialogTitle() {
+        if (dialogTitleRef.current) {
+            AccessibilityInfo.sendAccessibilityEvent(
+                dialogTitleRef.current,
+                'focus',
+            );
+        }
+    }
+
+    function restoreFieldFocus() {
+        if (fieldRef.current) {
+            AccessibilityInfo.sendAccessibilityEvent(
+                fieldRef.current,
+                'focus',
+            );
+        }
+    }
+
     function close() {
+        restoreFocusPending.current = true;
         setVisible(false);
     }
+
+    useEffect(() => {
+        if (
+            visible ||
+            !restoreFocusPending.current ||
+            Platform.OS === 'ios'
+        ) {
+            return;
+        }
+
+        const timeout = setTimeout(() => {
+            restoreFocusPending.current = false;
+            restoreFieldFocus();
+        }, 350);
+
+        return () => clearTimeout(timeout);
+    }, [visible]);
 
     function handleSelect(value: string) {
         onChange(value);
@@ -98,13 +148,23 @@ export function SelectField({
             )}
 
             <Pressable
+                ref={fieldRef}
                 disabled={disabled}
                 onPress={() => setVisible(true)}
 
                 accessibilityRole="button"
-                accessibilityLabel={`${accessibilityLabel ?? label}: ${
-                    selected?.label ?? placeholder
-                }`}
+                accessibilityLabel={
+                    getFieldAccessibilityLabel(
+                        accessibilityLabel ?? label,
+                        {
+                            required,
+                            optional,
+                        },
+                    )
+                }
+                accessibilityValue={{
+                    text: selected?.label ?? placeholder,
+                }}
                 accessibilityHint={error ?? hint}
                 accessibilityState={{
                     expanded: visible,
@@ -157,6 +217,13 @@ export function SelectField({
                 transparent
                 animationType="fade"
                 onRequestClose={close}
+                onShow={focusDialogTitle}
+                onDismiss={() => {
+                    if (Platform.OS === 'ios') {
+                        restoreFocusPending.current = false;
+                        restoreFieldFocus();
+                    }
+                }}
             >
                 <View
                     style={[
@@ -168,19 +235,31 @@ export function SelectField({
                         style={StyleSheet.absoluteFill}
                         onPress={close}
                         accessible={false}
-                        importantForAccessibility="no"
+                        accessibilityElementsHidden
+                        importantForAccessibility="no-hide-descendants"
                     />
 
                     <View
                         style={styles.dialog}
                         accessibilityViewIsModal
+                        onAccessibilityEscape={close}
                     >
-                        <View style={styles.header}>
-                            <AppText
-                                variant="h2"
-                                style={styles.flex}
-                            >
-                                {label || accessibilityLabel || 'Select an option'}
+
+                        <View
+                            ref={dialogTitleRef}
+                            style={styles.flex}
+                            accessible
+                            accessibilityRole="header"
+                            accessibilityLabel={
+                                label ||
+                                accessibilityLabel ||
+                                'Select an option'
+                            }
+                        >
+                            <AppText variant="h2">
+                                {label ||
+                                    accessibilityLabel ||
+                                    'Select an option'}
                             </AppText>
 
                             <IconButton
@@ -278,7 +357,7 @@ const styles = StyleSheet.create({
 
         padding: spacing.xl,
 
-        backgroundColor: 'rgba(0, 0, 0, 0.40)',
+        backgroundColor: colors.modalBackdrop,
     },
 
     dialog: {

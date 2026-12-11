@@ -16,6 +16,7 @@ import type {
 import { useLocalization } from '@/localization';
 
 import {
+    typography,
     colors,
     spacing,
     radius,
@@ -114,11 +115,18 @@ export function SettingsRow({
                 compact && styles.compactRow,
             ]}
             onPress={onPress}
-            accessibilityRole="button"
+            accessibilityRole={
+                external ? 'link' : 'button'
+            }
             accessibilityLabel={
                 description
                     ? `${title}, ${description}`
                     : title
+            }
+            accessibilityHint={
+                external
+                    ? 'Opens an external link'
+                    : undefined
             }
         >
             {content}
@@ -154,15 +162,13 @@ const styles = StyleSheet.create({
     },
 
     title: {
-        fontSize: 14,
-        lineHeight: 20,
-        fontWeight: '500',
+        ...typography.bodyMedium,
         includeFontPadding: false,
     },
 
     description: {
-        fontSize: 12,
-        lineHeight: 18,
+        fontSize: typography.captionCompact.fontSize,
+        lineHeight: typography.captionCompact.lineHeight,
         includeFontPadding: false,
     },
 

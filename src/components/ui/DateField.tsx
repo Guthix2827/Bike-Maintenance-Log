@@ -11,12 +11,17 @@ import DateTimePicker, {
     DateTimePickerAndroid,
 } from '@react-native-community/datetimepicker';
 
+import {
+    getFieldAccessibilityLabel,
+} from '@/utils/accessibility';
+
 import { AppText } from './AppText';
 import { AppIcon } from './AppIcon';
 import { FieldLabel } from './FieldLabel';
 import { FieldFeedback } from './FieldFeedback';
 
 import {
+    typography,
     colors,
     spacing,
     radius,
@@ -153,8 +158,17 @@ export function DateField({
                     onPress={openPicker}
                     accessibilityRole="button"
                     accessibilityLabel={
-                        `${label}: ${displayValue}`
+                        getFieldAccessibilityLabel(
+                            label,
+                            {
+                                required,
+                                optional,
+                            },
+                        )
                     }
+                    accessibilityValue={{
+                        text: displayValue,
+                    }}
                     accessibilityHint={error ?? hint}
                     accessibilityState={{
                         disabled,
@@ -291,8 +305,8 @@ const styles = StyleSheet.create({
 
     value: {
         flex: 1,
-        fontSize: 14,
-        lineHeight: 21,
+        fontSize: typography.input.fontSize,
+        lineHeight: typography.input.lineHeight,
         includeFontPadding: false,
     },
 

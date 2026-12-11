@@ -11,6 +11,7 @@ import { Card } from '@/components/ui/Card';
 import { Divider } from '@/components/ui/Divider';
 
 import {
+    typography,
     colors,
     spacing,
     radius,
@@ -106,9 +107,7 @@ const styles = StyleSheet.create({
     },
 
     welcome: {
-        fontSize: 14,
-        lineHeight: 20,
-        fontWeight: '500',
+        ...typography.bodyMedium,
         textAlign: 'center',
     },
 
@@ -142,14 +141,10 @@ const styles = StyleSheet.create({
     },
 
     featureTitle: {
-        fontSize: 14,
-        lineHeight: 20,
-        fontWeight: '600',
+        ...typography.bodySemibold,
     },
 
     description: {
-        fontSize: 12,
-        lineHeight: 18,
-        fontWeight: '400',
+        ...typography.captionCompact,
     },
 });

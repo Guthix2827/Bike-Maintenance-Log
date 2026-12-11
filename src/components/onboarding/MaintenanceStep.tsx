@@ -13,7 +13,7 @@ import type {
     MaintenanceFormValues,
 } from '@/types/maintenanceForm';
 
-import { colors } from '@/theme';
+import { typography, colors } from '@/theme';
 
 type MaintenanceStepProps = {
     values: MaintenanceFormValues;
@@ -60,16 +60,14 @@ const styles = StyleSheet.create({
     },
 
     title: {
-        fontSize: 24,
-        lineHeight: 32,
-        fontWeight: '700',
+        ...typography.onboardingTitle,
         letterSpacing: -0.7,
         includeFontPadding: false,
     },
 
     description: {
-        fontSize: 13,
-        lineHeight: 21,
+        fontSize: typography.bodySmall.fontSize,
+        lineHeight: typography.bodySmall.lineHeight,
         includeFontPadding: false,
     },
 });

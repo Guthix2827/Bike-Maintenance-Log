@@ -10,6 +10,7 @@ import { AppIcon } from '@/components/ui/AppIcon';
 import { useLocalization } from '@/localization';
 
 import {
+    typography,
     colors,
     spacing,
     radius,
@@ -80,7 +81,12 @@ export function ReportingYearSelector({
                     )}
                 </Pressable>
 
-                <AppText style={styles.year}>
+                <AppText
+                    style={styles.year}
+                    accessible
+                    accessibilityLabel={`Selected reporting year: ${year}`}
+                    accessibilityLiveRegion="polite"
+                >
                     {year}
                 </AppText>
 
@@ -138,9 +144,7 @@ const styles = StyleSheet.create({
 
     label: {
         flexShrink: 1,
-        fontSize: 14,
-        lineHeight: 20,
-        fontWeight: '500',
+        ...typography.bodyMedium,
         includeFontPadding: false,
     },
 
@@ -174,9 +178,7 @@ const styles = StyleSheet.create({
     },
 
     year: {
-        fontSize: 16,
-        lineHeight: 22,
-        fontWeight: '600',
+        ...typography.cardTitle,
         fontVariant: ['tabular-nums'],
         includeFontPadding: false,
     },

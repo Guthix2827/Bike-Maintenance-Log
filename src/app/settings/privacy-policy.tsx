@@ -14,6 +14,7 @@ import { AppText } from '@/components/ui/AppText';
 import { Divider } from '@/components/ui/Divider';
 
 import {
+    typography,
     colors,
     spacing,
 } from '@/theme';
@@ -126,8 +127,8 @@ const styles = StyleSheet.create({
     },
 
     updatedDate: {
-        fontSize: 12,
-        lineHeight: 18,
+        fontSize: typography.captionCompact.fontSize,
+        lineHeight: typography.captionCompact.lineHeight,
         marginTop: spacing.sm,
         marginBottom: spacing.lg,
         includeFontPadding: false,
@@ -139,16 +140,12 @@ const styles = StyleSheet.create({
     },
 
     sectionTitle: {
-        fontSize: 14,
-        lineHeight: 20,
-        fontWeight: '600',
+        ...typography.bodySemibold,
         includeFontPadding: false,
     },
 
     paragraph: {
-        fontSize: 13,
-        lineHeight: 21,
-        fontWeight: '400',
+        ...typography.bodySmall,
         includeFontPadding: false,
     },
 });

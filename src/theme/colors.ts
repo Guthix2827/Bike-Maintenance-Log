@@ -28,10 +28,17 @@ export const colors = {
     border: '#CBD5E1',
     divider: '#E8EEF5',
     dangerBorder: '#FECACA',
+    controlMarker: '#94A3B8',
 
     // Form controls
     inputBackground: '#F8FAFC',
     inputBorder: '#CBD5E1',
+    inputSegmentBackground: '#F1F5F9',
+    selectedSegmentBorder: '#BFDBFE',
+
+    // Modal backdrops
+    modalBackdrop: 'rgba(0, 0, 0, 0.40)',
+    confirmationBackdrop: 'rgba(24, 43, 66, 0.55)',
 
     // Semantic states
     success: '#15803D',

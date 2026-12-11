@@ -15,6 +15,10 @@ import { FieldLabel } from './FieldLabel';
 import { FieldFeedback } from './FieldFeedback';
 
 import {
+    getFieldAccessibilityLabel,
+} from '@/utils/accessibility';
+
+import {
     colors,
     spacing,
     typography,
@@ -58,9 +62,7 @@ export function FormField({
     const { locale, direction } = useLocalization();
 
     const defaultStyle: TextStyle = {
-        ...typography.body,
-        fontSize: 14,
-        lineHeight: 21,
+        ...typography.input,
         includeFontPadding: false,
         color: colors.text,
         textAlign: direction === 'rtl' ? 'right' : 'left',
@@ -112,7 +114,14 @@ export function FormField({
                 <TextInput
                     {...props}
                     accessibilityLabel={
-                        props.accessibilityLabel ?? label
+                        getFieldAccessibilityLabel(
+                            props.accessibilityLabel ?? label,
+                            {
+                                required,
+                                optional,
+                                unit: suffix,
+                            },
+                        )
                     }
                     accessibilityHint={
                         error ??

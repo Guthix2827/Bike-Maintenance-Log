@@ -31,6 +31,7 @@ import {
 } from '@/types/expense';
 
 import {
+    typography,
     colors,
     spacing,
 } from '@/theme';
@@ -149,9 +150,7 @@ const styles = StyleSheet.create({
     },
 
     monthLabel: {
-        fontSize: 13,
-        lineHeight: 18,
-        fontWeight: '500',
+        ...typography.bodySmallMedium,
         includeFontPadding: false,
     },
 

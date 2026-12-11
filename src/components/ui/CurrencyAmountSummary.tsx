@@ -9,6 +9,7 @@ import { AppIcon } from '@/components/ui/AppIcon';
 import { useLocalization } from '@/localization';
 
 import {
+    typography,
     colors,
     spacing,
     radius,
@@ -84,8 +85,8 @@ const styles = StyleSheet.create({
     },
 
     label: {
-        fontSize: 12,
-        lineHeight: 18,
+        fontSize: typography.captionCompact.fontSize,
+        lineHeight: typography.captionCompact.lineHeight,
         includeFontPadding: false,
     },
 

@@ -36,6 +36,7 @@ import {
 } from '@/types/maintenanceForm';
 
 import {
+    typography,
     colors,
     spacing,
     radius,
@@ -295,8 +296,8 @@ const styles = StyleSheet.create({
     },
 
     description: {
-        fontSize: 13,
-        lineHeight: 21,
+        fontSize: typography.bodySmall.fontSize,
+        lineHeight: typography.bodySmall.lineHeight,
         textAlign: 'center',
         includeFontPadding: false,
     },
@@ -332,15 +333,13 @@ const styles = StyleSheet.create({
     },
 
     currencyLabel: {
-        fontSize: 12,
-        lineHeight: 18,
+        fontSize: typography.captionCompact.fontSize,
+        lineHeight: typography.captionCompact.lineHeight,
         includeFontPadding: false,
     },
 
     currencyName: {
-        fontSize: 16,
-        lineHeight: 22,
-        fontWeight: '600',
+        ...typography.cardTitle,
         includeFontPadding: false,
     },
 
@@ -406,9 +405,7 @@ const styles = StyleSheet.create({
 
     summaryLabel: {
         flex: 1,
-        fontSize: 14,
-        lineHeight: 20,
-        fontWeight: '400',
+        ...typography.bodyCompact,
         includeFontPadding: false,
     },
 
@@ -420,16 +417,12 @@ const styles = StyleSheet.create({
     },
 
     value: {
-        fontSize: 14,
-        lineHeight: 20,
-        fontWeight: '500',
+        ...typography.bodyMedium,
         includeFontPadding: false,
     },
 
     unit: {
-        fontSize: 12,
-        lineHeight: 18,
-        fontWeight: '400',
+        ...typography.captionCompact,
         includeFontPadding: false,
     },
 
@@ -445,8 +438,8 @@ const styles = StyleSheet.create({
 
     noticeText: {
         flex: 1,
-        fontSize: 12,
-        lineHeight: 18,
+        fontSize: typography.captionCompact.fontSize,
+        lineHeight: typography.captionCompact.lineHeight,
         includeFontPadding: false,
     },
 });

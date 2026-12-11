@@ -11,10 +11,15 @@ import { isLoaded } from 'expo-font';
 import { AppText } from '@/components/ui/AppText';
 import { useLocalization } from '@/localization';
 import { getFontFamily } from '@/theme/fonts';
+import {
+    getFieldAccessibilityLabel,
+} from '@/utils/accessibility';
 
 import {
+    typography,
     colors,
     radius,
+    layout,
 } from '@/theme';
 
 type NumericUnitFieldProps = {
@@ -61,7 +66,18 @@ export function NumericUnitField({
                 editable={editable}
                 keyboardType="decimal-pad"
                 accessibilityLabel={
-                    accessibilityLabel
+                    getFieldAccessibilityLabel(
+                        accessibilityLabel,
+                        { unit },
+                    )
+                }
+                accessibilityState={{
+                    disabled: !editable,
+                }}
+                accessibilityHint={
+                    invalid
+                        ? 'Invalid value'
+                        : undefined
                 }
                 selectionColor={colors.primary}
                 onFocus={() => setFocused(true)}
@@ -96,7 +112,7 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         flexShrink: 0,
 
-        minHeight: 44,
+        minHeight: layout.minTouchTarget,
         paddingHorizontal: 10,
         gap: 5,
 
@@ -109,13 +125,13 @@ const styles = StyleSheet.create({
     input: {
         flex: 1,
         minWidth: 0,
-        minHeight: 42,
+        minHeight: layout.minTouchTarget,
 
         padding: 0,
 
         color: colors.text,
-        fontSize: 14,
-        lineHeight: 20,
+        fontSize: typography.bodyCompact.fontSize,
+        lineHeight: typography.bodyCompact.lineHeight,
         fontVariant: ['tabular-nums'],
 
         textAlign: 'right',
@@ -124,8 +140,8 @@ const styles = StyleSheet.create({
     },
 
     unit: {
-        fontSize: 12,
-        lineHeight: 18,
+        fontSize: typography.captionCompact.fontSize,
+        lineHeight: typography.captionCompact.lineHeight,
         includeFontPadding: false,
     },
 

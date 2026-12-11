@@ -50,7 +50,7 @@ import {
     type ComponentId, getServiceHistory, getBatteryEnergyWh,
 } from '@/types/garage';
 
-import { colors, spacing, radius } from '@/theme';
+import { typography, colors, spacing, radius } from '@/theme';
 import {ReplacementHistoryCard} from "@/components/garage/ReplacementHistoryCard";
 
 const componentIcons: Record<ComponentId, IconName> = {
@@ -540,9 +540,7 @@ const styles = StyleSheet.create({
     },
 
     componentName: {
-        fontSize: 16,
-        lineHeight: 22,
-        fontWeight: '600',
+        ...typography.cardTitle,
         includeFontPadding: false,
     },
 

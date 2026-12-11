@@ -27,6 +27,7 @@ import {
 import { useLocalization } from '@/localization';
 
 import {
+    typography,
     colors,
     spacing,
     radius,
@@ -181,16 +182,14 @@ const styles = StyleSheet.create({
     },
 
     title: {
-        fontSize: 24,
-        lineHeight: 32,
-        fontWeight: '700',
+        ...typography.onboardingTitle,
         letterSpacing: -0.7,
         includeFontPadding: false,
     },
 
     description: {
-        fontSize: 13,
-        lineHeight: 21,
+        fontSize: typography.bodySmall.fontSize,
+        lineHeight: typography.bodySmall.lineHeight,
         includeFontPadding: false,
     },
 
@@ -205,8 +204,8 @@ const styles = StyleSheet.create({
     },
 
     previewLabel: {
-        fontSize: 12,
-        lineHeight: 18,
+        fontSize: typography.captionCompact.fontSize,
+        lineHeight: typography.captionCompact.lineHeight,
         textAlign: 'center',
         includeFontPadding: false,
     },

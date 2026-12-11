@@ -12,7 +12,7 @@ import type {
 
 import { useLocalization } from '@/localization';
 
-import { colors, radius, spacing } from '@/theme';
+import { colors, radius, spacing, shadows } from '@/theme';
 
 type ServiceActionButtonProps = {
     title: string;
@@ -76,8 +76,7 @@ const styles = StyleSheet.create({
         borderColor: colors.primaryTrack,
         borderRadius: radius.md,
 
-        boxShadow:
-            '0px 2px 4px rgba(24, 43, 66, 0.08)',
+        ...shadows.subtle,
     },
 
     label: {

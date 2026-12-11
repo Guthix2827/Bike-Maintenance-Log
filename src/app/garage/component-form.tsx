@@ -45,7 +45,7 @@ import {
     type InstallationMethod,
 } from '@/types/garage';
 
-import { colors, spacing, radius } from '@/theme';
+import { typography, colors, spacing, radius } from '@/theme';
 
 const componentIcons: Record<
     BikeComponent['id'],
@@ -576,9 +576,7 @@ const styles = StyleSheet.create({
     },
 
     componentName: {
-        fontSize: 16,
-        lineHeight: 22,
-        fontWeight: '600',
+        ...typography.cardTitle,
         includeFontPadding: false,
     },
 
@@ -605,8 +603,8 @@ const styles = StyleSheet.create({
 
     noticeText: {
         flex: 1,
-        fontSize: 12,
-        lineHeight: 18,
+        fontSize: typography.captionCompact.fontSize,
+        lineHeight: typography.captionCompact.lineHeight,
         includeFontPadding: false,
     },
 });

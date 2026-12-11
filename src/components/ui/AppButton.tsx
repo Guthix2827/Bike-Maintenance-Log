@@ -13,6 +13,7 @@ import { AppIcon } from './AppIcon';
 import type { IconName } from './iconRegistry';
 
 import {
+    typography,
     colors,
     spacing,
     radius,
@@ -181,9 +182,7 @@ const styles = StyleSheet.create({
     },
 
     destructiveLabel: {
-        fontSize: 14,
-        lineHeight: 20,
-        fontWeight: '500',
+        ...typography.bodyMedium,
     },
 
     content: {

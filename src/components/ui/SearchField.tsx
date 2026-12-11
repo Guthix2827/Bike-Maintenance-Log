@@ -16,6 +16,7 @@ import { useLocalization } from '@/localization';
 import { getFontFamily } from '@/theme/fonts';
 
 import {
+    typography,
     colors,
     spacing,
     radius,
@@ -138,8 +139,8 @@ const styles = StyleSheet.create({
         paddingHorizontal: 0,
 
         color: colors.text,
-        fontSize: 14,
-        lineHeight: 20,
+        fontSize: typography.bodyCompact.fontSize,
+        lineHeight: typography.bodyCompact.lineHeight,
         includeFontPadding: false,
     },
 

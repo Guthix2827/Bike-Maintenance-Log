@@ -39,7 +39,7 @@ import {
     type InstallationMethod,
 } from '@/types/garage';
 
-import { colors, spacing } from '@/theme';
+import { typography, colors, spacing } from '@/theme';
 
 type FormServiceType =
     | ServiceType
@@ -399,8 +399,8 @@ const styles = StyleSheet.create({
 
     noticeText: {
         flex: 1,
-        fontSize: 12,
-        lineHeight: 18,
+        fontSize: typography.captionCompact.fontSize,
+        lineHeight: typography.captionCompact.lineHeight,
         includeFontPadding: false,
     },
 });

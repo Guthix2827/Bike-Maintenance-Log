@@ -42,6 +42,7 @@ import {
 } from '@/reports/services/annualExpenseReportService';
 
 import {
+    typography,
     colors,
     spacing,
     radius,
@@ -350,8 +351,8 @@ const styles = StyleSheet.create({
     },
 
     reportSubtitle: {
-        fontSize: 12,
-        lineHeight: 18,
+        fontSize: typography.captionCompact.fontSize,
+        lineHeight: typography.captionCompact.lineHeight,
         includeFontPadding: false,
     },
 
@@ -362,9 +363,7 @@ const styles = StyleSheet.create({
     },
 
     contentsTitle: {
-        fontSize: 14,
-        lineHeight: 20,
-        fontWeight: '500',
+        ...typography.bodyMedium,
         includeFontPadding: false,
     },
 
@@ -400,8 +399,8 @@ const styles = StyleSheet.create({
 
     privacyText: {
         flex: 1,
-        fontSize: 12,
-        lineHeight: 18,
+        fontSize: typography.captionCompact.fontSize,
+        lineHeight: typography.captionCompact.lineHeight,
         includeFontPadding: false,
     },
 });

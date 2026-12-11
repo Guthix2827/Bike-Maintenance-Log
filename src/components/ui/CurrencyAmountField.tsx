@@ -6,6 +6,10 @@ import {
     StyleSheet,
 } from 'react-native';
 
+import {
+    getFieldAccessibilityLabel,
+} from '@/utils/accessibility';
+
 import { isLoaded } from 'expo-font';
 
 import { AppText } from '@/components/ui/AppText';
@@ -15,6 +19,7 @@ import { useLocalization } from '@/localization';
 import { getFontFamily } from '@/theme/fonts';
 
 import {
+    typography,
     colors,
     spacing,
     radius,
@@ -93,8 +98,17 @@ export function CurrencyAmountField({
                     placeholderTextColor={colors.textMuted}
                     selectionColor={colors.primary}
                     accessibilityLabel={
-                        `${label} (${currencyCode})`
+                        getFieldAccessibilityLabel(
+                            label,
+                            {
+                                required,
+                                unit: currencyCode,
+                            },
+                        )
                     }
+                    accessibilityState={{
+                        disabled: !editable,
+                    }}
                     onFocus={() => setFocused(true)}
                     onBlur={() => setFocused(false)}
                     style={[
@@ -171,9 +185,7 @@ const styles = StyleSheet.create({
     },
 
     currencyCode: {
-        fontSize: 12,
-        lineHeight: 18,
-        fontWeight: '400',
+        ...typography.captionCompact,
         includeFontPadding: false,
     },
 

@@ -23,6 +23,7 @@ import {
 } from '@/config/application';
 
 import {
+    typography,
     colors,
     spacing,
 } from '@/theme';
@@ -135,14 +136,14 @@ const styles = StyleSheet.create({
     },
 
     version: {
-        fontSize: 12,
-        lineHeight: 18,
+        fontSize: typography.captionCompact.fontSize,
+        lineHeight: typography.captionCompact.lineHeight,
         includeFontPadding: false,
     },
 
     description: {
-        fontSize: 13,
-        lineHeight: 21,
+        fontSize: typography.bodySmall.fontSize,
+        lineHeight: typography.bodySmall.lineHeight,
         includeFontPadding: false,
     },
 

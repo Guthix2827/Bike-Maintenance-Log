@@ -48,6 +48,12 @@ export function MaintenanceReminderRow({
     const description =
         getMaintenanceDescription(reminder);
 
+    const progressDescription =
+        reminder.progress !== null &&
+        Number.isFinite(reminder.progress)
+            ? `${Math.round(reminder.progress)}% of maintenance interval`
+            : null;
+
     const iconColor =
         appearance?.foreground ??
         colors.textSecondary;
@@ -68,8 +74,13 @@ export function MaintenanceReminderRow({
             onPress={onPress}
             accessibilityRole="button"
             accessibilityLabel={
-                `${reminder.name}, ${description}`
+                [
+                    reminder.name,
+                    description,
+                    progressDescription,
+                ].filter(Boolean).join(', ')
             }
+            accessibilityHint="Opens maintenance details"
             style={({ pressed }) => [
                 styles.container,
                 { direction },

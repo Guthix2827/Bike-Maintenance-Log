@@ -11,7 +11,7 @@ import type {
 
 import { useLocalization } from '@/localization';
 
-import { colors, spacing, radius } from '@/theme';
+import { typography, colors, spacing, radius } from '@/theme';
 
 type HistoryRecordRow = {
     label: string;
@@ -53,7 +53,10 @@ export function HistoryRecordCard({
                 </View>
 
                 <View style={styles.headerDetails}>
-                    <AppText style={styles.title}>
+                    <AppText
+                        style={styles.title}
+                        accessibilityRole="header"
+                    >
                         {title}
                     </AppText>
 
@@ -72,6 +75,10 @@ export function HistoryRecordCard({
                 {rows.map((row) => (
                     <View
                         key={row.label}
+                        accessible
+                        accessibilityLabel={
+                            `${row.label}: ${row.value}`
+                        }
                         style={[
                             styles.row,
                             { direction },
@@ -162,15 +169,13 @@ const styles = StyleSheet.create({
     },
 
     title: {
-        fontSize: 14,
-        lineHeight: 20,
-        fontWeight: '500',
+        ...typography.bodyMedium,
         includeFontPadding: false,
     },
 
     smallText: {
-        fontSize: 12,
-        lineHeight: 18,
+        fontSize: typography.captionCompact.fontSize,
+        lineHeight: typography.captionCompact.lineHeight,
         includeFontPadding: false,
     },
 

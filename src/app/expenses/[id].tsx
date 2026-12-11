@@ -39,6 +39,7 @@ import {
 import { formatDate } from '@/types/garage';
 
 import {
+    typography,
     colors,
     spacing,
     radius,
@@ -324,15 +325,13 @@ const styles = StyleSheet.create({
     },
 
     heroTitle: {
-        fontSize: 16,
-        lineHeight: 22,
-        fontWeight: '600',
+        ...typography.cardTitle,
         includeFontPadding: false,
     },
 
     heroCategory: {
-        fontSize: 12,
-        lineHeight: 18,
+        fontSize: typography.captionCompact.fontSize,
+        lineHeight: typography.captionCompact.lineHeight,
         includeFontPadding: false,
     },
 
@@ -345,8 +344,8 @@ const styles = StyleSheet.create({
     },
 
     notes: {
-        fontSize: 13,
-        lineHeight: 21,
+        fontSize: typography.bodySmall.fontSize,
+        lineHeight: typography.bodySmall.lineHeight,
         includeFontPadding: false,
     },
 

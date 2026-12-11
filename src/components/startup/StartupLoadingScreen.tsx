@@ -17,6 +17,7 @@ import {
 import { AppText } from '@/components/ui/AppText';
 
 import {
+    typography,
     colors,
     radius,
     spacing,
@@ -126,8 +127,8 @@ const styles = StyleSheet.create({
     },
 
     description: {
-        fontSize: 12,
-        lineHeight: 18,
+        fontSize: typography.captionCompact.fontSize,
+        lineHeight: typography.captionCompact.lineHeight,
         textAlign: 'center',
         includeFontPadding: false,
     },

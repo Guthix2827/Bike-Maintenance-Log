@@ -1,4 +1,8 @@
+import { useEffect } from 'react';
+
 import {
+    AccessibilityInfo,
+    Platform,
     View,
     StyleSheet,
 } from 'react-native';
@@ -16,16 +20,25 @@ type FieldFeedbackProps = {
     hint?: string;
 };
 
-export function FieldFeedback({
-                                  error,
-                                  hint,
-                              }: FieldFeedbackProps) {
+export function FieldFeedback({error, hint}: FieldFeedbackProps) {
+    useEffect(() => {
+        if (Platform.OS !== 'ios' || !error) {
+            return;
+        }
+
+        const timeout = setTimeout(() => {
+            AccessibilityInfo.announceForAccessibilityWithOptions(
+                error,
+                { queue: true },
+            );
+        }, 500);
+
+        return () => clearTimeout(timeout);
+    }, [error]);
+
     if (error) {
         return (
-            <View
-                style={styles.error}
-                accessibilityLiveRegion="polite"
-            >
+            <View style={styles.error}>
                 <AppIcon
                     name="error"
                     size="sm"
@@ -36,6 +49,7 @@ export function FieldFeedback({
                     variant="caption"
                     color={colors.danger}
                     style={styles.message}
+                    accessibilityLiveRegion="polite"
                 >
                     {error}
                 </AppText>

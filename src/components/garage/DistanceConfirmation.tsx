@@ -10,7 +10,9 @@ import { AppButton } from '@/components/ui/AppButton';
 import { Divider } from '@/components/ui/Divider';
 
 import {
+    typography,
     colors,
+    shadows,
     spacing,
     radius,
 } from '@/theme';
@@ -179,7 +181,7 @@ export function DistanceConfirmation({
 const styles = StyleSheet.create({
     overlay: {
         flex: 1,
-        backgroundColor: 'rgba(24, 43, 66, 0.55)',
+        backgroundColor: colors.confirmationBackdrop,
         justifyContent: 'center',
         paddingHorizontal: 22,
         paddingVertical: 24,
@@ -201,13 +203,12 @@ const styles = StyleSheet.create({
         padding: 20,
         gap: spacing.md,
 
-        boxShadow:
-            '0px 8px 24px rgba(0, 0, 0, 0.13)',
+        ...shadows.dialog,
     },
 
     description: {
-        fontSize: 13,
-        lineHeight: 21,
+        fontSize: typography.bodySmall.fontSize,
+        lineHeight: typography.bodySmall.lineHeight,
         includeFontPadding: false,
     },
 

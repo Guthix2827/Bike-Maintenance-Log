@@ -26,6 +26,7 @@ import {
 } from '@/config/licenses';
 
 import {
+    typography,
     colors,
     spacing,
     radius,
@@ -250,8 +251,8 @@ const styles = StyleSheet.create({
     },
 
     packageCount: {
-        fontSize: 12,
-        lineHeight: 18,
+        fontSize: typography.captionCompact.fontSize,
+        lineHeight: typography.captionCompact.lineHeight,
         includeFontPadding: false,
     },
 
@@ -294,9 +295,7 @@ const styles = StyleSheet.create({
     },
 
     emptyTitle: {
-        fontSize: 16,
-        lineHeight: 22,
-        fontWeight: '600',
+        ...typography.cardTitle,
         textAlign: 'center',
         includeFontPadding: false,
     },

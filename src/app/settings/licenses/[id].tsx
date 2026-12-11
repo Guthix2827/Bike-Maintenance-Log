@@ -24,6 +24,7 @@ import { getLicenseById } from '@/config/licenses';
 import { useLocalization } from '@/localization';
 
 import {
+    typography,
     colors,
     spacing,
     radius,
@@ -269,15 +270,13 @@ const styles = StyleSheet.create({
     },
 
     packageName: {
-        fontSize: 16,
-        lineHeight: 22,
-        fontWeight: '600',
+        ...typography.cardTitle,
         includeFontPadding: false,
     },
 
     packageSubtitle: {
-        fontSize: 12,
-        lineHeight: 18,
+        fontSize: typography.captionCompact.fontSize,
+        lineHeight: typography.captionCompact.lineHeight,
         includeFontPadding: false,
     },
 
@@ -293,15 +292,15 @@ const styles = StyleSheet.create({
     },
 
     infoLabel: {
-        fontSize: 14,
-        lineHeight: 20,
+        fontSize: typography.bodyCompact.fontSize,
+        lineHeight: typography.bodyCompact.lineHeight,
         includeFontPadding: false,
     },
 
     infoValue: {
         flexShrink: 1,
-        fontSize: 14,
-        lineHeight: 20,
+        fontSize: typography.bodyCompact.fontSize,
+        lineHeight: typography.bodyCompact.lineHeight,
         textAlign: 'auto',
         includeFontPadding: false,
     },
@@ -327,9 +326,7 @@ const styles = StyleSheet.create({
 
     sourceLabel: {
         flex: 1,
-        fontSize: 14,
-        lineHeight: 20,
-        fontWeight: '500',
+        ...typography.bodyMedium,
         includeFontPadding: false,
     },
 
@@ -343,16 +340,12 @@ const styles = StyleSheet.create({
     },
 
     filename: {
-        fontSize: 14,
-        lineHeight: 20,
-        fontWeight: '600',
+        ...typography.bodySemibold,
         includeFontPadding: false,
     },
 
     licenseText: {
-        fontSize: 13,
-        lineHeight: 21,
-        fontWeight: '400',
+        ...typography.bodySmall,
         includeFontPadding: false,
         textAlign: 'left',
         writingDirection: 'auto',
@@ -371,16 +364,14 @@ const styles = StyleSheet.create({
     },
 
     noticeTitle: {
-        fontSize: 14,
-        lineHeight: 20,
-        fontWeight: '600',
+        ...typography.bodySemibold,
         includeFontPadding: false,
     },
 
     noticeText: {
         flexShrink: 1,
-        fontSize: 13,
-        lineHeight: 21,
+        fontSize: typography.bodySmall.fontSize,
+        lineHeight: typography.bodySmall.lineHeight,
         includeFontPadding: false,
     },
 

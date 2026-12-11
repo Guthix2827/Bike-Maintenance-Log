@@ -75,8 +75,13 @@ export function ComponentRow({
             accessibilityLabel={
                 `${component.name}, ` +
                 `Installed: ${installedDate}, ` +
-                `Distance since installation: ${distance}`
+                (
+                    componentKm === null
+                        ? 'Installation mileage unknown'
+                        : `Distance since installation: ${distance}`
+                )
             }
+            accessibilityHint="Opens component details"
             style={({ pressed }) => [
                 styles.row,
                 { direction },

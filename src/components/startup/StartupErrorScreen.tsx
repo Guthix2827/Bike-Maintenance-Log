@@ -16,6 +16,7 @@ import { Card } from '@/components/ui/Card';
 import { useLocalization } from '@/localization';
 
 import {
+    typography,
     colors,
     spacing,
     radius,
@@ -174,9 +175,7 @@ const styles = StyleSheet.create({
     },
 
     noticeTitle: {
-        fontSize: 14,
-        lineHeight: 20,
-        fontWeight: '600',
+        ...typography.bodySemibold,
         includeFontPadding: false,
     },
 

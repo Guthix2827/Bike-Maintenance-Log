@@ -15,7 +15,9 @@ import { AppText } from '@/components/ui/AppText';
 
 import {
     colors,
+    shadows,
     radius,
+    layout,
 } from '@/theme';
 
 import { useLocalization } from '@/localization';
@@ -220,7 +222,11 @@ export function DistanceSlider({
                     min: 0,
                     max: MAX_DISTANCE,
                     now: sliderValue,
-                    text: `${formattedValue} km`,
+                    text:
+                        safeValue > MAX_DISTANCE
+                            ? `Slider maximum: ${MAX_DISTANCE} km. ` +
+                            `Entered distance: ${safeValue} km`
+                            : `${formattedValue} km`,
                 }}
                 accessibilityActions={
                     disabled
@@ -392,7 +398,7 @@ const styles = StyleSheet.create({
     },
 
     touchArea: {
-        height: 48,
+        height: layout.minTouchTarget,
         position: 'relative',
         justifyContent: 'center',
     },
@@ -414,7 +420,7 @@ const styles = StyleSheet.create({
 
     thumb: {
         position: 'absolute',
-        top: 14,
+        top: (layout.minTouchTarget - THUMB_SIZE) / 2,
 
         width: THUMB_SIZE,
         height: THUMB_SIZE,
@@ -422,8 +428,7 @@ const styles = StyleSheet.create({
         borderRadius: THUMB_SIZE / 2,
         backgroundColor: colors.surface,
 
-        boxShadow:
-            '0px 2px 6px rgba(37, 99, 235, 0.33)',
+        ...shadows.sliderThumb,
     },
 
     ticks: {
@@ -443,7 +448,7 @@ const styles = StyleSheet.create({
     tickLine: {
         width: 1,
         height: 5,
-        backgroundColor: '#94A3B8',
+        backgroundColor: colors.controlMarker,
     },
 
     tickText: {

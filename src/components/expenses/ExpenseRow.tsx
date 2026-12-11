@@ -27,6 +27,7 @@ import { formatDate } from '@/types/garage';
 import { useLocalization } from '@/localization';
 
 import {
+    typography,
     colors,
     spacing,
     radius,
@@ -77,8 +78,11 @@ export function ExpenseRow({
             }
             accessibilityRole="button"
             accessibilityLabel={
-                `${expense.description}, ${amount}`
+                `${expense.description}, ` +
+                `${amount}, ${expense.currency}, ` +
+                `${formatDate(expense.date)}`
             }
+            accessibilityHint="Opens expense details"
         >
             <View style={styles.iconContainer}>
                 <AppIcon
@@ -149,9 +153,7 @@ const styles = StyleSheet.create({
     },
 
     description: {
-        fontSize: 13,
-        lineHeight: 18,
-        fontWeight: '500',
+        ...typography.bodySmallMedium,
         includeFontPadding: false,
     },
 
@@ -162,9 +164,7 @@ const styles = StyleSheet.create({
     },
 
     amount: {
-        fontSize: 13,
-        lineHeight: 18,
-        fontWeight: '500',
+        ...typography.bodySmallMedium,
         fontVariant: ['tabular-nums'],
         includeFontPadding: false,
         flexShrink: 1,

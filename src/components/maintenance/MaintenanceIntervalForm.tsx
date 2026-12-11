@@ -39,6 +39,7 @@ import type {
 import { useLocalization } from '@/localization';
 
 import {
+    typography,
     colors,
     spacing,
     radius,
@@ -400,9 +401,7 @@ const styles = StyleSheet.create({
         flex: 1,
         minWidth: 0,
 
-        fontSize: 14,
-        lineHeight: 20,
-        fontWeight: '500',
+        ...typography.bodyMedium,
         includeFontPadding: false,
     },
 
@@ -411,8 +410,8 @@ const styles = StyleSheet.create({
     },
 
     supportingText: {
-        fontSize: 12,
-        lineHeight: 18,
+        fontSize: typography.captionCompact.fontSize,
+        lineHeight: typography.captionCompact.lineHeight,
         includeFontPadding: false,
     },
 
@@ -446,9 +445,7 @@ const styles = StyleSheet.create({
     },
 
     restoreLabel: {
-        fontSize: 14,
-        lineHeight: 20,
-        fontWeight: '500',
+        ...typography.bodyMedium,
         includeFontPadding: false,
     },
 
@@ -461,14 +458,14 @@ const styles = StyleSheet.create({
 
     noticeText: {
         flex: 1,
-        fontSize: 12,
-        lineHeight: 18,
+        fontSize: typography.captionCompact.fontSize,
+        lineHeight: typography.captionCompact.lineHeight,
         includeFontPadding: false,
     },
 
     error: {
-        fontSize: 12,
-        lineHeight: 18,
+        fontSize: typography.captionCompact.fontSize,
+        lineHeight: typography.captionCompact.lineHeight,
         includeFontPadding: false,
     },
 

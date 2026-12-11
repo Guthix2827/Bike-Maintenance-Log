@@ -12,7 +12,9 @@ import type {
 } from '@/types/maintenance';
 
 import {
+    typography,
     colors,
+    shadows,
     spacing,
     radius,
 } from '@/theme';
@@ -378,8 +380,7 @@ const styles = StyleSheet.create({
 
         backgroundColor: colors.surface,
 
-        boxShadow:
-            '0px 2px 5px rgba(24, 43, 66, 0.20)',
+        ...shadows.progressMarker,
     },
 
     scale: {
@@ -407,8 +408,8 @@ const styles = StyleSheet.create({
 
     remainingLabel: {
         flexShrink: 1,
-        fontSize: 12,
-        lineHeight: 18,
+        fontSize: typography.captionCompact.fontSize,
+        lineHeight: typography.captionCompact.lineHeight,
         includeFontPadding: false,
     },
 
@@ -420,9 +421,7 @@ const styles = StyleSheet.create({
     },
 
     unit: {
-        fontSize: 12,
-        lineHeight: 18,
-        fontWeight: '400',
+        ...typography.captionCompact,
     },
 
     unknown: {
@@ -432,8 +431,8 @@ const styles = StyleSheet.create({
     },
 
     smallText: {
-        fontSize: 12,
-        lineHeight: 18,
+        fontSize: typography.captionCompact.fontSize,
+        lineHeight: typography.captionCompact.lineHeight,
         includeFontPadding: false,
     },
 });

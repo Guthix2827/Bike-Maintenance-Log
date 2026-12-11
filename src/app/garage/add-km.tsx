@@ -33,6 +33,7 @@ import { useLocalization } from '@/localization';
 import { getFontFamily } from '@/theme/fonts';
 
 import {
+    typography,
     colors,
     spacing,
     radius,
@@ -417,9 +418,7 @@ const styles = StyleSheet.create({
     },
 
     fieldLabel: {
-        fontSize: 14,
-        lineHeight: 20,
-        fontWeight: '500',
+        ...typography.bodyMedium,
         includeFontPadding: false,
     },
 
@@ -481,9 +480,7 @@ const styles = StyleSheet.create({
 
     totalLabel: {
         flexShrink: 1,
-        fontSize: 14,
-        lineHeight: 20,
-        fontWeight: '500',
+        ...typography.bodyMedium,
     },
 
     note: {
@@ -505,8 +502,8 @@ const styles = StyleSheet.create({
 
     noteText: {
         flex: 1,
-        fontSize: 12,
-        lineHeight: 18,
+        fontSize: typography.captionCompact.fontSize,
+        lineHeight: typography.captionCompact.lineHeight,
         includeFontPadding: false,
     },
 });

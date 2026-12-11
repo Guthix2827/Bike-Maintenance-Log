@@ -8,6 +8,7 @@ import { AppText } from '@/components/ui/AppText';
 import { useLocalization } from '@/localization';
 
 import {
+    typography,
     colors,
     spacing,
 } from '@/theme';
@@ -61,18 +62,14 @@ const styles = StyleSheet.create({
 
     label: {
         flex: 1,
-        fontSize: 14,
-        lineHeight: 20,
-        fontWeight: '400',
+        ...typography.bodyCompact,
         includeFontPadding: false,
     },
 
     value: {
         flexShrink: 1,
         maxWidth: '60%',
-        fontSize: 14,
-        lineHeight: 20,
-        fontWeight: '400',
+        ...typography.bodyCompact,
         includeFontPadding: false,
     },
 });

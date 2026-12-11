@@ -12,7 +12,7 @@ import type { IconName } from '@/components/ui/iconRegistry';
 import type { InstallationMethod } from '@/types/garage';
 
 import { useLocalization } from '@/localization';
-import { colors, spacing, radius } from '@/theme';
+import { typography, colors, spacing, radius } from '@/theme';
 
 type ServiceProviderFieldProps = {
     value: InstallationMethod;
@@ -157,7 +157,7 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         justifyContent: 'center',
 
-        backgroundColor: '#F1F5F9',
+        backgroundColor: colors.inputSegmentBackground,
 
         borderEndWidth: 1,
         borderEndColor: colors.inputBorder,
@@ -165,7 +165,7 @@ const styles = StyleSheet.create({
 
     selectedSegment: {
         backgroundColor: colors.primaryTrack,
-        borderEndColor: '#BFDBFE',
+        borderEndColor: colors.selectedSegmentBorder,
     },
 
     labelContainer: {
@@ -177,9 +177,7 @@ const styles = StyleSheet.create({
     },
 
     label: {
-        fontSize: 13,
-        lineHeight: 18,
-        fontWeight: '500',
+        ...typography.bodySmallMedium,
         textAlign: 'center',
         includeFontPadding: false,
     },
