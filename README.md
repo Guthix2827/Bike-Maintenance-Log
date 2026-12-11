@@ -64,11 +64,11 @@ Application settings, bicycle records, components, service and replacement histo
 
 Startup applies database migrations, initializes default settings and loads persisted records before rendering the main application. Database initialization failures display a retry screen rather than automatically deleting user data.
 
-Local backup and restore are planned after the UI/UX redesign. Until implemented, clearing application data, uninstalling the application or losing the device may result in permanent data loss. Optional cloud services are a future possibility, not a requirement for core functionality.
+Local backup and restore are planned for Phase 5. Until implemented, clearing application data, uninstalling the application or losing the device may result in permanent data loss. Optional cloud services are a future possibility, not a requirement for core functionality.
 
 ## Current development status
 
-The project is a functional development prototype. Core workflows and local persistence have been implemented; the full application screen redesign has been designed and approved, but its implementation and comprehensive runtime testing remain outstanding before release.
+The project is a functional development prototype. Core workflows and local persistence have been implemented; the approved application screen redesign has been implemented. Accessibility and consistency review, final design-system cleanup and comprehensive runtime testing remain outstanding before release.
 
 Implemented features:
 
@@ -80,7 +80,11 @@ Implemented features:
 - Manual expense creation, editing and deletion with confirmation.
 - Annual A4 PDF expense reports with Android directory selection, saved-file integrity verification and temporary-file cleanup.
 - Four-step onboarding, currency-aware expense formatting and editable maintenance preferences.
-- Reusable form controls, native date selection and optional sticky form footers.
+- Reusable themed form controls, native date selection, shared dialogs and optional sticky form footers.
+- Redesigned light interface with bundled fonts, semantic Phosphor icons and custom tab navigation.
+- Mileage entry with distance selection and confirmation.
+- English LTR and RTL layout foundation; language selection and translation are planned.
+- In-app privacy policy screen with draft policy text.
 - SQLite schema migrations, startup hydration and persistent application records.
 - Transactional Garage and expense mutations with persisted snapshots returned to React Context.
 - Separate development mock database and one-time persistent mock expense seeding after onboarding.
@@ -93,33 +97,35 @@ Android is the current development platform. Annual PDF saving has been demonstr
 
 ## UI/UX design
 
-The Phase 4 visual design milestone is complete. Approved interactive HTML screen prototypes and design system documentation are maintained in [docs/design/](docs/design/). See the [design README](docs/design/README.md) for the visual specifications and implementation guidelines.
+The Phase 4 visual design and screen implementation milestones are complete; accessibility review and final cleanup are in progress. Approved interactive HTML screen prototypes and design system documentation are maintained in [docs/design/](docs/design/). See the [design README](docs/design/README.md) for the visual specifications and implementation guidelines.
 
 The redesign covers the main tabs, bicycle and component management, service history, maintenance reminders, expense forms and details, reports, settings, onboarding, privacy policy, licenses and startup error recovery.
 
-The approved design uses a light color palette, Plus Jakarta Sans typography, Noto Sans for currency symbols, and Phosphor Regular icons. The HTML prototypes may load fonts and icons from external services; the mobile application is intended to bundle these assets locally to preserve offline operation.
+The approved design uses a light color palette, Plus Jakarta Sans typography, Noto Sans for currency symbols, and Phosphor Regular icons. The HTML prototypes may load fonts and icons from external services; the mobile application bundles its fonts and icons locally to preserve offline operation.
 
-The prototypes are design references, not production application screens. Implementation will preserve existing persistence, validation and navigation behavior wherever possible. Shared UI states and accessibility details will be finalized during implementation, with comprehensive verification in Phase 6. The privacy policy screen is designed, but the final policy text and public policy URL remain outstanding.
+The prototypes are design references, not production application screens. The mobile implementation uses shared design tokens, reusable UI components and a semantic icon registry. Existing persistence, validation and navigation behavior are preserved. The localization foundation supports direction-aware layouts and icons, but English remains the active interface language until Phase 6. Accessibility and consistency review is underway, with comprehensive runtime verification in Phase 7. The privacy policy screen contains draft text; final policy review and a public policy URL remain outstanding.
 
 ## Technology stack
 
-| Area | Technology |
-| --- | --- |
-| Mobile application | React Native, Expo SDK 58 |
-| Language | TypeScript |
-| Navigation | Expo Router |
-| UI (current implementation) | React Native StyleSheet, Lucide React Native, react-native-svg |
-| UI (approved redesign, pending implementation) | Phosphor React Native, locally bundled Plus Jakarta Sans and Noto Sans |
-| State management | React Context and state hooks |
-| Local database | Expo SQLite, Drizzle ORM |
-| Schema migrations | Drizzle Kit |
-| Identifiers | Expo Crypto UUIDs |
-| Startup | Expo Splash Screen |
-| License generation | Node.js filesystem APIs and npm lockfile |
-| Date selection | React Native Community DateTimePicker |
-| PDF generation and layout | Expo Print, pdf-lib |
-| Android PDF saving | Expo FileSystem, Storage Access Framework |
-| Development | Expo development client, Android emulator, scrcpy |
+| Area | Technology                                                          |
+| --- |---------------------------------------------------------------------|
+| Mobile application | React Native, Expo SDK 58                                           |
+| Language | TypeScript                                                          |
+| Navigation | Expo Router                                                         |
+| UI | React Native StyleSheet, Phosphor React Native, react-native-svg    |
+| Typography | Expo Font, locally bundled Plus Jakarta Sans and Noto Sans          |
+| Localization foundation | React Context, locale-aware typography and LTR/RTL layout direction |
+| Legacy icon compatibility | Lucide React Native (pending usage audit and cleanup)               |
+| State management | React Context and state hooks                                       |
+| Local database | Expo SQLite, Drizzle ORM                                            |
+| Schema migrations | Drizzle Kit                                                         |
+| Identifiers | Expo Crypto UUIDs                                                   |
+| Startup | Expo Splash Screen                                                  |
+| License generation | Node.js filesystem APIs and npm lockfile                            |
+| Date selection | React Native Community DateTimePicker                               |
+| PDF generation and layout | Expo Print, pdf-lib                                                 |
+| Android PDF saving | Expo FileSystem, Storage Access Framework                           |
+| Development | Expo development client, Android emulator, scrcpy                   |
 
 ## Getting started
 
@@ -333,10 +339,11 @@ src/
   generated/     Generated license registry (not tracked in Git)
   hooks/         Shared hooks
   mocks/         Development sample data
-  navigation/    Root navigator and onboarding guard
+  localization/  Locale registry, layout direction and localization context
+  navigation/    Root navigator, onboarding guard and custom tab bar
   reports/       PDF report templates and export services
   repositories/  Settings, Garage and expense persistence
-  theme/         Colors, spacing, typography and navigation theme
+  theme/         Design tokens, fonts, icons, forms, shadows and navigation theme
   types/         Domain models and helper functions
   utils/         Shared utilities
 scripts/
@@ -380,11 +387,13 @@ docs/
 - [x] Full application screen design and approval
 - [x] Design system, typography, iconography and accessibility approach
 - [x] Document approved design references in `docs/design/`
-- [ ] Implement design tokens, bundled fonts and Phosphor icons
-- [ ] Redesign shared UI components, dialogs and loading, empty and error states
-- [ ] Implement navigation and approved screen designs
-- [ ] Add the mileage confirmation dialog and privacy policy screen
-- [ ] Accessibility, keyboard and small-screen improvements
+- [x] Implement design tokens, bundled fonts and Phosphor icons
+- [x] Redesign shared UI components, dialogs and loading, empty and error states
+- [x] Implement navigation and approved screen designs
+- [x] Add the mileage confirmation dialog and privacy policy screen
+- [x] Establish English LTR and RTL layout foundation
+- [ ] Accessibility and consistency review (shared controls, theme, RTL readiness, font scaling and reduced motion)
+- [ ] Keyboard and small-screen improvements as needed
 - [ ] TypeScript validation and removal of obsolete styling
 
 ### Phase 5 — Backup and restore
@@ -393,7 +402,15 @@ docs/
 - [ ] Backup validation and data integrity checks
 - [ ] Restore during first-launch setup
 
-### Phase 6 — Testing and release preparation
+### Phase 6 — Localization
+
+- [ ] Add language selection as the first onboarding step
+- [ ] Persist language preferences independently of expense currency
+- [ ] Extract English interface strings and provide translations using shared translation resources
+- [ ] Apply locale-aware typography, layout direction and formatting
+- [ ] Review LTR and RTL screens, navigation and dialogs
+
+### Phase 7 — Testing and release preparation
 
 - [ ] Implement PDF saving on iPhone (iOS)
 - [ ] Verify report cache cleanup, cancellation, failure and unexpected termination recovery
