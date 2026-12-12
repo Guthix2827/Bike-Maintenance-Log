@@ -15,7 +15,7 @@ export const PDF_CONTENT_WIDTH = PAGE_WIDTH - PAGE_MARGIN * 2;
 
 export const PDF_CONTENT_HEIGHT = PAGE_HEIGHT - PAGE_MARGIN * 2 - HEADER_HEIGHT - FOOTER_HEIGHT;
 
-export async function applyAnnualReportPageLayout(sourceBytes: Uint8Array, locale: AppLocale): Promise<Uint8Array> {
+export async function applyAnnualReportPageLayout(sourceBytes: Uint8Array): Promise<Uint8Array> {
     const title = translate('en', 'pdf.title');
     const disclaimer = translate('en', 'pdf.disclaimer');
     const sourceDocument = await PDFDocument.load(sourceBytes);

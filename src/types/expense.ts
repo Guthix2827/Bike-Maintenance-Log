@@ -128,7 +128,7 @@ export function filterExpensesByYear(expenses: Expense[], year: number): Expense
     return expenses.filter(expense => expense.date.startsWith(yearPrefix));
 }
 
-export function groupExpensesByMonth(expenses: Expense[], locale: string = 'en'): ExpenseMonthGroup[] {
+export function groupExpensesByMonth(expenses: Expense[]): ExpenseMonthGroup[] {
     const groups = new Map<string, ExpenseMonthGroup>();
 
     for (const expense of sortExpenses(expenses)) {
