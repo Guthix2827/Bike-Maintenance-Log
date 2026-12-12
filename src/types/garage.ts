@@ -1,4 +1,6 @@
 import type { Bicycle } from './bicycle';
+import { AppLocale } from '@/localization';
+import { TranslateFunction } from '@/localization/types';
 
 export type ComponentId = 'front-brakes' | 'rear-brakes' | 'front-wheel' | 'rear-wheel' | 'motor' | 'battery';
 
@@ -77,17 +79,17 @@ export function getComponentKm(component: BikeComponent, totalKm: number): numbe
     return totalKm - component.installedAtKm;
 }
 
-export function formatKm(km: number | null): string {
+export function formatKm(km: number | null, t: TranslateFunction, locale: AppLocale): string {
     if (km === null) {
-        return 'Unknown';
+        return t('review.unknown');
     }
 
-    return `${km.toLocaleString('en-US', { maximumFractionDigits: 2 })} km`;
+    return `${km.toLocaleString(locale, { maximumFractionDigits: 2 })} km`;
 }
 
-export function formatDate(date: string | null, locale: string = 'en'): string {
+export function formatDate(date: string | null, t: TranslateFunction, locale: AppLocale = 'en'): string {
     if (!date) {
-        return 'Unknown';
+        return t('review.unknown');
     }
 
     const value = new Date(`${date}T00:00:00`);
@@ -113,20 +115,7 @@ export function isValidDate(value: string): boolean {
     }
 
     const date = new Date(`${value}T00:00:00Z`);
-
     return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value;
-}
-
-export function getServiceComponentName(garage: GarageData, componentId: ServiceComponentId): string {
-    if (componentId === 'general') {
-        return 'General / Entire bicycle';
-    }
-
-    if (componentId === 'other') {
-        return 'Other';
-    }
-
-    return garage.components.find(component => component.id === componentId)?.name ?? 'Unknown component';
 }
 
 export function getServiceHistory(garage: GarageData): ServiceHistoryEntry[] {

@@ -79,7 +79,7 @@ export async function exportAnnualExpenseReport(report: AnnualExpenseReport): Pr
         }
 
         const sourceBytes = await temporaryFile.bytes();
-        const finalBytes = await applyAnnualReportPageLayout(sourceBytes);
+        const finalBytes = await applyAnnualReportPageLayout(sourceBytes, report.locale);
 
         if (finalBytes.byteLength === 0) {
             throw new Error('The final PDF contains no data.');

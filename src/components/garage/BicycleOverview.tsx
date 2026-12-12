@@ -34,7 +34,11 @@ export function BicycleOverview({ bicycle, onEdit, onRecordService }: BicycleOve
                 <InfoRow label={localize('ui.model')} value={bicycle.model || localize('review.unknown')} />
                 <InfoRow
                     label={localize('ui.purchase_date')}
-                    value={bicycle.purchasedAt ? formatDate(bicycle.purchasedAt, locale) : localize('review.unknown')}
+                    value={
+                        bicycle.purchasedAt
+                            ? formatDate(bicycle.purchasedAt, localize, locale)
+                            : localize('review.unknown')
+                    }
                 />
             </View>
             <Divider />

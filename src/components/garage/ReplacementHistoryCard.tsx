@@ -11,15 +11,19 @@ export function ReplacementHistoryCard({ record }: ReplacementHistoryCardProps) 
     return (
         <HistoryRecordCard
             title={t('dynamic.replacement', { name: t(`components.${record.componentId}`) })}
-            date={formatDate(record.replacedAt, locale)}
+            date={formatDate(record.replacedAt, t, locale)}
             icon="refresh"
             rows={[
                 {
                     label: t('dynamic.previousInstallation'),
-                    value: formatDate(record.previousComponent.installedAt, locale),
+                    value: formatDate(record.previousComponent.installedAt, t, locale),
                 },
-                { label: t('dynamic.distanceTravelled'), value: formatKm(distanceInService), highlighted: true },
-                { label: t('dynamic.replacedAt'), value: formatKm(record.replacedAtKm), highlighted: true },
+                {
+                    label: t('dynamic.distanceTravelled'),
+                    value: formatKm(distanceInService, t, locale),
+                    highlighted: true,
+                },
+                { label: t('dynamic.replacedAt'), value: formatKm(record.replacedAtKm, t, locale), highlighted: true },
                 {
                     label: t('dynamic.performedBy'),
                     value: record.method === 'self' ? t('dynamic.selfInstalled') : t('dynamic.shop'),

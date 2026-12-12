@@ -1,4 +1,6 @@
 import { PDFDocument, StandardFonts, rgb } from 'pdf-lib';
+import type { AppLocale } from '@/localization/locales';
+import { translate } from '@/localization/translate';
 
 const MM_TO_POINTS = 72 / 25.4;
 const PAGE_WIDTH = 210 * MM_TO_POINTS;
@@ -6,10 +8,6 @@ const PAGE_HEIGHT = 297 * MM_TO_POINTS;
 const PAGE_MARGIN = 12 * MM_TO_POINTS;
 const HEADER_HEIGHT = 16 * MM_TO_POINTS;
 const FOOTER_HEIGHT = 16 * MM_TO_POINTS;
-const TITLE = 'Annual Expense Report';
-const DISCLAIMER =
-    'This report contains user-recorded expenses and does not ' +
-    'replace original receipts, invoices or official tax documentation.';
 const TITLE_FONT_SIZE = 18;
 const DISCLAIMER_FONT_SIZE = 8;
 
@@ -17,7 +15,9 @@ export const PDF_CONTENT_WIDTH = PAGE_WIDTH - PAGE_MARGIN * 2;
 
 export const PDF_CONTENT_HEIGHT = PAGE_HEIGHT - PAGE_MARGIN * 2 - HEADER_HEIGHT - FOOTER_HEIGHT;
 
-export async function applyAnnualReportPageLayout(sourceBytes: Uint8Array): Promise<Uint8Array> {
+export async function applyAnnualReportPageLayout(sourceBytes: Uint8Array, locale: AppLocale): Promise<Uint8Array> {
+    const title = translate('en', 'pdf.title');
+    const disclaimer = translate('en', 'pdf.disclaimer');
     const sourceDocument = await PDFDocument.load(sourceBytes);
     const outputDocument = await PDFDocument.create();
     const titleFont = await outputDocument.embedFont(StandardFonts.HelveticaBold);
@@ -48,7 +48,7 @@ export async function applyAnnualReportPageLayout(sourceBytes: Uint8Array): Prom
             height: contentHeight,
         });
         // Repeating title
-        page.drawText(TITLE, {
+        page.drawText(title, {
             x: PAGE_MARGIN,
             y: PAGE_HEIGHT - PAGE_MARGIN - TITLE_FONT_SIZE,
             size: TITLE_FONT_SIZE,
@@ -65,7 +65,7 @@ export async function applyAnnualReportPageLayout(sourceBytes: Uint8Array): Prom
             color: borderColor,
         });
         // Repeating disclaimer
-        page.drawText(DISCLAIMER, {
+        page.drawText(disclaimer, {
             x: PAGE_MARGIN,
             y: footerTop - 16,
             size: DISCLAIMER_FONT_SIZE,
@@ -76,6 +76,6 @@ export async function applyAnnualReportPageLayout(sourceBytes: Uint8Array): Prom
         });
     }
 
-    outputDocument.setTitle(TITLE);
+    outputDocument.setTitle(title);
     return outputDocument.save();
 }

@@ -42,7 +42,7 @@ export default function ExpenseDetailsScreen() {
     }
 
     const amount = formatCurrencyAmount(expense.amountMinor, expense.currency);
-    const date = formatDate(expense.date, locale);
+    const date = formatDate(expense.date, t, locale);
     const handleDelete = () => {
         if (isSaving) {
             return;

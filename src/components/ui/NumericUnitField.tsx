@@ -4,8 +4,8 @@ import { isLoaded } from 'expo-font';
 import { AppText } from '@/components/ui/AppText';
 import { useLocalization } from '@/localization';
 import { getFontFamily } from '@/theme/fonts';
-import { getFieldAccessibilityLabel } from '@/utils/accessibility';
 import { spacing, typography, colors, radius, layout } from '@/theme';
+import { useFieldAccessibilityLabel } from '@/hooks/useFieldAccessibilityLabel';
 
 type NumericUnitFieldProps = {
     value: string;
@@ -47,7 +47,7 @@ export function NumericUnitField({
                 onChangeText={onChangeText}
                 editable={editable}
                 keyboardType="decimal-pad"
-                accessibilityLabel={getFieldAccessibilityLabel(accessibilityLabel, { unit })}
+                accessibilityLabel={useFieldAccessibilityLabel(accessibilityLabel, { unit })}
                 accessibilityState={{ disabled: !editable }}
                 accessibilityHint={invalid ? localize('review.invalid_value') : undefined}
                 selectionColor={colors.primary}

@@ -14,12 +14,12 @@ export function ServiceHistoryCard({ record, componentName }: ServiceHistoryCard
     return (
         <HistoryRecordCard
             title={record.type === 'replacement' ? t('dynamic.replaced', { name: componentName }) : record.description}
-            date={formatDate(record.date, locale)}
+            date={formatDate(record.date, t, locale)}
             icon={icon}
             rows={[
                 { label: t('dynamic.type'), value: typeLabel, highlighted: true },
                 { label: t('dynamic.component'), value: componentName },
-                { label: t('dynamic.totalService'), value: formatKm(record.km), highlighted: true },
+                { label: t('dynamic.totalService'), value: formatKm(record.km, t, locale), highlighted: true },
                 {
                     label: t('dynamic.performedBy'),
                     value: record.method === 'self' ? t('dynamic.self') : t('dynamic.shop'),

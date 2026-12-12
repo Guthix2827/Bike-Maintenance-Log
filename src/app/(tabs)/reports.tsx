@@ -17,7 +17,7 @@ import { exportAnnualExpenseReport } from '@/reports/services/annualExpenseRepor
 import { typography, colors, spacing, radius } from '@/theme';
 
 export default function ReportsScreen() {
-    const { t: localize } = useUiLocalization();
+    const { t: localize, locale } = useUiLocalization();
     const MIN_REPORTING_YEAR = 2026;
     const { expenses, isSaving } = useExpenses();
     const { settings } = useSettings();
@@ -27,12 +27,12 @@ export default function ReportsScreen() {
     const generatingRef = useRef(false);
     const report = useMemo(() => {
         try {
-            return createAnnualExpenseReport(expenses, selectedYear, settings.currency);
+            return createAnnualExpenseReport(expenses, selectedYear, settings.currency, locale);
         } catch (error) {
             console.error('Failed to export annual expense report:', error instanceof Error ? error.stack : error);
             return null;
         }
-    }, [expenses, selectedYear, settings.currency]);
+    }, [expenses, selectedYear, settings.currency, locale]);
     const canSelectPreviousYear = selectedYear > MIN_REPORTING_YEAR && !isGenerating;
     const canSelectNextYear = selectedYear < currentYear && !isGenerating;
     const canGenerate = report !== null && report.transactionCount > 0 && !isGenerating && !isSaving;

@@ -100,7 +100,9 @@ export const en = {
     language: { title: 'Language', description: 'Choose your preferred application language.' },
     ui: {
         records_history: 'Record History',
+        required: 'Required',
         optional: 'Optional',
+        default_bike_name: 'My bicycle',
         maintenance_status: 'Maintenance Status',
         transactions: 'Transactions',
         components: 'Components',
@@ -233,6 +235,8 @@ export const en = {
         next_reporting_year: 'Next reporting year',
         clear_search: 'Clear search',
         close: 'Close',
+        clear: 'Clear',
+        accept: 'Accept',
         intervalDisclaimer:
             'Maintenance intervals are estimates. Actual component condition depends on usage, quality and riding conditions.',
         inspectionNotice: 'Inspect components regularly regardless of reminder status.',
@@ -502,5 +506,10 @@ export const en = {
         external_link: 'Opens an external link',
         select_date: 'Select date',
         no_expenses_year: 'No expenses have been recorded for {year}.',
+    },
+    pdf: {
+        title: 'Annual Expense Report',
+        disclaimer:
+            'This report contains user-recorded expenses and does not replace original receipts, invoices or official tax documentation.',
     },
 };

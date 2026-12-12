@@ -5,6 +5,8 @@ import { developmentConfig } from '@/config/development';
 import { mockGarage } from '@/mocks/garage';
 import type { GarageData, BikeComponent, ReplacementInput, ServiceInput } from '@/types/garage';
 import type { BicycleUpdateInput } from '@/types/bicycle';
+import { useLocalization } from '@/localization';
+import type { AppLocale } from '@/localization/locales';
 
 type GarageContextValue = {
     garage: GarageData;
@@ -20,7 +22,7 @@ type GarageProviderProps = PropsWithChildren<{ initialGarage: GarageData | null 
 
 const GarageContext = createContext<GarageContextValue | null>(null);
 
-function initializeGarage(persistedGarage: GarageData | null): GarageData {
+function initializeGarage(persistedGarage: GarageData | null, locale: AppLocale): GarageData {
     if (persistedGarage) {
         return persistedGarage;
     }
@@ -29,11 +31,12 @@ function initializeGarage(persistedGarage: GarageData | null): GarageData {
         return mockGarage;
     }
 
-    return createDefaultGarage();
+    return createDefaultGarage(locale);
 }
 
 export function GarageProvider({ children, initialGarage }: GarageProviderProps) {
-    const [garage, setGarage] = useState<GarageData>(() => initializeGarage(initialGarage));
+    const { locale } = useLocalization();
+    const [garage, setGarage] = useState<GarageData>(() => initializeGarage(initialGarage, locale));
     const [isSaving, setIsSaving] = useState(false);
     const savingRef = useRef(false);
 

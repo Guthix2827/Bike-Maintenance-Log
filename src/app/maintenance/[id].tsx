@@ -42,7 +42,7 @@ export default function MaintenanceDetailsScreen() {
 
     const statusColor = maintenanceStatusColors[reminder.status];
     const statusLabel = localize(`maintenanceStatus.${reminder.status}`);
-    const description = getMaintenanceDescription(reminder, localize);
+    const description = getMaintenanceDescription(reminder, localize, locale);
 
     return (
         <Screen>
@@ -70,9 +70,9 @@ export default function MaintenanceDetailsScreen() {
                         <ProgressBar progress={reminder.progress} color={statusColor} height={8} />
                         <View style={styles.progressLabels}>
                             <AppText variant="caption" color={colors.textSecondary}>
-                                {formatKm(reminder.distanceInServiceKm)}
+                                {formatKm(reminder.distanceInServiceKm, localize, locale)}
                                 {' / '}
-                                {formatKm(reminder.intervalKm)}
+                                {formatKm(reminder.intervalKm, localize, locale)}
                             </AppText>
                             <AppText variant="label" color={statusColor}>
                                 {Math.round(reminder.progress)}%
@@ -81,13 +81,28 @@ export default function MaintenanceDetailsScreen() {
                     </View>
                 )}
                 <Divider />
-                <InfoRow label={localize('ui.installation_date')} value={formatDate(reminder.installedAt, locale)} />
-                <InfoRow label={localize('ui.installed_at')} value={formatKm(reminder.installedAtKm)} />
-                <InfoRow label={localize('ui.current_mileage')} value={formatKm(reminder.currentMileageKm)} />
-                <InfoRow label={localize('ui.distance_in_service')} value={formatKm(reminder.distanceInServiceKm)} />
+                <InfoRow
+                    label={localize('ui.installation_date')}
+                    value={formatDate(reminder.installedAt, localize, locale)}
+                />
+                <InfoRow
+                    label={localize('ui.installed_at')}
+                    value={formatKm(reminder.installedAtKm, localize, locale)}
+                />
+                <InfoRow
+                    label={localize('ui.current_mileage')}
+                    value={formatKm(reminder.currentMileageKm, localize, locale)}
+                />
+                <InfoRow
+                    label={localize('ui.distance_in_service')}
+                    value={formatKm(reminder.distanceInServiceKm, localize, locale)}
+                />
                 <Divider />
-                <InfoRow label={localize('ui.reminder_interval')} value={formatKm(reminder.intervalKm)} />
-                <InfoRow label={localize('ui.reminder_due_at')} value={formatKm(reminder.dueAtKm)} />
+                <InfoRow
+                    label={localize('ui.reminder_interval')}
+                    value={formatKm(reminder.intervalKm, localize, locale)}
+                />
+                <InfoRow label={localize('ui.reminder_due_at')} value={formatKm(reminder.dueAtKm, localize, locale)} />
             </Card>
             {/* Maintenance notice */}
             <Card style={styles.notice}>

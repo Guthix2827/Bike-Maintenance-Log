@@ -24,7 +24,9 @@ export function ExpenseRow({ expense }: ExpenseRowProps) {
             onPress={() => router.push({ pathname: '/expenses/[id]', params: { id: expense.id } })}
             accessibilityRole="button"
             accessibilityLabel={
-                `${expense.description}, ` + `${amount}, ${expense.currency}, ` + `${formatDate(expense.date, locale)}`
+                `${expense.description}, ` +
+                `${amount}, ${expense.currency}, ` +
+                `${formatDate(expense.date, localize, locale)}`
             }
             accessibilityHint={localize('ui.opens_expense_details')}
         >
@@ -36,7 +38,7 @@ export function ExpenseRow({ expense }: ExpenseRowProps) {
                     {expense.description}
                 </AppText>
                 <AppText color={colors.textSecondary} style={styles.date}>
-                    {formatDate(expense.date, locale)}
+                    {formatDate(expense.date, localize, locale)}
                 </AppText>
             </View>
             <AppText currency style={styles.amount}>

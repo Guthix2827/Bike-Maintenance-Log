@@ -118,7 +118,7 @@ export default function ComponentDetailsScreen() {
                     <View
                         accessible
                         accessibilityLabel={localize('review.distance_travelled_a11y', {
-                            distance: formatKm(componentKm),
+                            distance: formatKm(componentKm, localize, locale),
                         })}
                         style={styles.batteryDistance}
                     >
@@ -126,14 +126,20 @@ export default function ComponentDetailsScreen() {
                             {localize('ui.distance_travelled')}
                         </AppText>
                         <AppText variant="metric" color={colors.primary}>
-                            {formatKm(componentKm)}
+                            {formatKm(componentKm, localize, locale)}
                         </AppText>
                     </View>
                 )}
                 <Divider />
-                <InfoRow label={localize('ui.installed_on')} value={formatDate(component.installedAt, locale)} />
-                <InfoRow label={localize('ui.installed_at')} value={formatKm(component.installedAtKm)} />
-                <InfoRow label={localize('ui.current_total_km')} value={formatKm(totalKm)} />
+                <InfoRow
+                    label={localize('ui.installed_on')}
+                    value={formatDate(component.installedAt, localize, locale)}
+                />
+                <InfoRow
+                    label={localize('ui.installed_at')}
+                    value={formatKm(component.installedAtKm, localize, locale)}
+                />
+                <InfoRow label={localize('ui.current_total_km')} value={formatKm(totalKm, localize, locale)} />
                 <InfoRow label={localize('ui.brand')} value={component.brand || localize('review.not_specified')} />
                 <InfoRow label={localize('ui.model')} value={component.model || localize('review.not_specified')} />
                 {component.id === 'battery' && (

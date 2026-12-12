@@ -22,7 +22,7 @@ A previously exported backup with completed onboarding can also be restored dire
 
 ### Bicycle and component lifecycle
 
-The Maintenance section manages one electric bicycle per installation, including identification, purchase information and total mileage. A new Garage displays an unconfigured bicycle and component slots. The bicycle and its slots are persisted atomically on the first successful Garage mutation; expense-only users do not need to create a bicycle record.
+The Maintenance section manages one electric bicycle per installation, including identification, purchase information and total mileage. A new Garage displays an unconfigured bicycle and component slots. The default bicycle name is localized using the selected language and persisted when the bicycle is first created. The bicycle and its slots are persisted atomically on the first successful Garage mutation; expense-only users do not need to create a bicycle record.
 
 The application tracks front and rear brakes, front and rear wheels, motor and battery. Installation dates and mileage can remain unknown until the rider supplies them. Battery voltage and capacity can also be recorded.
 
@@ -30,7 +30,7 @@ Replacing a component preserves snapshots of the previous and new components in 
 
 ### Repairs and preventive maintenance
 
-users can record repairs and routine maintenance separately from replacements, including date, mileage, description, notes and whether the work was performed personally or professionally.
+Users can record repairs and routine maintenance separately from replacements, including date, mileage, description, notes and whether the work was performed personally or professionally.
 
 Mileage-based reminders use configurable intervals and a warning percentage for brakes, wheels and motor. They are derived from current mileage and component installation mileage; replacing a component starts a new lifecycle. Unknown installation mileage produces an unknown reminder status. Battery specifications and history are tracked separately from mileage reminders.
 
@@ -38,7 +38,7 @@ Reminders are estimates, not guarantees of safe riding. System notifications are
 
 ### Expenses and financial records
 
-The Expenses section provides annual totals, year navigation, month-grouped transactions and individual expense details. users can create, edit and delete expenses.
+The Expenses section provides annual totals, year navigation, month-grouped transactions and individual expense details. Users can create, edit and delete expenses.
 
 Garage and financial records are intentionally independent. Buying brake pads for \$80 and installing them personally should result in an expense of \$80, not two charges. If a shop subsequently charges \$40 for installation, the combined expense should be \$120. Service and replacement records do not automatically create financial transactions.
 
@@ -46,7 +46,7 @@ Amounts are stored as integer minor units in the selected currency, including cu
 
 ### Annual PDF expense reports
 
-The Reports section lets users select a reporting year from 2026 through the current year, review the annual expense total and transaction count, and save a printer-friendly A4 PDF. The document includes the reporting period, currency and complete transaction history grouped by month, with a repeating title and disclaimer on every page. Empty years cannot be exported.
+The Reports section lets users select a reporting year from 2026 through the current year, review the annual expense total and transaction count, and save a printer-friendly A4 PDF. The document includes the reporting period, currency and complete transaction history grouped by month, with a repeating title and disclaimer on every page. Empty years cannot be exported. The PDF report template remains in English regardless of the application language to preserve compatibility with the existing PDF fonts and avoid additional dependencies. User-entered descriptions are retained.
 
 Reports are generated entirely on the device using Expo Print and pdf-lib. On Android, Save PDF opens the Storage Access Framework directory picker before generation. Cancelling the picker creates no PDF. The application assigns a timestamped filename (`bike-maintenance-expenses-YYYY-MM-DD_HH-mm-ss.pdf`), writes the finished PDF directly to the selected directory and verifies its contents before confirming success. Android restricts selection of certain directories, including the internal storage root; users can select or create an allowed subfolder.
 
@@ -58,7 +58,7 @@ Reports contain user-recorded expenses and do not replace original receipts, inv
 
 ### Localization
 
-The interface is available in English and Hebrew, with bundled translation resources, locale-specific fonts and direction-aware navigation, forms and dialogs. Language can be changed in Settings without changing the expense currency. Distance controls retain left-to-right progression in both layout directions. Native Android date picker language follows the system language. PDF localization and cross-platform behavior require final verification.
+The interface is available in English and Hebrew, with bundled translation resources, locale-specific fonts and direction-aware navigation, forms and dialogs. Language can be changed in Settings without changing the expense currency. Distance controls retain left-to-right progression in both layout directions. Native Android date picker language follows the system language. Date and distance formatting and shared field accessibility labels use the selected locale. PDF template translation is intentionally deferred; cross-platform behavior requires final verification.
 
 ### Offline-first storage
 
@@ -82,7 +82,7 @@ Backups are not encrypted and may contain personal and financial information. Ke
 
 ## Current development status
 
-The project is a functional development prototype. Core workflows and local persistence have been implemented; the approved application screen redesign has been implemented. Shared component accessibility improvements and design-token consistency refactoring have been implemented. Source-level RTL readiness, font scaling, reduced motion, screen-level accessibility review and final cleanup are complete. Local backup and restore implementation and source-level review are complete. English and Hebrew localization, language selection and LTR/RTL interface support have been implemented, with final verification remaining before release. Core runtime testing and cross-platform release preparation are next.
+The project is a functional development prototype. Core workflows and local persistence have been implemented; the approved application screen redesign has been implemented. Shared component accessibility improvements and design-token consistency refactoring have been implemented. Source-level RTL readiness, font scaling, reduced motion, screen-level accessibility review and final cleanup are complete. Local backup and restore implementation and source-level review are complete. English and Hebrew interface localization, language selection and LTR/RTL support have been implemented, including refinements to date and distance formatting, default bicycle naming and shared field accessibility labels. PDF template text remains in English. Final verification remains before release. Core runtime testing and cross-platform release preparation are next.
 
 Implemented features:
 
@@ -440,10 +440,12 @@ docs/
 - [x] Extract English interface strings and provide translations using shared translation resources
 - [x] Apply locale-aware typography, layout direction and formatting
 - [x] Review LTR and RTL screens, navigation and dialogs
+- [x] Refine translation coverage, default bicycle naming and localized field accessibility labels
 
 ### Phase 7 — Testing and release preparation
 
-- [ ] Verify translation coverage, localized formatting, PDF output and LTR/RTL behavior on supported devices
+- [ ] Verify interface translation coverage, localized formatting and LTR/RTL behavior on supported devices
+- [ ] Verify English PDF template output and user-entered transaction descriptions on supported devices
 
 - [ ] Implement PDF saving on iPhone (iOS)
 - [ ] Verify report cache cleanup, cancellation, failure and unexpected termination recovery

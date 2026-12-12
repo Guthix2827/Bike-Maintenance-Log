@@ -13,6 +13,7 @@ import {
     type ReplacementRecordRow,
     type ComponentSnapshot,
     type ServiceRecordRow,
+    appSettings,
 } from '@/database/schema';
 import {
     kmToMeters,
@@ -37,6 +38,7 @@ import {
     type GarageData,
 } from '@/types/garage';
 import type { Bicycle, BicycleUpdateInput, BicycleRegistrationInput } from '@/types/bicycle';
+import { defaultLocale, isAppLocale, type AppLocale } from '@/localization/locales';
 
 type GarageTransaction = Parameters<Parameters<Database['transaction']>[0]>[0];
 
@@ -144,7 +146,8 @@ function ensureBicycle(tx: GarageTransaction): BicycleRow {
         return rows[0];
     }
 
-    const initialGarage = developmentConfig.useMockData ? mockGarage : createDefaultGarage();
+    const locale = getPersistedLocale(tx);
+    const initialGarage = developmentConfig.useMockData ? mockGarage : createDefaultGarage(locale);
     const bicycle = insertBicycle(tx, initialGarage.bicycle);
 
     if (developmentConfig.useMockData) {
@@ -611,4 +614,10 @@ function requireGarage(tx: GarageTransaction): GarageData {
 
 export async function getGarage(): Promise<GarageData | null> {
     return getDatabase().transaction(tx => readGarage(tx));
+}
+
+function getPersistedLocale(tx: GarageTransaction): AppLocale {
+    const row = tx.select({ locale: appSettings.locale }).from(appSettings).where(eq(appSettings.id, 1)).get();
+
+    return isAppLocale(row?.locale) ? row.locale : defaultLocale;
 }

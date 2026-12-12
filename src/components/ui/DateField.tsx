@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { View, Pressable, StyleSheet, Platform } from 'react-native';
 import DateTimePicker, { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
-import { getFieldAccessibilityLabel } from '@/utils/accessibility';
 import { AppText } from './AppText';
 import { AppIcon } from './AppIcon';
 import { FieldLabel } from './FieldLabel';
@@ -9,6 +8,7 @@ import { FieldFeedback } from './FieldFeedback';
 import { typography, colors, spacing, radius, layout, formStyles } from '@/theme';
 import { useLocalization } from '@/localization';
 import { formatDate } from '@/types/garage';
+import { useFieldAccessibilityLabel } from '@/hooks/useFieldAccessibilityLabel';
 
 type DateFieldProps = {
     label: string;
@@ -56,9 +56,9 @@ export function DateField({
     disabled = false,
 }: DateFieldProps) {
     const [showPicker, setShowPicker] = useState(false);
-    const { locale, direction, t: localize } = useLocalization();
+    const { locale, direction, t } = useLocalization();
     const selectedDate = parseLocalDate(value);
-    const displayValue = value ? formatDate(value, locale) : localize('review.select_date');
+    const displayValue = value ? formatDate(value, t, locale) : t('review.select_date');
     const openPicker = () => {
         if (disabled) {
             return;
@@ -92,7 +92,7 @@ export function DateField({
                     disabled={disabled}
                     onPress={openPicker}
                     accessibilityRole="button"
-                    accessibilityLabel={getFieldAccessibilityLabel(label, { required, optional })}
+                    accessibilityLabel={useFieldAccessibilityLabel(label, { required, optional })}
                     accessibilityValue={{ text: displayValue }}
                     accessibilityHint={error ?? hint}
                     accessibilityState={{ disabled, expanded: showPicker }}
@@ -117,7 +117,7 @@ export function DateField({
                             onChange('');
                         }}
                         accessibilityRole="button"
-                        accessibilityLabel={`Clear ${label}`}
+                        accessibilityLabel={`${t('ui.clear')} ${label}`}
                         accessibilityState={{ disabled: clearDisabled }}
                         style={({ pressed }) => [
                             styles.clearButton,
@@ -150,7 +150,7 @@ export function DateField({
                         accessibilityRole="button"
                     >
                         <AppText variant="button" color={colors.primary}>
-                            Done
+                            ${t('ui.accept')}
                         </AppText>
                     </Pressable>
                 </View>

@@ -5,6 +5,7 @@ import { formatKm } from '@/types/garage';
 import { colors } from '@/theme';
 import type { IconName } from '@/components/ui/iconRegistry';
 import type { MaintenanceTone } from '@/theme';
+import { AppLocale } from '@/localization';
 
 export const maintenanceIconNames: Record<MaintenanceComponentId, IconName> = {
     'front-brakes': 'brake',
@@ -35,18 +36,22 @@ export const maintenanceStatusLabels: Record<MaintenanceReminderStatus, string> 
     unknown: 'Unknown',
 };
 
-export function getMaintenanceDescription(reminder: MaintenanceReminder, t: TranslateFunction): string {
+export function getMaintenanceDescription(
+    reminder: MaintenanceReminder,
+    t: TranslateFunction,
+    locale: AppLocale = 'en',
+): string {
     if (reminder.remainingKm === null || reminder.overdueKm === null) {
         return t('dynamic.unknownMileage');
     }
 
     if (reminder.overdueKm > 0) {
-        return t('dynamic.overdue', { distance: formatKm(reminder.overdueKm) });
+        return t('dynamic.overdue', { distance: formatKm(reminder.overdueKm, t, locale) });
     }
 
     if (reminder.status === 'due') {
         return t('maintenanceStatus.due');
     }
 
-    return t('dynamic.remaining', { distance: formatKm(reminder.remainingKm) });
+    return t('dynamic.remaining', { distance: formatKm(reminder.remainingKm, t, locale) });
 }

@@ -1,12 +1,12 @@
 import { useState } from 'react';
 import { View, TextInput, StyleSheet } from 'react-native';
-import { getFieldAccessibilityLabel } from '@/utils/accessibility';
 import { isLoaded } from 'expo-font';
 import { AppText } from '@/components/ui/AppText';
 import { FieldLabel } from '@/components/ui/FieldLabel';
 import { useLocalization } from '@/localization';
 import { getFontFamily } from '@/theme/fonts';
 import { typography, colors, spacing, radius } from '@/theme';
+import { useFieldAccessibilityLabel } from '@/hooks/useFieldAccessibilityLabel';
 
 type CurrencyAmountFieldProps = {
     label: string;
@@ -52,7 +52,7 @@ export function CurrencyAmountField({
                     placeholder={(0).toFixed(decimalPlaces)}
                     placeholderTextColor={colors.textMuted}
                     selectionColor={colors.primary}
-                    accessibilityLabel={getFieldAccessibilityLabel(label, { required, unit: currencyCode })}
+                    accessibilityLabel={useFieldAccessibilityLabel(label, { required, unit: currencyCode })}
                     accessibilityState={{ disabled: !editable }}
                     onFocus={() => setFocused(true)}
                     onBlur={() => setFocused(false)}

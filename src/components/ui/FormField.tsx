@@ -4,10 +4,10 @@ import { isLoaded } from 'expo-font';
 import { AppText } from './AppText';
 import { FieldLabel } from './FieldLabel';
 import { FieldFeedback } from './FieldFeedback';
-import { getFieldAccessibilityLabel } from '@/utils/accessibility';
 import { colors, spacing, typography, formStyles } from '@/theme';
 import { getFontFamily, resolveFontWeight } from '@/theme/fonts';
 import { useLocalization } from '@/localization';
+import { useFieldAccessibilityLabel } from '@/hooks/useFieldAccessibilityLabel';
 
 type FormFieldProps = TextInputProps & {
     label?: string;
@@ -47,6 +47,11 @@ export function FormField({
     const weight = resolveFontWeight(resolvedStyle.fontWeight);
     const fontFamily = getFontFamily(locale, weight, currency);
     const accessibilityLabel = props.accessibilityLabel || label || props.placeholder;
+    const fieldAccessibilityLabel = useFieldAccessibilityLabel(accessibilityLabel, {
+        required,
+        optional,
+        unit: suffix,
+    });
 
     return (
         <View style={[formStyles.container, { direction }]}>
@@ -64,11 +69,7 @@ export function FormField({
                 <TextInput
                     allowFontScaling
                     {...props}
-                    accessibilityLabel={
-                        accessibilityLabel
-                            ? getFieldAccessibilityLabel(accessibilityLabel, { required, optional, unit: suffix })
-                            : undefined
-                    }
+                    accessibilityLabel={fieldAccessibilityLabel}
                     accessibilityHint={error ?? props.accessibilityHint ?? hint}
                     accessibilityState={{ ...props.accessibilityState, disabled: !editable }}
                     editable={editable}

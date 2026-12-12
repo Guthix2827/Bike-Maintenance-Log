@@ -93,7 +93,9 @@ export const he = {
     language: { title: 'שפה', description: 'בחר את שפת התצוגה של האפליקציה.' },
     ui: {
         records_history: 'תיעוד רשומות',
+        required: 'שדה חובה',
         optional: 'לא חובה',
+        default_bike_name: 'האופניים שלי',
         maintenance_status: 'מצב תחזוקה',
         transactions: 'עסקאות',
         components: 'רכיבים',
@@ -226,12 +228,14 @@ export const he = {
         next_reporting_year: 'שנת הדוח הבאה',
         clear_search: 'ניקוי חיפוש',
         close: 'סגירה',
+        clear: 'איפוס',
+        accept: 'אישור',
         intervalDisclaimer:
             'מרווחי התחזוקה מבוססים על הערכה בלבד. מצב הרכיבים בפועל תלוי באופן השימוש, באיכות הרכיבים ובתנאי הרכיבה.',
         inspectionNotice: 'מומלץ לבדוק את הרכיבים באופן קבוע, ללא קשר למצב התזכורות.',
         addKmSliderNote: 'ניתן להוסיף מרחק באופן ידני, גם מעל 30 ק״מ.',
         addKmUpdateNotice: 'הוספת מרחק נסיעה מעדכנת באופן אוטומטי את הקילומטראז׳ של הרכיבים ואת תזכורות התחזוקה.',
-        view_history: 'הצגת היסטוריה',
+        view_history: 'היסטוריית רכיבים',
         no_notes: 'לא נרשמו הערות.',
         delete: 'מחיקה',
     },
@@ -442,7 +446,7 @@ export const he = {
         component_to_replace: 'רכיב להחלפה',
         component_details: 'פרטי רכיב',
         date_the_new_component_was_installed: 'תאריך התקנת הרכיב החדש.',
-        leave_empty_if_unknown: 'יש להשאיר ריק אם לא ידוע.',
+        leave_empty_if_unknown: 'ניתן להשאיר ערך ריק אם לא יודע.',
         self_installed: 'התקנה עצמית',
         the_previous_component_will_be_saved_in_your_replacement_history_your_bicycle_s_total_km_will_n:
             'הרכיב הקודם יישמר בהיסטוריית ההחלפות. מרחק הנסיעה הכולל של האופניים לא ישתנה.',
@@ -484,5 +488,10 @@ export const he = {
         external_link: 'פתיחת קישור חיצוני',
         select_date: 'בחירת תאריך',
         no_expenses_year: 'לא נרשמו הוצאות לשנת {year}.',
+    },
+    pdf: {
+        title: 'דוח הוצאות שנתי',
+        disclaimer:
+            'דוח זה כולל הוצאות שהוזנו על ידי המשתמש ואינו מהווה תחליף לקבלות מקוריות, חשבוניות או מסמכי מס רשמיים.',
     },
 } satisfies TranslationDictionary;

@@ -20,8 +20,8 @@ type ComponentRowProps = { component: BikeComponent; totalKm: number; onPress: (
 export function ComponentRow({ component, totalKm, onPress, compact = false }: ComponentRowProps) {
     const { t, direction, locale } = useLocalization();
     const componentKm = getComponentKm(component, totalKm);
-    const installedDate = formatDate(component.installedAt, locale);
-    const distance = formatKm(componentKm);
+    const installedDate = formatDate(component.installedAt, t, locale);
+    const distance = formatKm(componentKm, t, locale);
     const isBattery = component.id === 'battery';
     const name = t(`components.${component.id}`);
 

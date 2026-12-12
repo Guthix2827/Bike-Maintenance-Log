@@ -10,11 +10,11 @@ import { colors, spacing, radius, maintenanceTones } from '@/theme';
 type MaintenanceReminderRowProps = { reminder: MaintenanceReminder; onPress: () => void };
 
 export function MaintenanceReminderRow({ reminder, onPress }: MaintenanceReminderRowProps) {
-    const { t: localize } = useUiLocalization();
+    const { t: localize, locale } = useUiLocalization();
     const { direction } = useLocalization();
     const tone = maintenanceStatusTones[reminder.status];
     const appearance = tone ? maintenanceTones[tone] : null;
-    const description = getMaintenanceDescription(reminder, localize);
+    const description = getMaintenanceDescription(reminder, localize, locale);
     const progressDescription =
         reminder.progress !== null && Number.isFinite(reminder.progress)
             ? localize('dynamic.progress', { percent: Math.round(reminder.progress) })

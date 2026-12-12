@@ -7,9 +7,9 @@ import { IconButton } from './IconButton';
 import { FieldLabel } from './FieldLabel';
 import { FieldFeedback } from './FieldFeedback';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
-import { getFieldAccessibilityLabel } from '@/utils/accessibility';
 import { colors, spacing, radius, layout, shadows, formStyles } from '@/theme';
 import type { IconName } from './iconRegistry';
+import { useFieldAccessibilityLabel } from '@/hooks/useFieldAccessibilityLabel';
 
 export type SelectOption = { label: string; value: string };
 
@@ -98,9 +98,8 @@ export function SelectField({
                 ref={fieldRef}
                 disabled={disabled}
                 onPress={() => setVisible(true)}
-
                 accessibilityRole="button"
-                accessibilityLabel={getFieldAccessibilityLabel(accessibilityLabel || label || placeholder, {
+                accessibilityLabel={useFieldAccessibilityLabel(accessibilityLabel || label || placeholder, {
                     required,
                     optional,
                 })}
