@@ -390,72 +390,72 @@ docs/
 | Status | Milestone |
 | :---: | --- |
 | | **Phase 1 — Core functionality** |
-| ☑ | Bicycle management and mileage tracking |
-| ☑ | Component lifecycle and replacement history |
-| ☑ | Repair and maintenance recording |
-| ☑ | Annual expense history and manual expense management |
-| ☑ | Independent Garage and expense records |
-| ☑ | Mileage-based reminders and application settings |
-| ☑ | Offline license viewer |
-| ☑ | First-launch onboarding and currency-specific formatting |
-| ☑ | Startup route and centralized onboarding guard |
+| DONE | Bicycle management and mileage tracking |
+| DONE | Component lifecycle and replacement history |
+| DONE | Repair and maintenance recording |
+| DONE | Annual expense history and manual expense management |
+| DONE | Independent Garage and expense records |
+| DONE | Mileage-based reminders and application settings |
+| DONE | Offline license viewer |
+| DONE | First-launch onboarding and currency-specific formatting |
+| DONE | Startup route and centralized onboarding guard |
 | | &nbsp; |
 | | **Phase 2 — Local persistence** |
-| ☑ | SQLite persistence and schema migrations |
-| ☑ | Persist application preferences and onboarding completion |
-| ☑ | Database hydration and native splash screen initialization |
-| ☑ | Persist Garage and expense records |
-| ☑ | Isolate development seed data from production storage |
+| DONE | SQLite persistence and schema migrations |
+| DONE | Persist application preferences and onboarding completion |
+| DONE | Database hydration and native splash screen initialization |
+| DONE | Persist Garage and expense records |
+| DONE | Isolate development seed data from production storage |
 | | &nbsp; |
 | | **Phase 3 — Annual PDF expense reports** |
-| ☑ | Annual report model and year selection |
-| ☑ | Printer-friendly A4 PDF with monthly transaction history and repeating title and disclaimer |
-| ☑ | Android directory selection and direct PDF saving |
-| ☑ | Saved-file integrity verification and normal export cleanup implementation |
+| DONE | Annual report model and year selection |
+| DONE | Printer-friendly A4 PDF with monthly transaction history and repeating title and disclaimer |
+| DONE | Android directory selection and direct PDF saving |
+| DONE | Saved-file integrity verification and normal export cleanup implementation |
 | | &nbsp; |
 | | **Phase 4 — Production UI/UX redesign** |
-| ☑ | Full application screen design and approval |
-| ☑ | Design system, typography, iconography and accessibility approach |
-| ☑ | Document approved design references in `docs/design/` |
-| ☑ | Implement design tokens, bundled fonts and Phosphor icons |
-| ☑ | Redesign shared UI components, dialogs and loading, empty and error states |
-| ☑ | Implement navigation and approved screen designs |
-| ☑ | Add the mileage confirmation dialog and privacy policy screen |
-| ☑ | Establish English LTR and RTL layout foundation |
-| ☑ | Shared component accessibility improvements (labels, states, modal focus, validation feedback and touch targets) |
-| ☑ | Theme consistency review (colors, typography, spacing, dimensions and shadows) |
-| ☑ | RTL and localization readiness review |
-| ☑ | Font scaling and reduced motion review |
-| ☑ | Screen-level accessibility review |
-| ☑ | Remove obsolete components and styling; complete Phosphor migration |
-| ☑ | Configure ESLint, clean unused declarations and update Expo-compatible dependencies |
-| ☑ | Regenerate third-party license registry |
+| DONE | Full application screen design and approval |
+| DONE | Design system, typography, iconography and accessibility approach |
+| DONE | Document approved design references in `docs/design/` |
+| DONE | Implement design tokens, bundled fonts and Phosphor icons |
+| DONE | Redesign shared UI components, dialogs and loading, empty and error states |
+| DONE | Implement navigation and approved screen designs |
+| DONE | Add the mileage confirmation dialog and privacy policy screen |
+| DONE | Establish English LTR and RTL layout foundation |
+| DONE | Shared component accessibility improvements (labels, states, modal focus, validation feedback and touch targets) |
+| DONE | Theme consistency review (colors, typography, spacing, dimensions and shadows) |
+| DONE | RTL and localization readiness review |
+| DONE | Font scaling and reduced motion review |
+| DONE | Screen-level accessibility review |
+| DONE | Remove obsolete components and styling; complete Phosphor migration |
+| DONE | Configure ESLint, clean unused declarations and update Expo-compatible dependencies |
+| DONE | Regenerate third-party license registry |
 | | &nbsp; |
 | | **Phase 5 — Backup and restore** |
-| ☑ | Versioned local JSON backup contract and explicit record mappings |
-| ☑ | Android backup export and saved-file integrity verification |
-| ☑ | Backup import, validation and preview |
-| ☑ | Transactional full-data restoration and application state reload |
-| ☑ | Settings and first-launch restoration integration |
-| ☑ | Backup source code review and cleanup |
+| DONE | Versioned local JSON backup contract and explicit record mappings |
+| DONE | Android backup export and saved-file integrity verification |
+| DONE | Backup import, validation and preview |
+| DONE | Transactional full-data restoration and application state reload |
+| DONE | Settings and first-launch restoration integration |
+| DONE | Backup source code review and cleanup |
 | | &nbsp; |
 | | **Phase 6 — Localization and LTR/RTL support** |
-| ☑ | Add language selection as the first onboarding step |
-| ☑ | Persist language preferences independently of expense currency |
-| ☑ | Extract English interface strings and provide translations using shared translation resources |
-| ☑ | Apply locale-aware typography, layout direction and formatting |
-| ☑ | Review LTR and RTL screens, navigation and dialogs |
-| ☑ | Refine translation coverage, default bicycle naming and localized field accessibility labels |
+| DONE | Add language selection as the first onboarding step |
+| DONE | Persist language preferences independently of expense currency |
+| DONE | Extract English interface strings and provide translations using shared translation resources |
+| DONE | Apply locale-aware typography, layout direction and formatting |
+| DONE | Review LTR and RTL screens, navigation and dialogs |
+| DONE | Refine translation coverage, default bicycle naming and localized field accessibility labels |
 | | &nbsp; |
 | | **Phase 7 — Testing and release preparation** |
-| ☑ | Code quality and dependency compatibility checks |
-| ☑ | Unit testing |
-| ☑ | Android end-to-end and manual functional testing |
-| ☐ | Finalize automated test execution |
-| ☐ | Implement iOS PDF saving and backup export |
-| ☐ | Cross-platform testing and accessibility verification |
-| ☐ | Privacy policy, security and license compliance review |
-| ☐ | Production packaging and release preparation |
+| DONE | Code quality and dependency compatibility checks |
+| DONE | Unit testing |
+| DONE | Android end-to-end and manual functional testing |
+| TODO | Finalize automated test execution |
+| TODO | Implement iOS PDF saving and backup export |
+| TODO | Cross-platform testing and accessibility verification |
+| TODO | Privacy policy, security and license compliance review |
+| TODO | Production packaging and release preparation |
 
 Optional future cloud backup or synchronization may be explored separately. The application is intended to remain usable without a server. Transaction history, rather than a category breakdown chart, is the primary financial view.
 
