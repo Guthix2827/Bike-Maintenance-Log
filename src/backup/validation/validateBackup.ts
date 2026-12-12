@@ -1,5 +1,5 @@
 import { BACKUP_FORMAT, BACKUP_FORMAT_VERSION } from '../types/backup';
-import { BackupValidationErrorCode } from './backupValidationError';
+import { BackupValidationError } from './backupValidationError';
 import {
     requireNonEmptyString,
     requireObject,
@@ -15,17 +15,6 @@ import { validateReplacementRecord } from './validateReplacementRecord';
 import { validateServiceRecord } from './validateServiceRecord';
 import { validateExpense } from './validateExpense';
 import { validateRelationships } from './validateRelationships';
-
-export class BackupValidationError extends Error {
-    constructor(
-        public readonly code: BackupValidationErrorCode,
-        message: string,
-        public readonly path?: string,
-    ) {
-        super(message);
-        this.name = 'BackupValidationError';
-    }
-}
 
 export type ParsedBackupEnvelope = {
     format: typeof BACKUP_FORMAT;
