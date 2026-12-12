@@ -2,25 +2,25 @@
 
 **Track maintenance. Ride safely.**
 
-Bike Maintenance Log is an offline-first mobile application designed primarily for electric bicycle delivery riders and frequent riders who depend on their bicycles every day. It brings bicycle maintenance, component replacements, mileage and operating expenses together in one place.
+Bike Maintenance Log is an offline-first mobile application designed primarily for electric bicycle delivery Users and frequent Users who depend on their bicycles every day. It brings bicycle maintenance, component replacements, mileage and operating expenses together in one place.
 
 The project is being developed as an educational and portfolio project, driven by a practical everyday need.
 
 ## Why this project exists
 
-For delivery riders, a bicycle is a working vehicle. Long shifts and frequent riding put considerable wear on brakes, wheels and other components. Electric bicycles introduce additional maintenance considerations, including batteries and motors.
+Bike Maintenance Log started as a personal project to keep track of bicycle maintenance, component replacements, mileage and expenses in a single application.
 
-Remembering when a component was installed, how far it has traveled or when a repair was last performed becomes increasingly difficult over time. Repair costs and receipts can also accumulate throughout the year, making it harder to understand operating costs or prepare records for an accountant.
+It also serves as a portfolio project for exploring mobile application development with React Native, Expo and TypeScript. The project provides an opportunity to work with offline-first architecture, local database persistence, cross-platform UI design, localization and native platform integration.
 
-Bike Maintenance Log aims to replace scattered notes and memory with a structured maintenance and expense history. It supports preventive maintenance and informed decisions about inspections and replacements, but does not replace professional inspections or manufacturer recommendations.
+An additional objective is to gain practical experience building, packaging and distributing mobile applications for both Android and iOS, covering the development lifecycle from initial design to release.
 
 ## How the application works
 
 ### First-launch setup
 
-A four-step onboarding wizard introduces the application, lets riders select their expense currency, configure maintenance intervals and a warning threshold, and review their preferences. Currency is fixed after setup to avoid reinterpreting existing financial records. Maintenance preferences remain editable in Settings.
+A four-step onboarding wizard introduces the application, lets Users select their expense currency, configure maintenance intervals and a warning threshold, and review their preferences. Currency is fixed after setup to avoid reinterpreting existing financial records, except when restoring a complete backup. Maintenance preferences remain editable in Settings.
 
-No account or bicycle registration is required. Onboarding completion and preferences are persisted locally. A dedicated startup entry route and centralized navigation guard direct users to onboarding or Home as appropriate.
+A previously exported backup with completed onboarding can also be restored directly from the welcome screen. No account or bicycle registration is required. Onboarding completion and preferences are persisted locally. A dedicated startup entry route and centralized navigation guard direct users to onboarding or Home as appropriate.
 
 ### Bicycle and component lifecycle
 
@@ -32,23 +32,23 @@ Replacing a component preserves snapshots of the previous and new components in 
 
 ### Repairs and preventive maintenance
 
-Riders can record repairs and routine maintenance separately from replacements, including date, mileage, description, notes and whether the work was performed personally or professionally.
+Users can record repairs and routine maintenance separately from replacements, including date, mileage, description, notes and whether the work was performed personally or professionally.
 
 Mileage-based reminders use configurable intervals and a warning percentage for brakes, wheels and motor. They are derived from current mileage and component installation mileage; replacing a component starts a new lifecycle. Unknown installation mileage produces an unknown reminder status. Battery specifications and history are tracked separately from mileage reminders.
 
-Reminders are estimates, not guarantees of safe riding. System notifications are intentionally deferred; riders can review reminders in the application.
+Reminders are estimates, not guarantees of safe riding. System notifications are intentionally deferred; Users can review reminders in the application.
 
 ### Expenses and financial records
 
-The Expenses section provides annual totals, year navigation, month-grouped transactions and individual expense details. Riders can create, edit and delete expenses.
+The Expenses section provides annual totals, year navigation, month-grouped transactions and individual expense details. Users can create, edit and delete expenses.
 
-Garage and financial records are intentionally independent. Buying brake pads for $80 and installing them personally should result in an expense of $80, not two charges. If a shop subsequently charges $40 for installation, the combined expense should be $120. Service and replacement records do not automatically create financial transactions.
+Garage and financial records are intentionally independent. Buying brake pads for \$80 and installing them personally should result in an expense of \$80, not two charges. If a shop subsequently charges \$40 for installation, the combined expense should be \$120. Service and replacement records do not automatically create financial transactions.
 
 Amounts are stored as integer minor units in the selected currency, including currencies with zero or three decimal places. No exchange-rate conversion or multi-currency accounting is implemented. The application is not accounting or tax advice and does not replace original receipts.
 
 ### Annual PDF expense reports
 
-The Reports section lets riders select a reporting year, review the annual expense total and transaction count, and save a printer-friendly A4 PDF. The document includes the reporting period, currency and complete transaction history grouped by month, with a repeating title and disclaimer on every page. Empty years cannot be exported.
+The Reports section lets Users select a reporting year, review the annual expense total and transaction count, and save a printer-friendly A4 PDF. The document includes the reporting period, currency and complete transaction history grouped by month, with a repeating title and disclaimer on every page. Empty years cannot be exported.
 
 Reports are generated entirely on the device using Expo Print and pdf-lib. On Android, Save PDF opens the Storage Access Framework directory picker before generation. Cancelling the picker creates no PDF. The application assigns a timestamped filename (`bike-maintenance-expenses-YYYY-MM-DD_HH-mm-ss.pdf`), writes the finished PDF directly to the selected directory and verifies its contents before confirming success. Android restricts selection of certain directories, including the internal storage root; users can select or create an allowed subfolder.
 
@@ -64,11 +64,23 @@ Application settings, bicycle records, components, service and replacement histo
 
 Startup applies database migrations, initializes default settings and loads persisted records before rendering the main application. Database initialization failures display a retry screen rather than automatically deleting user data.
 
-Local backup and restore are planned for Phase 5. Until implemented, clearing application data, uninstalling the application or losing the device may result in permanent data loss. Optional cloud services are a future possibility, not a requirement for core functionality.
+### Local backup and restore
+
+Settings provides manual export and restoration of versioned JSON backups. Backups include application settings, bicycle details, components, replacement history, service records and expenses. Development seed markers, migration metadata, generated reports and caches are excluded.
+
+The version 1 backup envelope identifies the format, format version, application version and creation timestamp. Distances and monetary amounts retain their integer storage units, and timestamps are serialized as ISO strings. Backup files are limited to 10 MiB.
+
+On Android, export uses the Storage Access Framework directory picker and writes a timestamped file (`bike-maintenance-backup-YYYY-MM-DD_HH-mm-ss.json`) directly to the selected directory. Generated content is validated before saving and read back for integrity verification. Incomplete destination files are removed where possible.
+
+Import uses the native document picker. The application validates the file structure, supported format version, field values and record relationships before displaying a preview. Restoration requires explicit confirmation and replaces existing application data in a single SQLite transaction. Application providers are then reloaded from persisted records. A failed transaction is designed to roll back without replacing existing data; failure-path testing remains outstanding.
+
+Backups are not encrypted and may contain personal and financial information. Keep copies outside the application's private storage to protect against uninstallation, data clearing or device loss. There is no automatic backup, cloud synchronization or account requirement.
+
+**Platform limitation:** Backup export is implemented on Android only. Import supports Android and iOS at source level; iOS runtime validation and export implementation remain release requirements.
 
 ## Current development status
 
-The project is a functional development prototype. Core workflows and local persistence have been implemented; the approved application screen redesign has been implemented. Shared component accessibility improvements and design-token consistency refactoring have been implemented. Source-level RTL readiness, font scaling, reduced motion, screen-level accessibility review and final cleanup are complete. Comprehensive runtime testing remains outstanding before release.
+The project is a functional development prototype. Core workflows and local persistence have been implemented; the approved application screen redesign has been implemented. Shared component accessibility improvements and design-token consistency refactoring have been implemented. Source-level RTL readiness, font scaling, reduced motion, screen-level accessibility review and final cleanup are complete. Local backup and restore implementation and source-level review are complete. Localization and LTR/RTL support are the next development phase. Core runtime testing remains outstanding before release.
 
 Implemented features:
 
@@ -90,10 +102,12 @@ Implemented features:
 - Separate development mock database and one-time persistent mock expense seeding after onboarding.
 - Native splash screen integration and startup error recovery screen.
 - Centralized onboarding navigation guard and automatic route discovery.
+- Versioned local JSON backup export, validated import, preview and transactional restoration.
+- First-launch backup restoration and application state rehydration after restore.
 - About screen with application version and configurable source code link.
 - Searchable offline application and third-party license viewer with automated license collection.
 
-Android is the current development platform. Annual PDF saving has been demonstrated on the Android emulator. **Saving PDF reports on iPhone (iOS) is not implemented yet** and is deferred until cross-platform release preparation. Backup/restore remains planned; system notifications are deferred. Comprehensive testing remains outstanding.
+Android is the current development platform. Annual PDF saving has been demonstrated on the Android emulator. **Saving PDF reports on iPhone (iOS) is not implemented yet** and is deferred until cross-platform release preparation. Android backup export and restoration have been exercised during development. iOS backup export remains unimplemented; iOS import requires runtime validation. System notifications are deferred. Minimal core release testing remains outstanding.
 
 ## UI/UX design
 
@@ -113,9 +127,9 @@ The prototypes are design references, not production application screens. The mo
 | Language | TypeScript                                                          |
 | Navigation | Expo Router                                                         |
 | UI | React Native StyleSheet, Phosphor React Native, react-native-svg    |
-| Typography | Expo Font, locally bundled Plus Jakarta Sans, Noto Sans and Noto Sans          |
+| Typography | Expo Font, locally bundled Plus Jakarta Sans, Noto Sans and locale-specific fonts |
 | Localization foundation | React Context, locale-aware typography and LTR/RTL layout direction |
-| Code quality | TypeScript, ESLint and Expo ESLint configuration |
+| Code quality | TypeScript, ESLint, Prettier and Stylistic ESLint rules |
 | State management | React Context and state hooks                                       |
 | Local database | Expo SQLite, Drizzle ORM                                            |
 | Schema migrations | Drizzle Kit                                                         |
@@ -124,7 +138,8 @@ The prototypes are design references, not production application screens. The mo
 | License generation | Node.js filesystem APIs and npm lockfile                            |
 | Date selection | React Native Community DateTimePicker                               |
 | PDF generation and layout | Expo Print, pdf-lib                                                 |
-| Android PDF saving | Expo FileSystem, Storage Access Framework                           |
+| Android PDF and backup saving | Expo FileSystem, Storage Access Framework |
+| Backup import | Expo DocumentPicker, Expo FileSystem |
 | Development | Expo development client, Android emulator, scrcpy                   |
 
 ## Getting started
@@ -152,12 +167,14 @@ npx expo start --dev-client
 
 Press `a` to open the application on the connected emulator or device. Rebuild the native development client when native dependencies change.
 
-Run the TypeScript and lint checks with:
+Run the TypeScript and formatting/lint checks with:
 
 ```bash
 npx tsc --noEmit --noUnusedLocals --noUnusedParameters
-npx expo lint
+npm run format:check
 ```
+
+Apply formatting and automatic lint fixes with `npm run format`. The project uses compact TypeScript and JSX formatting, four-space indentation and a 120-character print width.
 
 ### Generated license registry
 
@@ -333,6 +350,7 @@ src/
     index.tsx    Startup destination selection
     onboarding.tsx  Four-step setup wizard
     (tabs)/      Main application tabs
+  backup/        Versioned backup types, repositories, validation and services
   components/    Shared UI and feature components
   config/        Application and development configuration
   constants/     Feature constants and defaults
@@ -406,11 +424,14 @@ docs/
 
 ### Phase 5 — Backup and restore
 
-- [ ] Local backup export and import
-- [ ] Backup validation and data integrity checks
-- [ ] Restore during first-launch setup
+- [x] Versioned local JSON backup contract and explicit record mappings
+- [x] Android backup export and saved-file integrity verification
+- [x] Backup import, validation and preview
+- [x] Transactional full-data restoration and application state reload
+- [x] Settings and first-launch restoration integration
+- [x] Backup source code review and cleanup
 
-### Phase 6 — Localization
+### Phase 6 — Localization and LTR/RTL support
 
 - [ ] Add language selection as the first onboarding step
 - [ ] Persist language preferences independently of expense currency
@@ -422,8 +443,9 @@ docs/
 
 - [ ] Implement PDF saving on iPhone (iOS)
 - [ ] Verify report cache cleanup, cancellation, failure and unexpected termination recovery
-- [ ] Automated unit, database integration, component and end-to-end tests
-- [ ] Backup and restore integrity testing
+- [ ] Implement backup export on iOS
+- [ ] Minimal core functional testing before release
+- [ ] Verify backup restoration, invalid backup rejection, transaction rollback and first-launch import
 - [ ] Android release testing and iOS validation
 - [ ] Finalize and publish the privacy policy; review privacy, error handling and recovery
 - [ ] Verify accessibility, contrast, font scaling, reduced motion and screen-reader behavior
