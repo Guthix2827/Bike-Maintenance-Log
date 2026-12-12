@@ -21,7 +21,7 @@ export default function LicenseDetailsScreen() {
         try {
             await Linking.openURL(url);
         } catch {
-            Alert.alert('Unable to open link', 'Please try again later.');
+            Alert.alert(localize('remaining.unable_to_open_link'), localize('remaining.please_try_again_later'));
         }
     };
 
@@ -36,7 +36,7 @@ export default function LicenseDetailsScreen() {
                 <Card style={styles.notice}>
                     <AppIcon name="error" size={26} color={colors.warningText} />
                     <AppText color={colors.textSecondary} style={styles.noticeText}>
-                        The requested license could not be found.
+                        {localize('remaining.the_requested_license_could_not_be_found')}
                     </AppText>
                 </Card>
             </Screen>
@@ -114,7 +114,7 @@ export default function LicenseDetailsScreen() {
                     <AppIcon name="error" size={26} color={colors.warningText} />
                     <View style={styles.noticeDetails}>
                         <AppText style={styles.noticeTitle} accessibilityRole="header">
-                            License text unavailable
+                            {localize('remaining.license_text_unavailable')}
                         </AppText>
                         <AppText color={colors.textSecondary} style={styles.noticeText}>
                             The original license text was not found in the installed package. Refer to the package's

@@ -40,7 +40,7 @@ export default function ExpenseFormScreen() {
             <Screen>
                 <Card>
                     <AppText variant="h2" accessibilityRole="header">
-                        Expense unavailable
+                        {localize('remaining.expense_unavailable')}
                     </AppText>
                     <AppText color={colors.textSecondary}>{localize('ui.this_expense_cannot_be_edited')}</AppText>
                     <AppButton title={localize('ui.go_back')} onPress={() => router.back()} />
@@ -76,33 +76,45 @@ function ExpenseForm({ expense }: ExpenseFormProps) {
         if (amountMinor === null) {
             const message =
                 currency.decimalPlaces === 0
-                    ? 'Enter a whole number greater than zero.'
-                    : `Enter an amount greater than zero, with up to ${currency.decimalPlaces} decimal places.`;
-            Alert.alert('Invalid amount', message);
+                    ? localize('review.enter_a_whole_number_greater_than_zero')
+                    : localize('review.decimal_amount', { count: currency.decimalPlaces });
+            Alert.alert(localize('remaining.invalid_amount'), message);
             return;
         }
 
         if (description.trim() === '') {
-            Alert.alert('Missing description', 'Please enter an expense description.');
+            Alert.alert(
+                localize('remaining.missing_description'),
+                localize('remaining.please_enter_an_expense_description'),
+            );
             return;
         }
 
         const selectedCategory = EXPENSE_CATEGORIES.find(item => item.value === category);
 
         if (!selectedCategory) {
-            Alert.alert('Missing category', 'Please select an expense category.');
+            Alert.alert(
+                localize('remaining.missing_category'),
+                localize('remaining.please_select_an_expense_category'),
+            );
             return;
         }
 
         const selectedPaymentMethod = PAYMENT_METHODS.find(item => item.value === paymentMethod);
 
         if (!selectedPaymentMethod) {
-            Alert.alert('Invalid payment method', 'Please select a valid payment method.');
+            Alert.alert(
+                localize('remaining.invalid_payment_method'),
+                localize('remaining.please_select_a_valid_payment_method'),
+            );
             return;
         }
 
         if (!isValidDate(date) || date > getTodayDate()) {
-            Alert.alert('Invalid date', 'Select a valid expense date that is not in the future.');
+            Alert.alert(
+                localize('remaining.invalid_date'),
+                localize('remaining.select_a_valid_expense_date_that_is_not_in_the_future'),
+            );
             return;
         }
 
@@ -118,7 +130,10 @@ function ExpenseForm({ expense }: ExpenseFormProps) {
         const saved = expense ? await updateExpense(expense.id, input) : await addExpense(input);
 
         if (!saved) {
-            Alert.alert('Unable to save', 'The expense could not be saved. Please try again.');
+            Alert.alert(
+                localize('remaining.unable_to_save'),
+                localize('remaining.the_expense_could_not_be_saved_please_try_again'),
+            );
             return;
         }
 
@@ -129,7 +144,13 @@ function ExpenseForm({ expense }: ExpenseFormProps) {
         <Screen
             footer={
                 <AppButton
-                    title={isSaving ? 'Saving...' : isEditing ? 'Save changes' : 'Add expense'}
+                    title={
+                        isSaving
+                            ? localize('remaining.saving')
+                            : isEditing
+                              ? localize('review.save_changes')
+                              : localize('review.add_expense')
+                    }
                     icon="check"
                     segmented
                     loading={isSaving}
@@ -139,7 +160,7 @@ function ExpenseForm({ expense }: ExpenseFormProps) {
             }
         >
             <ScreenHeader
-                title={isEditing ? 'Edit expense' : 'Add expense'}
+                title={isEditing ? localize('review.edit_expense') : localize('review.add_expense')}
                 variant="secondary"
                 onBack={() => {
                     if (!isSaving) {
@@ -186,6 +207,7 @@ function ExpenseForm({ expense }: ExpenseFormProps) {
                         required
                         value={date}
                         onChange={setDate}
+                        minimumDate={new Date(2026, 0, 1)}
                         maximumDate={new Date()}
                     />
                 </Card>
@@ -218,15 +240,7 @@ function ExpenseForm({ expense }: ExpenseFormProps) {
             <View style={styles.section}>
                 <SectionHeader title={localize('ui.notes')} />
                 <Card>
-                    <FormField
-                        label={localize('ui.additional_information')}
-                        optional
-                        editable={!isSaving}
-                        value={notes}
-                        onChangeText={setNotes}
-                        placeholder={localize('ui.additional_expense_information')}
-                        multiline
-                    />
+                    <FormField optional editable={!isSaving} value={notes} onChangeText={setNotes} multiline />
                 </Card>
             </View>
         </Screen>

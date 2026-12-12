@@ -1,14 +1,14 @@
 import { useLocalization as useUiLocalization, useLocalization } from '@/localization';
-import { View, StyleSheet } from 'react-native';
+import { View, StyleSheet, Pressable } from 'react-native';
 import { Card } from '@/components/ui/Card';
 import { AppText } from '@/components/ui/AppText';
 import { AppButton } from '@/components/ui/AppButton';
-import { IconButton } from '@/components/ui/IconButton';
 import { InfoRow } from '@/components/ui/InfoRow';
 import { Divider } from '@/components/ui/Divider';
 import type { Bicycle } from '@/types/bicycle';
 import { formatDate } from '@/types/garage';
-import { colors, spacing } from '@/theme';
+import { colors, layout, spacing } from '@/theme';
+import { AppIcon } from '@/components/ui/AppIcon';
 
 type BicycleOverviewProps = { bicycle: Bicycle; onEdit: () => void; onRecordService: () => void };
 
@@ -19,31 +19,28 @@ export function BicycleOverview({ bicycle, onEdit, onRecordService }: BicycleOve
 
     return (
         <Card style={styles.card}>
-            <View style={[styles.header, { direction }]}>
-                <AppText accessibilityRole="header" style={styles.name}>
-                    {bicycle.name}
-                </AppText>
-                <IconButton
-                    icon="edit"
-                    variant="muted"
-                    accessibilityLabel={localize('ui.edit_bicycle')}
-                    onPress={onEdit}
-                    style={styles.editButton}
-                />
-            </View>
+            <Pressable
+                style={({ pressed }) => [styles.header, { direction, opacity: pressed ? 0.7 : 1 }]}
+                onPress={onEdit}
+                accessibilityRole="button"
+                accessibilityLabel={`${localize('common.edit')} ${bicycle.name}`}
+            >
+                <AppText style={styles.name}>{bicycle.name}</AppText>
+                <AppIcon name="edit" size="lg" color={colors.textSecondary} />
+            </Pressable>
             <Divider />
             <View>
-                <InfoRow label={localize('ui.brand')} value={bicycle.brand || 'Unknown'} />
-                <InfoRow label={localize('ui.model')} value={bicycle.model || 'Unknown'} />
+                <InfoRow label={localize('ui.brand')} value={bicycle.brand || localize('review.unknown')} />
+                <InfoRow label={localize('ui.model')} value={bicycle.model || localize('review.unknown')} />
                 <InfoRow
                     label={localize('ui.purchase_date')}
-                    value={bicycle.purchasedAt ? formatDate(bicycle.purchasedAt) : 'Unknown'}
+                    value={bicycle.purchasedAt ? formatDate(bicycle.purchasedAt, locale) : localize('review.unknown')}
                 />
             </View>
             <Divider />
             <View
                 accessible
-                accessibilityLabel={`Total mileage: ${mileage} kilometers`}
+                accessibilityLabel={localize('review.total_mileage_a11y', { distance: mileage })}
                 style={[styles.mileageRow, { direction }]}
             >
                 <AppText color={colors.textSecondary} style={styles.mileageLabel}>
@@ -76,7 +73,7 @@ export function BicycleOverview({ bicycle, onEdit, onRecordService }: BicycleOve
 
 const styles = StyleSheet.create({
     card: { gap: spacing.md },
-    header: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+    header: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, minHeight: layout.minTouchTarget },
     name: { flex: 1, fontSize: 16, fontWeight: '500' },
     editButton: { borderWidth: 1, borderColor: colors.primaryTrack },
     mileageRow: {

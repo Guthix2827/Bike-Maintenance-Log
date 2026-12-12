@@ -16,15 +16,14 @@ import { colors, spacing } from '@/theme';
 
 type HistoryFilter = 'all' | ServiceHistoryEntry['type'];
 
-const filterOptions: { label: string; value: HistoryFilter }[] = [
-    { label: 'All service types', value: 'all' },
-    { label: 'Repairs', value: 'repair' },
-    { label: 'Maintenance', value: 'maintenance' },
-    { label: 'Replacements', value: 'replacement' },
-];
-
 export default function ServiceHistoryScreen() {
     const { t: localize } = useUiLocalization();
+    const filterOptions: { label: string; value: HistoryFilter }[] = [
+        { label: localize('review.all_service_types'), value: 'all' },
+        { label: localize('categories.repair'), value: 'repair' },
+        { label: localize('categories.maintenance'), value: 'maintenance' },
+        { label: localize('review.replacements'), value: 'replacement' },
+    ];
     const router = useRouter();
     const { garage } = useGarage();
     const { direction } = useLocalization();
@@ -68,8 +67,8 @@ export default function ServiceHistoryScreen() {
                         </AppText>
                         <AppText color={colors.textSecondary} style={styles.emptyDescription}>
                             {history.length === 0
-                                ? 'Repairs, maintenance and component replacements will appear here.'
-                                : 'No records match the selected filter.'}
+                                ? localize('review.repairs_maintenance_and_component_replacements_will_appear_here')
+                                : localize('review.no_records_match_the_selected_filter')}
                         </AppText>
                     </Card>
                 ) : (

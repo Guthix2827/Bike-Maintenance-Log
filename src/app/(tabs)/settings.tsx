@@ -17,7 +17,7 @@ export default function SettingsScreen() {
     return (
         <Screen>
             {/* Preferences */}
-            <View style={styles.section}>
+            <View style={[styles.section, styles.firstSection]}>
                 <SectionHeader title={t('setup.preferences')} />
                 <Card style={styles.card}>
                     <SettingsRow
@@ -67,7 +67,6 @@ export default function SettingsScreen() {
                     <Divider />
                     <SettingsRow
                         title={t('setup.privacy')}
-                        description={t('setup.privacyDescription')}
                         icon="shield"
                         onPress={() => router.push('/settings/privacy-policy')}
                     />
@@ -77,4 +76,8 @@ export default function SettingsScreen() {
     );
 }
 
-const styles = StyleSheet.create({ section: { gap: spacing.md }, card: { paddingVertical: 0, gap: 0 } });
+const styles = StyleSheet.create({
+    section: { gap: spacing.md },
+    card: { paddingVertical: 0, gap: 0 },
+    firstSection: { marginTop: spacing.md },
+});

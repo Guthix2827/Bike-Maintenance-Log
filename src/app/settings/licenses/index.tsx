@@ -53,7 +53,7 @@ export default function LicensesScreen() {
                         <View style={styles.section}>
                             <SectionHeader title={localize('ui.application_license')} />
                             <AppText color={colors.textSecondary} style={styles.description}>
-                                Licensing terms for Bike Maintenance Log itself.
+                                {localize('remaining.licensing_terms_for_bike_maintenance_log_itself')}
                             </AppText>
                             <Card style={styles.applicationCard}>
                                 <SettingsRow
@@ -115,10 +115,10 @@ export default function LicensesScreen() {
                             <AppIcon name="search" size={36} color={colors.textSecondary} />
                         </View>
                         <AppText accessibilityRole="header" style={styles.emptyTitle}>
-                            No packages found
+                            {localize('remaining.no_packages_found')}
                         </AppText>
                         <AppText color={colors.textSecondary} style={styles.emptyDescription}>
-                            Try a different package name or license.
+                            {localize('remaining.try_a_different_package_name_or_license')}
                         </AppText>
                     </Card>
                 }

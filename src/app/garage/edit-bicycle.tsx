@@ -8,13 +8,12 @@ import { AppButton } from '@/components/ui/AppButton';
 import { FormField } from '@/components/ui/FormField';
 import { DateField } from '@/components/ui/DateField';
 import { ScreenHeader } from '@/components/ui/ScreenHeader';
-import { SectionHeader } from '@/components/ui/SectionHeader';
 import { useGarage } from '@/context/GarageContext';
 import { getTodayDate, isValidDate } from '@/types/garage';
 import { spacing } from '@/theme';
 
 export default function EditBicycleScreen() {
-    const { t: localize } = useUiLocalization();
+    const { t } = useUiLocalization();
     const router = useRouter();
     const { garage, updateBicycle, isSaving } = useGarage();
     const { bicycle } = garage;
@@ -29,12 +28,15 @@ export default function EditBicycleScreen() {
         }
 
         if (name.trim() === '') {
-            Alert.alert('Missing bicycle name', 'Please enter a name for your bicycle.');
+            Alert.alert(t('remaining.missing_bicycle_name'), t('remaining.please_enter_a_name_for_your_bicycle'));
             return;
         }
 
         if (purchaseDate !== '' && (!isValidDate(purchaseDate) || purchaseDate > getTodayDate())) {
-            Alert.alert('Invalid purchase date', 'Select a valid date that is not in the future.');
+            Alert.alert(
+                t('remaining.invalid_purchase_date'),
+                t('remaining.select_a_valid_date_that_is_not_in_the_future'),
+            );
             return;
         }
 
@@ -47,7 +49,7 @@ export default function EditBicycleScreen() {
         });
 
         if (!saved) {
-            Alert.alert('Unable to save', 'Please check the bicycle information.');
+            Alert.alert(t('remaining.unable_to_save'), t('remaining.please_check_the_bicycle_information'));
             return;
         }
 
@@ -59,7 +61,7 @@ export default function EditBicycleScreen() {
         <Screen
             footer={
                 <AppButton
-                    title={isSaving ? 'Saving...' : 'Save changes'}
+                    title={isSaving ? t('remaining.saving') : t('review.save_changes')}
                     icon="check"
                     segmented
                     loading={isSaving}
@@ -69,7 +71,7 @@ export default function EditBicycleScreen() {
             }
         >
             <ScreenHeader
-                title={localize('ui.edit_bicycle')}
+                title={t('ui.general_information')}
                 variant="secondary"
                 onBack={() => {
                     if (!isSaving) {
@@ -78,51 +80,49 @@ export default function EditBicycleScreen() {
                 }}
             />
             <View style={styles.section}>
-                <SectionHeader title={localize('ui.general_information')} />
                 <Card style={styles.form}>
                     <FormField
-                        label={localize('ui.bicycle_name')}
+                        label={t('ui.bicycle_name')}
                         required
                         editable={!isSaving}
                         value={name}
                         onChangeText={setName}
-                        placeholder={localize('ui.my_electric_bike')}
+                        placeholder={t('ui.my_electric_bike')}
                         maxLength={80}
                     />
                     <FormField
-                        label={localize('ui.brand')}
+                        label={t('ui.brand')}
                         optional
                         editable={!isSaving}
                         value={brand}
                         onChangeText={setBrand}
-                        placeholder={localize('ui.enter_brand')}
                         maxLength={80}
                     />
                     <FormField
-                        label={localize('ui.model')}
+                        label={t('ui.model')}
                         optional
                         editable={!isSaving}
                         value={model}
                         onChangeText={setModel}
-                        placeholder={localize('ui.enter_model')}
                         maxLength={80}
                     />
                     <DateField
-                        label={localize('ui.purchase_date')}
+                        label={t('ui.purchase_date')}
                         optional
                         value={purchaseDate}
                         onChange={setPurchaseDate}
+                        minimumDate={new Date(2026, 0, 1)}
                         maximumDate={new Date()}
                         clearable
                     />
                     <FormField
-                        label={localize('ui.notes')}
+                        label={t('ui.notes')}
                         optional
                         editable={!isSaving}
                         value={notes}
                         onChangeText={setNotes}
                         multiline
-                        placeholder={localize('ui.additional_bicycle_information')}
+                        placeholder={t('ui.additional_bicycle_information')}
                     />
                 </Card>
             </View>

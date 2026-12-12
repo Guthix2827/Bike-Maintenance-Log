@@ -68,11 +68,17 @@ export default function BackupSettingsScreen() {
             const result = await exportBackup();
 
             if (result === 'saved') {
-                Alert.alert('Backup saved', 'Your application data has been exported successfully.');
+                Alert.alert(
+                    localize('remaining.backup_saved'),
+                    localize('remaining.your_application_data_has_been_exported_successfully'),
+                );
             }
         } catch (error) {
             console.warn('Backup export failed:', error);
-            Alert.alert('Unable to export backup', 'Your backup could not be saved. Please try again.');
+            Alert.alert(
+                localize('remaining.unable_to_export_backup'),
+                localize('remaining.your_backup_could_not_be_saved_please_try_again'),
+            );
         } finally {
             exportLock.current = false;
             setIsExporting(false);
@@ -94,16 +100,19 @@ export default function BackupSettingsScreen() {
             }
         } catch (error) {
             if (error instanceof BackupValidationError) {
-                Alert.alert('Invalid backup', error.message);
+                Alert.alert(localize('remaining.invalid_backup'), error.message);
                 return;
             }
 
             if (error instanceof BackupImportError) {
-                Alert.alert('Unable to import backup', error.message);
+                Alert.alert(localize('remaining.unable_to_import_backup'), error.message);
                 return;
             }
 
-            Alert.alert('Unable to import backup', 'The selected backup could not be opened. Please try again.');
+            Alert.alert(
+                localize('remaining.unable_to_import_backup'),
+                localize('remaining.the_selected_backup_could_not_be_opened_please_try_again'),
+            );
         } finally {
             importLock.current = false;
             setIsPreparingImport(false);
@@ -123,8 +132,8 @@ export default function BackupSettingsScreen() {
             restoreLock.current = false;
             setIsRestoring(false);
             Alert.alert(
-                'Unable to restore backup',
-                'Your backup could not be restored. Your existing data has not been replaced.',
+                localize('review.unable_to_restore_backup'),
+                localize('review.your_backup_could_not_be_restored_your_existing_data_has_not_been_replaced'),
             );
             return;
         }
@@ -144,8 +153,10 @@ export default function BackupSettingsScreen() {
         const backup = preparedBackup;
         confirmationLock.current = true;
         Alert.alert(
-            'Restore backup?',
-            'This will permanently replace your current bicycle, maintenance history, expenses and application settings. This action cannot be undone.',
+            localize('review.restore_question'),
+            localize(
+                'review.this_will_permanently_replace_your_current_bicycle_maintenance_history_expenses_and_application',
+            ),
             [
                 {
                     text: 'Cancel',
@@ -178,7 +189,7 @@ export default function BackupSettingsScreen() {
                 key="backup-preview"
                 footer={
                     <AppButton
-                        title={isRestoring ? 'Restoring...' : 'Restore backup'}
+                        title={isRestoring ? localize('review.restoring') : localize('review.restore_backup')}
                         icon="restore"
                         variant="destructive"
                         loading={isRestoring}
@@ -201,12 +212,13 @@ export default function BackupSettingsScreen() {
                     <View style={[styles.privacyHeader, { direction }]}>
                         <AppIcon name="warning" size={24} color={colors.danger} />
                         <AppText color={colors.danger} style={styles.privacyTitle}>
-                            Existing data will be replaced
+                            {localize('remaining.existing_data_will_be_replaced')}
                         </AppText>
                     </View>
                     <AppText color={colors.textSecondary} style={styles.description}>
-                        Restoring this backup will permanently replace your current bicycle, maintenance history,
-                        expenses and application settings.
+                        {localize(
+                            'review.restoring_this_backup_will_permanently_replace_your_current_bicycle_maintenance_history_expense',
+                        )}
                     </AppText>
                 </Card>
             </Screen>
@@ -225,7 +237,7 @@ export default function BackupSettingsScreen() {
                 }}
             />
             <AppText color={colors.textSecondary} style={styles.description}>
-                Keep a copy of your application data or transfer it to another device.
+                {localize('remaining.keep_a_copy_of_your_application_data_or_transfer_it_to_another_device')}
             </AppText>
             {/* Export backup */}
             <Card style={styles.actionCard}>
@@ -236,20 +248,20 @@ export default function BackupSettingsScreen() {
                     <View style={styles.headerDetails}>
                         <AppText style={styles.title}>{localize('ui.export_backup')}</AppText>
                         <AppText color={colors.textSecondary} style={styles.subtitle}>
-                            Save a copy of your data
+                            {localize('remaining.save_a_copy_of_your_data')}
                         </AppText>
                     </View>
                 </View>
                 <AppText color={colors.textSecondary} style={styles.description}>
-                    Export your bicycle, maintenance history, expenses and application settings to a JSON file.
+                    {localize('remaining.export_application_settings')}
                 </AppText>
                 {!exportSupported && (
                     <AppText color={colors.textSecondary} style={styles.subtitle}>
-                        Backup export is currently supported on Android only.
+                        {localize('remaining.backup_export_is_currently_supported_on_android_only')}
                     </AppText>
                 )}
                 <AppButton
-                    title={isExporting ? 'Exporting...' : 'Export backup'}
+                    title={isExporting ? 'Exporting...' : localize('review.export_backup')}
                     icon="download"
                     loading={isExporting}
                     disabled={isBusy || !exportSupported}
@@ -265,15 +277,19 @@ export default function BackupSettingsScreen() {
                     <View style={styles.headerDetails}>
                         <AppText style={styles.title}>{localize('ui.restore_backup')}</AppText>
                         <AppText color={colors.textSecondary} style={styles.subtitle}>
-                            Import a previously saved backup
+                            {localize('remaining.import_a_previously_saved_backup')}
                         </AppText>
                     </View>
                 </View>
                 <AppText color={colors.textSecondary} style={styles.description}>
-                    Select a backup file to review its contents before replacing your current application data.
+                    {localize(
+                        'remaining.select_a_backup_file_to_review_its_contents_before_replacing_your_current_application',
+                    )}
                 </AppText>
                 <AppButton
-                    title={isPreparingImport ? 'Opening backup...' : 'Select backup file'}
+                    title={
+                        isPreparingImport ? localize('review.opening_backup') : localize('review.select_backup_file')
+                    }
                     icon="upload"
                     variant="secondary"
                     loading={isPreparingImport}
@@ -288,8 +304,9 @@ export default function BackupSettingsScreen() {
                     <AppText style={styles.privacyTitle}>{localize('ui.your_data_stays_with_you')}</AppText>
                 </View>
                 <AppText color={colors.textSecondary} style={styles.description}>
-                    Backups are not encrypted and may contain personal and financial information. Store them somewhere
-                    safe and share them only with people you trust.
+                    {localize(
+                        'review.backups_are_not_encrypted_and_may_contain_personal_and_financial_information_store_them_somewhe',
+                    )}
                 </AppText>
             </Card>
         </Screen>

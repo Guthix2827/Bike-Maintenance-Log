@@ -1,10 +1,12 @@
 import { StyleSheet } from 'react-native';
 import { AppText } from './AppText';
 import { typography, colors } from '@/theme';
+import { useLocalization } from '@/localization';
 
 type FieldLabelProps = { label: string; required?: boolean; optional?: boolean };
 
 export function FieldLabel({ label, required = false, optional = false }: FieldLabelProps) {
+    const { t } = useLocalization();
     return (
         <AppText
             color={colors.text}
@@ -20,7 +22,7 @@ export function FieldLabel({ label, required = false, optional = false }: FieldL
                 </AppText>
             ) : optional ? (
                 <AppText color={colors.textSecondary} style={styles.optional}>
-                    {' (optional)'}
+                    {` (${t('ui.optional')})`}
                 </AppText>
             ) : null}
         </AppText>

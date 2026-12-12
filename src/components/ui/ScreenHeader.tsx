@@ -19,10 +19,11 @@ export function ScreenHeader({
     subtitle,
     variant = 'main',
     onBack,
-    backLabel = 'Go back',
+    backLabel: suppliedBackLabel,
     action,
 }: ScreenHeaderProps) {
-    const { direction } = useLocalization();
+    const { direction, t: localize } = useLocalization();
+    const backLabel = suppliedBackLabel ?? localize('review.go_back');
 
     return (
         <View style={[styles.container, { direction }]}>
@@ -36,7 +37,7 @@ export function ScreenHeader({
                 />
             )}
             <View style={styles.content}>
-                <AppText variant={variant === 'main' ? 'h1' : 'h2'} color={colors.text} accessibilityRole="header">
+                <AppText variant={variant === 'main' ? 'h1' : 'h2'} accessibilityRole="header">
                     {title}
                 </AppText>
                 {subtitle && <AppText color={colors.textSecondary}>{subtitle}</AppText>}
@@ -58,4 +59,5 @@ const styles = StyleSheet.create({
         padding: 0,
         transform: [{ translateY: 2 }],
     },
+    title: { fontWeight: '700', color: colors.primary },
 });

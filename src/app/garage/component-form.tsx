@@ -69,6 +69,12 @@ function ComponentForm({ component, replacing }: ComponentFormProps) {
     const optionalNumber = (value: string) => (value.trim() === '' ? undefined : parseNumber(value));
     const validPositiveNumber = (value: string) =>
         value.trim() === '' || (Number.isFinite(parseNumber(value)) && parseNumber(value) > 0);
+    const latestReplacement = garage.replacementHistory
+        .filter(record => record.componentId === component.id)
+        .sort((a, b) => b.replacedAt.localeCompare(a.replacedAt))[0];
+    const minimumInstallationDate = replacing
+        ? component.installedAt
+        : latestReplacement?.previousComponent.installedAt;
     const handleSave = async () => {
         if (isSaving) {
             return;
@@ -81,7 +87,15 @@ function ComponentForm({ component, replacing }: ComponentFormProps) {
             (replacing || installationDate !== '') &&
             (!isValidDate(installationDate) || installationDate > getTodayDate())
         ) {
-            Alert.alert('Invalid date', 'Enter a valid installation date in YYYY-MM-DD format.');
+            Alert.alert(
+                localize('remaining.invalid_date'),
+                localize('remaining.enter_a_valid_installation_date_in_yyyy_mm_dd_format'),
+            );
+            return;
+        }
+
+        if (minimumInstallationDate && installationDate && installationDate < minimumInstallationDate) {
+            Alert.alert('Invalid date', 'Installation date cannot precede the previous component installation.');
             return;
         }
 
@@ -89,7 +103,10 @@ function ComponentForm({ component, replacing }: ComponentFormProps) {
             (replacing || km.trim() !== '') &&
             (km.trim() === '' || !Number.isFinite(installationKm) || installationKm < 0 || installationKm > totalKm)
         ) {
-            Alert.alert('Invalid distance', 'Installation km must be between zero and the current bicycle total.');
+            Alert.alert(
+                localize('remaining.invalid_distance'),
+                localize('remaining.installation_km_must_be_between_zero_and_the_current_bicycle_total'),
+            );
             return;
         }
 
@@ -98,12 +115,18 @@ function ComponentForm({ component, replacing }: ComponentFormProps) {
             ((component.installedAt !== null && installationDate < component.installedAt) ||
                 (component.installedAtKm !== null && installationKm < component.installedAtKm))
         ) {
-            Alert.alert('Invalid replacement', 'The replacement cannot precede the current component installation.');
+            Alert.alert(
+                localize('remaining.invalid_replacement'),
+                localize('remaining.the_replacement_cannot_precede_the_current_component_installation'),
+            );
             return;
         }
 
         if (!validPositiveNumber(voltage) || !validPositiveNumber(capacity)) {
-            Alert.alert('Invalid specification', 'Specifications must be positive numbers.');
+            Alert.alert(
+                localize('remaining.invalid_specification'),
+                localize('remaining.specifications_must_be_positive_numbers'),
+            );
             return;
         }
 
@@ -130,8 +153,10 @@ function ComponentForm({ component, replacing }: ComponentFormProps) {
 
         if (!saved) {
             Alert.alert(
-                'Unable to save',
-                replacing ? 'The replacement could not be saved.' : 'The component could not be updated.',
+                localize('remaining.unable_to_save'),
+                replacing
+                    ? localize('review.the_replacement_could_not_be_saved')
+                    : localize('review.the_component_could_not_be_updated'),
             );
             return;
         }
@@ -143,7 +168,7 @@ function ComponentForm({ component, replacing }: ComponentFormProps) {
         <Screen
             footer={
                 <AppButton
-                    title={isSaving ? 'Saving...' : 'Save Changes'}
+                    title={isSaving ? localize('remaining.saving') : localize('review.save_changes')}
                     icon="check"
                     segmented
                     loading={isSaving}
@@ -153,7 +178,7 @@ function ComponentForm({ component, replacing }: ComponentFormProps) {
             }
         >
             <ScreenHeader
-                title={replacing ? 'Record replacement' : 'Edit component'}
+                title={replacing ? localize('review.record_replacement') : localize('review.edit_component')}
                 variant="secondary"
                 onBack={() => {
                     if (!isSaving) {
@@ -169,7 +194,7 @@ function ComponentForm({ component, replacing }: ComponentFormProps) {
                 <View style={styles.overviewDetails}>
                     <AppText style={styles.componentName}>{localize(`components.${component.id}`)}</AppText>
                     <AppText color={colors.textSecondary} style={styles.componentCaption}>
-                        {replacing ? 'Component to replace' : 'Component details'}
+                        {replacing ? localize('review.component_to_replace') : localize('review.component_details')}
                     </AppText>
                 </View>
             </Card>
@@ -185,12 +210,14 @@ function ComponentForm({ component, replacing }: ComponentFormProps) {
                         onChange={setDate}
                         maximumDate={new Date()}
                         minimumDate={
-                            replacing && component.installedAt
-                                ? new Date(`${component.installedAt}T00:00:00`)
-                                : undefined
+                            minimumInstallationDate ? new Date(`${minimumInstallationDate}T00:00:00`) : undefined
                         }
                         clearable={!replacing}
-                        hint={replacing ? 'Date the new component was installed.' : 'Leave empty if unknown.'}
+                        hint={
+                            replacing
+                                ? localize('review.date_the_new_component_was_installed')
+                                : localize('review.leave_empty_if_unknown')
+                        }
                     />
                     <FormField
                         editable={!isSaving}
@@ -202,7 +229,7 @@ function ComponentForm({ component, replacing }: ComponentFormProps) {
                         keyboardType="decimal-pad"
                         placeholder="0"
                         suffix="km"
-                        hint={`Current total: ${totalKm.toLocaleString(locale === 'he' ? 'he-IL' : 'en-US')} km`}
+                        hint={localize('review.current_total_km', { distance: totalKm.toLocaleString(locale) })}
                     />
                 </Card>
             </View>
@@ -216,7 +243,6 @@ function ComponentForm({ component, replacing }: ComponentFormProps) {
                         optional
                         value={brand}
                         onChangeText={setBrand}
-                        placeholder={localize('ui.enter_brand')}
                     />
                     <FormField
                         editable={!isSaving}
@@ -224,7 +250,6 @@ function ComponentForm({ component, replacing }: ComponentFormProps) {
                         optional
                         value={model}
                         onChangeText={setModel}
-                        placeholder={localize('ui.enter_model')}
                     />
                     {component.id === 'battery' && (
                         <>
@@ -235,7 +260,7 @@ function ComponentForm({ component, replacing }: ComponentFormProps) {
                                 onChange={setVoltage}
                                 placeholder={localize('ui.not_specified')}
                                 options={[
-                                    { label: 'Not specified', value: '' },
+                                    { label: localize('review.not_specified'), value: '' },
                                     ...BATTERY_VOLTAGES.map(value => ({ label: `${value} V`, value: String(value) })),
                                 ]}
                             />
@@ -246,7 +271,7 @@ function ComponentForm({ component, replacing }: ComponentFormProps) {
                                 onChange={setCapacity}
                                 placeholder={localize('ui.not_specified')}
                                 options={[
-                                    { label: 'Not specified', value: '' },
+                                    { label: localize('review.not_specified'), value: '' },
                                     ...BATTERY_CAPACITIES.map(value => ({
                                         label: `${value} Ah`,
                                         value: String(value),
@@ -264,7 +289,7 @@ function ComponentForm({ component, replacing }: ComponentFormProps) {
                     <Card>
                         <ServiceProviderField
                             label={localize('ui.installed_by')}
-                            selfLabel="Self-installed"
+                            selfLabel={localize('review.self_installed')}
                             value={method}
                             onChange={setMethod}
                             disabled={isSaving}
@@ -276,15 +301,7 @@ function ComponentForm({ component, replacing }: ComponentFormProps) {
             <View style={styles.section}>
                 <SectionHeader title={localize('ui.notes')} />
                 <Card>
-                    <FormField
-                        editable={!isSaving}
-                        label={localize('ui.additional_information')}
-                        optional
-                        value={notes}
-                        onChangeText={setNotes}
-                        multiline
-                        placeholder={localize('ui.additional_information')}
-                    />
+                    <FormField editable={!isSaving} optional value={notes} onChangeText={setNotes} multiline />
                 </Card>
             </View>
             {/* Replacement information */}
@@ -292,8 +309,9 @@ function ComponentForm({ component, replacing }: ComponentFormProps) {
                 <View style={[styles.notice, { direction }]}>
                     <AppIcon name="info" size={24} color={colors.textSecondary} />
                     <AppText color={colors.textSecondary} style={styles.noticeText}>
-                        The previous component will be saved in your replacement history. Your bicycle's total km will
-                        not change.
+                        {localize(
+                            'review.the_previous_component_will_be_saved_in_your_replacement_history_your_bicycle_s_total_km_will_n',
+                        )}
                     </AppText>
                 </View>
             )}

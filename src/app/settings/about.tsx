@@ -12,43 +12,42 @@ import { applicationConfig } from '@/config/application';
 import { typography, colors, spacing } from '@/theme';
 
 export default function AboutScreen() {
-    const { t: localize } = useUiLocalization();
+    const { t, direction } = useUiLocalization();
     const router = useRouter();
     const openExternalLink = async (url: string) => {
         try {
             await Linking.openURL(url);
         } catch {
-            Alert.alert('Unable to open link', 'Please try again later.');
+            Alert.alert(t('remaining.unable_to_open_link'), t('remaining.please_try_again_later'));
         }
     };
 
     return (
         <Screen>
-            <ScreenHeader title={localize('ui.about')} variant="secondary" onBack={() => router.back()} />
+            <ScreenHeader title={t('ui.about')} variant="secondary" onBack={() => router.back()} />
             {/* Application identity */}
             <Card style={styles.identityCard}>
-                <View style={styles.identity}>
+                <View style={[styles.identity, { direction }]}>
                     <AppText accessibilityRole="header" style={styles.appName}>
-                        {applicationConfig.name}
+                        {t('application.name')}
                     </AppText>
                     <AppText color={colors.textSecondary} style={styles.version}>
-                        {localize('ui.version')}
-                        {applicationConfig.version}
+                        {t('ui.version')} {applicationConfig.version}
                     </AppText>
                 </View>
                 <Divider />
                 <AppText color={colors.textSecondary} style={styles.description}>
-                    {applicationConfig.description}
+                    {t('application.description')}
                 </AppText>
             </Card>
             {/* Application information */}
             <View style={styles.section}>
-                <SectionHeader title={localize('ui.application_information')} />
+                <SectionHeader title={t('ui.application_information')} />
                 <Card style={styles.informationCard}>
                     {!!applicationConfig.repositoryUrl && (
                         <>
                             <SettingsRow
-                                title={localize('ui.source_code')}
+                                title={t('ui.source_code')}
                                 icon="code"
                                 external
                                 onPress={() => openExternalLink(applicationConfig.repositoryUrl)}
@@ -57,8 +56,8 @@ export default function AboutScreen() {
                         </>
                     )}
                     <SettingsRow
-                        title={localize('ui.licenses')}
-                        description={localize('ui.application_and_third_party_licenses')}
+                        title={t('ui.licenses')}
+                        description={t('ui.application_and_third_party_licenses')}
                         icon="document"
                         onPress={() => router.push('/settings/licenses')}
                     />
@@ -70,7 +69,7 @@ export default function AboutScreen() {
 
 const styles = StyleSheet.create({
     identityCard: { paddingVertical: 18, gap: spacing.lg },
-    identity: { gap: spacing.sm },
+    identity: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.sm },
     appName: { fontSize: 22, lineHeight: 30, fontWeight: '600', letterSpacing: -0.7, includeFontPadding: false },
     version: {
         fontSize: typography.captionCompact.fontSize,

@@ -1,8 +1,6 @@
 # Bike Maintenance Log
 
-**Track maintenance. Ride safely.**
-
-Bike Maintenance Log is an offline-first mobile application designed primarily for electric bicycle delivery Users and frequent Users who depend on their bicycles every day. It brings bicycle maintenance, component replacements, mileage and operating expenses together in one place.
+Bike Maintenance Log is an offline-first mobile application for tracking electric bicycle maintenance and expenses. It brings bicycle maintenance, component replacements, mileage and operating expenses together in one place.
 
 The project is being developed as an educational and portfolio project, driven by a practical everyday need.
 
@@ -18,13 +16,13 @@ An additional objective is to gain practical experience building, packaging and 
 
 ### First-launch setup
 
-A four-step onboarding wizard introduces the application, lets Users select their expense currency, configure maintenance intervals and a warning threshold, and review their preferences. Currency is fixed after setup to avoid reinterpreting existing financial records, except when restoring a complete backup. Maintenance preferences remain editable in Settings.
+A five-step onboarding wizard lets users select their language, introduces the application, and lets them select their expense currency, configure maintenance intervals and a warning threshold, and review their preferences. Currency is fixed after setup to avoid reinterpreting existing financial records, except when restoring a complete backup. Maintenance and language preferences remain editable in Settings. Language selection is independent of expense currency.
 
 A previously exported backup with completed onboarding can also be restored directly from the welcome screen. No account or bicycle registration is required. Onboarding completion and preferences are persisted locally. A dedicated startup entry route and centralized navigation guard direct users to onboarding or Home as appropriate.
 
 ### Bicycle and component lifecycle
 
-The Garage manages one electric bicycle per installation, including identification, purchase information and total mileage. A new Garage displays an unconfigured bicycle and component slots. The bicycle and its slots are persisted atomically on the first successful Garage mutation; expense-only users do not need to create a bicycle record.
+The Maintenance section manages one electric bicycle per installation, including identification, purchase information and total mileage. A new Garage displays an unconfigured bicycle and component slots. The bicycle and its slots are persisted atomically on the first successful Garage mutation; expense-only users do not need to create a bicycle record.
 
 The application tracks front and rear brakes, front and rear wheels, motor and battery. Installation dates and mileage can remain unknown until the rider supplies them. Battery voltage and capacity can also be recorded.
 
@@ -32,15 +30,15 @@ Replacing a component preserves snapshots of the previous and new components in 
 
 ### Repairs and preventive maintenance
 
-Users can record repairs and routine maintenance separately from replacements, including date, mileage, description, notes and whether the work was performed personally or professionally.
+users can record repairs and routine maintenance separately from replacements, including date, mileage, description, notes and whether the work was performed personally or professionally.
 
 Mileage-based reminders use configurable intervals and a warning percentage for brakes, wheels and motor. They are derived from current mileage and component installation mileage; replacing a component starts a new lifecycle. Unknown installation mileage produces an unknown reminder status. Battery specifications and history are tracked separately from mileage reminders.
 
-Reminders are estimates, not guarantees of safe riding. System notifications are intentionally deferred; Users can review reminders in the application.
+Reminders are estimates, not guarantees of safe riding. System notifications are intentionally deferred; users can review reminders in the application.
 
 ### Expenses and financial records
 
-The Expenses section provides annual totals, year navigation, month-grouped transactions and individual expense details. Users can create, edit and delete expenses.
+The Expenses section provides annual totals, year navigation, month-grouped transactions and individual expense details. users can create, edit and delete expenses.
 
 Garage and financial records are intentionally independent. Buying brake pads for \$80 and installing them personally should result in an expense of \$80, not two charges. If a shop subsequently charges \$40 for installation, the combined expense should be \$120. Service and replacement records do not automatically create financial transactions.
 
@@ -48,7 +46,7 @@ Amounts are stored as integer minor units in the selected currency, including cu
 
 ### Annual PDF expense reports
 
-The Reports section lets Users select a reporting year, review the annual expense total and transaction count, and save a printer-friendly A4 PDF. The document includes the reporting period, currency and complete transaction history grouped by month, with a repeating title and disclaimer on every page. Empty years cannot be exported.
+The Reports section lets users select a reporting year from 2026 through the current year, review the annual expense total and transaction count, and save a printer-friendly A4 PDF. The document includes the reporting period, currency and complete transaction history grouped by month, with a repeating title and disclaimer on every page. Empty years cannot be exported.
 
 Reports are generated entirely on the device using Expo Print and pdf-lib. On Android, Save PDF opens the Storage Access Framework directory picker before generation. Cancelling the picker creates no PDF. The application assigns a timestamped filename (`bike-maintenance-expenses-YYYY-MM-DD_HH-mm-ss.pdf`), writes the finished PDF directly to the selected directory and verifies its contents before confirming success. Android restricts selection of certain directories, including the internal storage root; users can select or create an allowed subfolder.
 
@@ -57,6 +55,10 @@ The final PDF is held in memory rather than retained in the application cache. I
 **Platform limitation:** PDF saving on iPhone (iOS) is not implemented yet. A separate iOS destination-saving implementation and validation are required before release.
 
 Reports contain user-recorded expenses and do not replace original receipts, invoices or official tax documentation.
+
+### Localization
+
+The interface is available in English and Hebrew, with bundled translation resources, locale-specific fonts and direction-aware navigation, forms and dialogs. Language can be changed in Settings without changing the expense currency. Distance controls retain left-to-right progression in both layout directions. Native Android date picker language follows the system language. PDF localization and cross-platform behavior require final verification.
 
 ### Offline-first storage
 
@@ -80,23 +82,23 @@ Backups are not encrypted and may contain personal and financial information. Ke
 
 ## Current development status
 
-The project is a functional development prototype. Core workflows and local persistence have been implemented; the approved application screen redesign has been implemented. Shared component accessibility improvements and design-token consistency refactoring have been implemented. Source-level RTL readiness, font scaling, reduced motion, screen-level accessibility review and final cleanup are complete. Local backup and restore implementation and source-level review are complete. Localization and LTR/RTL support are the next development phase. Core runtime testing remains outstanding before release.
+The project is a functional development prototype. Core workflows and local persistence have been implemented; the approved application screen redesign has been implemented. Shared component accessibility improvements and design-token consistency refactoring have been implemented. Source-level RTL readiness, font scaling, reduced motion, screen-level accessibility review and final cleanup are complete. Local backup and restore implementation and source-level review are complete. English and Hebrew localization, language selection and LTR/RTL interface support have been implemented, with final verification remaining before release. Core runtime testing and cross-platform release preparation are next.
 
 Implemented features:
 
 - Home dashboard with mileage, quick actions and maintenance reminders.
-- Single-bicycle Garage, editable bicycle details and mileage tracking.
+- Single-bicycle Maintenance section, editable bicycle details and mileage tracking.
 - Component installation records, battery specifications and replacement history.
 - Repair and maintenance records with combined service history.
 - Annual expense totals, year navigation and month-grouped history.
 - Manual expense creation, editing and deletion with confirmation.
 - Annual A4 PDF expense reports with Android directory selection, saved-file integrity verification and temporary-file cleanup.
-- Four-step onboarding, currency-aware expense formatting and editable maintenance preferences.
+- Five-step onboarding, language selection, currency-aware expense formatting and editable maintenance preferences.
 - Reusable themed form controls, native date selection, shared dialogs and optional sticky form footers.
 - Redesigned light interface with bundled fonts, semantic Phosphor icons and custom tab navigation.
 - Mileage entry with distance selection and confirmation.
-- English LTR and RTL layout foundation; language selection and translation are planned.
-- In-app privacy policy screen with draft policy text.
+- English and Hebrew interface translations, persistent language selection and LTR/RTL layouts.
+- Localized in-app privacy policy covering local storage, sharing, backup and restore, deletion and store-listed developer support.
 - SQLite schema migrations, startup hydration and persistent application records.
 - Transactional Garage and expense mutations with persisted snapshots returned to React Context.
 - Separate development mock database and one-time persistent mock expense seeding after onboarding.
@@ -115,9 +117,9 @@ Phase 4 visual design, screen implementation, source-level accessibility review 
 
 The redesign covers the main tabs, bicycle and component management, service history, maintenance reminders, expense forms and details, reports, settings, onboarding, privacy policy, licenses and startup error recovery.
 
-The approved design uses a light color palette, Plus Jakarta Sans typography, Noto Sans for currency symbols, and Phosphor Regular icons. The HTML prototypes may load fonts and icons from external services; the mobile application bundles its fonts and icons locally to preserve offline operation.
+The approved design uses a light color palette, Plus Jakarta Sans typography, Noto Sans Hebrew for Hebrew text, Noto Sans for currency symbols, and Phosphor Regular icons. The HTML prototypes may load fonts and icons from external services; the mobile application bundles its fonts and icons locally to preserve offline operation.
 
-The prototypes are design references, not production application screens. The mobile implementation uses shared design tokens, reusable UI components and a semantic icon registry. Existing persistence, validation and navigation behavior are preserved. The localization foundation supports direction-aware layouts and icons, but English remains the active interface language until Phase 6. Shared controls now include improved accessibility labels, states, validation feedback, modal focus handling and touch targets. Colors, shadows, recurring typography and spacing are centralized while specialized visual dimensions remain local. Source-level RTL readiness, font scaling, reduced motion and screen-level accessibility reviews are complete, with practical runtime verification planned for Phase 7. Distance sliders and maintenance distance indicators retain left-to-right progression in both layout directions. The privacy policy screen contains draft text; final policy review and a public policy URL remain outstanding.
+The prototypes are design references, not production application screens. The mobile implementation uses shared design tokens, reusable UI components and a semantic icon registry. Existing persistence, validation and navigation behavior are preserved. The localized interface supports direction-aware layouts and icons, with English and Hebrew available through onboarding and Settings. Recent refinements include the Maintenance tab label and icon, pressable bicycle headers, report iconography, typography and spacing. Shared controls now include improved accessibility labels, states, validation feedback, modal focus handling and touch targets. Colors, shadows, recurring typography and spacing are centralized while specialized visual dimensions remain local. Source-level RTL readiness, font scaling, reduced motion and screen-level accessibility reviews are complete, with practical runtime verification planned for Phase 7. Distance sliders and maintenance distance indicators retain left-to-right progression in both layout directions. The privacy policy has been updated in both languages to reflect local backup and restore; final policy review and a public policy URL remain outstanding.
 
 ## Technology stack
 
@@ -128,7 +130,7 @@ The prototypes are design references, not production application screens. The mo
 | Navigation | Expo Router                                                         |
 | UI | React Native StyleSheet, Phosphor React Native, react-native-svg    |
 | Typography | Expo Font, locally bundled Plus Jakarta Sans, Noto Sans and locale-specific fonts |
-| Localization foundation | React Context, locale-aware typography and LTR/RTL layout direction |
+| Localization | React Context, bundled typed translations, locale-aware typography and LTR/RTL layout direction |
 | Code quality | TypeScript, ESLint, Prettier and Stylistic ESLint rules |
 | State management | React Context and state hooks                                       |
 | Local database | Expo SQLite, Drizzle ORM                                            |
@@ -225,7 +227,7 @@ SQLite is opened lazily with foreign keys enabled and WAL journaling. Repositori
 
 | Table | Responsibility |
 | --- | --- |
-| `app_settings` | Singleton settings, currency, onboarding and reminder intervals |
+| `app_settings` | Singleton settings, language, currency, onboarding and reminder intervals |
 | `bicycles` | Bicycle identification and total mileage |
 | `components` | Current component installation records and specifications |
 | `replacement_records` | Historical component snapshots and replacement events |
@@ -237,7 +239,7 @@ Distances are stored as integer meters, expense amounts as integer minor units, 
 
 ### Schema migrations
 
-The current pre-release baseline is `drizzle/0000_initial_schema.sql`, containing all seven tables. Migrations are bundled with the application and applied automatically at startup.
+The initial pre-release baseline is `drizzle/0000_initial_schema.sql`, containing all seven tables. Subsequent schema changes, including persisted language preferences, use incremental migrations. Migrations are bundled with the application and applied automatically at startup.
 
 After modifying the schema:
 
@@ -348,7 +350,7 @@ Press `a` in the Expo terminal. Use `android-devices` to inspect connected devic
 src/
   app/           Expo Router screens and startup entry route
     index.tsx    Startup destination selection
-    onboarding.tsx  Four-step setup wizard
+    onboarding.tsx  Five-step setup wizard
     (tabs)/      Main application tabs
   backup/        Versioned backup types, repositories, validation and services
   components/    Shared UI and feature components
@@ -360,7 +362,7 @@ src/
   generated/     Generated license registry (not tracked in Git)
   hooks/         Shared hooks
   mocks/         Development sample data
-  localization/  Locale registry, layout direction and localization context
+  localization/  Locale registry, translation resources, layout direction and localization context
   navigation/    Root navigator, onboarding guard and custom tab bar
   reports/       PDF report templates and export services
   repositories/  Settings, Garage and expense persistence
@@ -433,13 +435,15 @@ docs/
 
 ### Phase 6 — Localization and LTR/RTL support
 
-- [ ] Add language selection as the first onboarding step
-- [ ] Persist language preferences independently of expense currency
-- [ ] Extract English interface strings and provide translations using shared translation resources
-- [ ] Apply locale-aware typography, layout direction and formatting
-- [ ] Review LTR and RTL screens, navigation and dialogs
+- [x] Add language selection as the first onboarding step
+- [x] Persist language preferences independently of expense currency
+- [x] Extract English interface strings and provide translations using shared translation resources
+- [x] Apply locale-aware typography, layout direction and formatting
+- [x] Review LTR and RTL screens, navigation and dialogs
 
 ### Phase 7 — Testing and release preparation
+
+- [ ] Verify translation coverage, localized formatting, PDF output and LTR/RTL behavior on supported devices
 
 - [ ] Implement PDF saving on iPhone (iOS)
 - [ ] Verify report cache cleanup, cancellation, failure and unexpected termination recovery

@@ -35,7 +35,7 @@ export function SelectField({
     value,
     options,
     onChange,
-    placeholder = 'Select an option',
+    placeholder: suppliedPlaceholder,
     leadingIcon,
     hint,
     error,
@@ -47,6 +47,7 @@ export function SelectField({
     optionsDirection,
 }: SelectFieldProps) {
     const { t: localize } = useUiLocalization();
+    const placeholder = suppliedPlaceholder ?? localize('review.select_option');
     const [visible, setVisible] = useState(false);
     const fieldRef = useRef<ComponentRef<typeof Pressable>>(null);
     const dialogTitleRef = useRef<ComponentRef<typeof View>>(null);

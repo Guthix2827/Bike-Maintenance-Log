@@ -11,7 +11,7 @@ import { typography, colors, spacing, radius } from '@/theme';
 type ExpenseRowProps = { expense: Expense };
 
 export function ExpenseRow({ expense }: ExpenseRowProps) {
-    const { t: localize } = useUiLocalization();
+    const { t: localize, locale } = useUiLocalization();
     const router = useRouter();
     const { direction } = useLocalization();
     const amount = formatCurrencyAmount(expense.amountMinor, expense.currency);
@@ -24,7 +24,7 @@ export function ExpenseRow({ expense }: ExpenseRowProps) {
             onPress={() => router.push({ pathname: '/expenses/[id]', params: { id: expense.id } })}
             accessibilityRole="button"
             accessibilityLabel={
-                `${expense.description}, ` + `${amount}, ${expense.currency}, ` + `${formatDate(expense.date)}`
+                `${expense.description}, ` + `${amount}, ${expense.currency}, ` + `${formatDate(expense.date, locale)}`
             }
             accessibilityHint={localize('ui.opens_expense_details')}
         >
@@ -36,7 +36,7 @@ export function ExpenseRow({ expense }: ExpenseRowProps) {
                     {expense.description}
                 </AppText>
                 <AppText color={colors.textSecondary} style={styles.date}>
-                    {formatDate(expense.date)}
+                    {formatDate(expense.date, locale)}
                 </AppText>
             </View>
             <AppText currency style={styles.amount}>

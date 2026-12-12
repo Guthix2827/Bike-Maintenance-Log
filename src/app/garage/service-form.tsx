@@ -2,13 +2,11 @@ import { useLocalization as useUiLocalization, useLocalization } from '@/localiz
 import { useState } from 'react';
 import { View, StyleSheet, Alert } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { AppIcon } from '@/components/ui/AppIcon';
 import { ScreenHeader } from '@/components/ui/ScreenHeader';
 import { SectionHeader } from '@/components/ui/SectionHeader';
 import { ServiceProviderField } from '@/components/garage/ServiceProviderField';
 import { Screen } from '@/components/ui/Screen';
 import { Card } from '@/components/ui/Card';
-import { AppText } from '@/components/ui/AppText';
 import { AppButton } from '@/components/ui/AppButton';
 import { FormField } from '@/components/ui/FormField';
 import { DateField } from '@/components/ui/DateField';
@@ -21,14 +19,14 @@ import {
     type ServiceComponentId,
     type InstallationMethod,
 } from '@/types/garage';
-import { typography, colors, spacing } from '@/theme';
+import { typography, spacing } from '@/theme';
 
 type FormServiceType = ServiceType | 'replacement';
 
 export default function ServiceFormScreen() {
     const { t: localize } = useUiLocalization();
     const router = useRouter();
-    const { locale, direction } = useLocalization();
+    const { locale } = useLocalization();
     const { id } = useLocalSearchParams<{ id?: string }>();
     const { garage, addService, isSaving } = useGarage();
     const totalKm = garage.bicycle.totalMileageKm;
@@ -64,7 +62,10 @@ export default function ServiceFormScreen() {
             const component = garage.components.find(item => item.id === componentId);
 
             if (!component) {
-                Alert.alert('Select component', 'Choose a component to replace.');
+                Alert.alert(
+                    localize('remaining.select_component'),
+                    localize('remaining.choose_a_component_to_replace'),
+                );
                 return;
             }
 
@@ -73,19 +74,25 @@ export default function ServiceFormScreen() {
         }
 
         if (description.trim() === '') {
-            Alert.alert('Missing description', 'Describe the work that was performed.');
+            Alert.alert(
+                localize('remaining.missing_description'),
+                localize('remaining.describe_the_work_that_was_performed'),
+            );
             return;
         }
 
         if (!isValidDate(date) || date > getTodayDate()) {
-            Alert.alert('Invalid date', 'Select a valid service date.');
+            Alert.alert(localize('remaining.invalid_date'), localize('remaining.select_a_valid_service_date'));
             return;
         }
 
         const serviceKm = Number(km.replace(',', '.'));
 
         if (km.trim() === '' || !Number.isFinite(serviceKm) || serviceKm < 0 || serviceKm > totalKm) {
-            Alert.alert('Invalid distance', 'Service km must be between zero and the current bicycle total.');
+            Alert.alert(
+                localize('remaining.invalid_distance'),
+                localize('remaining.service_km_must_be_between_zero_and_the_current_bicycle_total'),
+            );
             return;
         }
 
@@ -100,7 +107,7 @@ export default function ServiceFormScreen() {
         });
 
         if (!saved) {
-            Alert.alert('Unable to save', 'Please check the service details.');
+            Alert.alert(localize('remaining.unable_to_save'), localize('remaining.please_check_the_service_details'));
             return;
         }
 
@@ -111,7 +118,13 @@ export default function ServiceFormScreen() {
         <Screen
             footer={
                 <AppButton
-                    title={isSaving ? 'Saving...' : replacing ? 'Continue to replacement' : 'Save Changes'}
+                    title={
+                        isSaving
+                            ? localize('remaining.saving')
+                            : replacing
+                              ? localize('review.continue_to_replacement')
+                              : localize('review.save_changes')
+                    }
                     icon={replacing ? 'forward' : 'check'}
                     segmented
                     loading={isSaving}
@@ -131,9 +144,9 @@ export default function ServiceFormScreen() {
                         value={type}
                         onChange={changeType}
                         options={[
-                            { label: 'Repair', value: 'repair' },
-                            { label: 'Maintenance', value: 'maintenance' },
-                            { label: 'Replacement', value: 'replacement' },
+                            { label: localize('categories.repair'), value: 'repair' },
+                            { label: localize('categories.maintenance'), value: 'maintenance' },
+                            { label: localize('review.replacements'), value: 'replacement' },
                         ]}
                     />
                     <SelectField
@@ -150,13 +163,18 @@ export default function ServiceFormScreen() {
                                 required
                                 value={description}
                                 onChangeText={setDescription}
-                                placeholder={type === 'repair' ? 'e.g. Fixed a puncture' : 'e.g. Adjusted brakes'}
+                                placeholder={
+                                    type === 'repair'
+                                        ? localize('review.e_g_fixed_a_puncture')
+                                        : localize('review.e_g_adjusted_brakes')
+                                }
                             />
                             <DateField
                                 label={localize('ui.service_date')}
                                 required
                                 value={date}
                                 onChange={setDate}
+                                minimumDate={new Date(2026, 0, 1)}
                                 maximumDate={new Date()}
                             />
                             <FormField
@@ -166,9 +184,7 @@ export default function ServiceFormScreen() {
                                 onChangeText={setKm}
                                 keyboardType="decimal-pad"
                                 suffix="km"
-                                hint={`Current total: ${totalKm.toLocaleString(
-                                    locale === 'he' ? 'he-IL' : 'en-US',
-                                )} km`}
+                                hint={localize('review.current_total_km', { distance: totalKm.toLocaleString(locale) })}
                             />
                         </>
                     )}
@@ -187,27 +203,11 @@ export default function ServiceFormScreen() {
                     <View style={styles.section}>
                         <SectionHeader title={localize('ui.notes')} />
                         <Card>
-                            <FormField
-                                label={localize('ui.additional_information')}
-                                optional
-                                value={notes}
-                                onChangeText={setNotes}
-                                multiline
-                                placeholder={localize('ui.additional_information')}
-                            />
+                            <FormField optional value={notes} onChangeText={setNotes} multiline />
                         </Card>
                     </View>
                 </>
             )}
-            {/* Information notice */}
-            <View style={[styles.notice, { direction }]}>
-                <AppIcon name="info" size={24} color={colors.textSecondary} />
-                <AppText color={colors.textSecondary} style={styles.noticeText}>
-                    {replacing
-                        ? 'Replacing a component will archive its previous installation and start tracking the new component.'
-                        : "Recording a service will not change the component's installation date or your bicycle's total km."}
-                </AppText>
-            </View>
         </Screen>
     );
 }

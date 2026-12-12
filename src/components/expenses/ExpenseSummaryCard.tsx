@@ -35,7 +35,7 @@ export function ExpenseSummaryCard({ year, totalAmountMinor, onYearChange, onAdd
                 currencyCode={currency.code}
                 amount={formatCurrencyAmount(totalAmountMinor, currency.code)}
             />
-            <AppButton title={localize('ui.log_expense')} icon="plus" onPress={onAddExpense} />
+            <AppButton title={localize('ui.log_expense')} onPress={onAddExpense} />
         </Card>
     );
 }

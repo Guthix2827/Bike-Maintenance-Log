@@ -65,7 +65,10 @@ export default function OnboardingScreen() {
         const completed = await completeOnboarding({ currency, maintenance });
 
         if (!completed) {
-            Alert.alert('Unable to complete setup', 'Your preferences could not be saved. Please try again.');
+            Alert.alert(
+                localize('remaining.unable_to_complete_setup'),
+                localize('remaining.your_preferences_could_not_be_saved_please_try_again'),
+            );
         }
     };
     const handleSelectBackup = async () => {
@@ -85,8 +88,10 @@ export default function OnboardingScreen() {
 
             if (!result.backup.preview.onboardingCompleted) {
                 Alert.alert(
-                    'Incomplete backup',
-                    'This backup does not contain a completed application setup. Please select a backup created after completing onboarding.',
+                    localize('review.incomplete_backup'),
+                    localize(
+                        'review.this_backup_does_not_contain_a_completed_application_setup_please_select_a_backup_created_after',
+                    ),
                 );
                 return;
             }
@@ -94,16 +99,19 @@ export default function OnboardingScreen() {
             setPreparedBackup(result.backup);
         } catch (error) {
             if (error instanceof BackupValidationError) {
-                Alert.alert('Invalid backup', error.message);
+                Alert.alert(localize('remaining.invalid_backup'), error.message);
                 return;
             }
 
             if (error instanceof BackupImportError) {
-                Alert.alert('Unable to import backup', error.message);
+                Alert.alert(localize('remaining.unable_to_import_backup'), error.message);
                 return;
             }
 
-            Alert.alert('Unable to import backup', 'The selected backup could not be opened. Please try again.');
+            Alert.alert(
+                localize('remaining.unable_to_import_backup'),
+                localize('remaining.the_selected_backup_could_not_be_opened_please_try_again'),
+            );
         } finally {
             importLock.current = false;
             setIsPreparingImport(false);
@@ -123,8 +131,8 @@ export default function OnboardingScreen() {
             restoreLock.current = false;
             setIsRestoring(false);
             Alert.alert(
-                'Unable to restore backup',
-                'Your backup could not be restored. Your existing data has not been replaced.',
+                localize('review.unable_to_restore_backup'),
+                localize('review.your_backup_could_not_be_restored_your_existing_data_has_not_been_replaced'),
             );
             return;
         }
@@ -140,8 +148,10 @@ export default function OnboardingScreen() {
         const backup = preparedBackup;
         confirmationLock.current = true;
         Alert.alert(
-            'Restore backup?',
-            'Your saved bicycle, maintenance history, expenses and application settings will be restored. Any existing application data will be replaced.',
+            localize('review.restore_question'),
+            localize(
+                'review.your_saved_bicycle_maintenance_history_expenses_and_application_settings_will_be_restored_any_e',
+            ),
             [
                 {
                     text: 'Cancel',
@@ -211,7 +221,7 @@ export default function OnboardingScreen() {
                 key="onboarding-backup-preview"
                 footer={
                     <AppButton
-                        title={isRestoring ? 'Restoring...' : 'Restore backup'}
+                        title={isRestoring ? localize('review.restoring') : localize('review.restore_backup')}
                         icon="restore"
                         loading={isRestoring}
                         disabled={isBusy}
@@ -232,8 +242,9 @@ export default function OnboardingScreen() {
                 <Card>
                     <AppText style={styles.noticeTitle}>{localize('ui.restore_your_application_data')}</AppText>
                     <AppText color={colors.textSecondary} style={styles.description}>
-                        Your saved settings, bicycle, maintenance history and expenses will be restored. Any existing
-                        application data will be replaced.
+                        {localize(
+                            'review.your_saved_settings_bicycle_maintenance_history_and_expenses_will_be_restored_any_existing_appl',
+                        )}
                     </AppText>
                 </Card>
             </Screen>

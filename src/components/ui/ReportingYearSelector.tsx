@@ -58,7 +58,7 @@ export function ReportingYearSelector({
                 <AppText
                     style={styles.year}
                     accessible
-                    accessibilityLabel={`Selected reporting year: ${year}`}
+                    accessibilityLabel={localize('review.selected_year', { year })}
                     accessibilityLiveRegion="polite"
                 >
                     {year}

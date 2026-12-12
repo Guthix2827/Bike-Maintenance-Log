@@ -24,7 +24,7 @@ export function SettingsRow({
     currency = false,
     compact = false,
 }: SettingsRowProps) {
-    const { direction } = useLocalization();
+    const { direction, t: localize } = useLocalization();
     const content = (
         <>
             <View style={[styles.iconContainer, compact && styles.compactIconContainer]}>
@@ -67,7 +67,7 @@ export function SettingsRow({
             onPress={onPress}
             accessibilityRole={external ? 'link' : 'button'}
             accessibilityLabel={description ? `${title}, ${description}` : title}
-            accessibilityHint={external ? 'Opens an external link' : undefined}
+            accessibilityHint={external ? localize('review.external_link') : undefined}
         >
             {content}
         </Pressable>

@@ -28,7 +28,7 @@ export function StartupLoadingScreen() {
                 color={colors.textSecondary}
                 style={[styles.description, { marginTop: fontScale > 1.5 ? spacing.md : spacing.sm }]}
             >
-                Please wait.
+                {localize('remaining.please_wait')}
             </AppText>
         </View>
     );

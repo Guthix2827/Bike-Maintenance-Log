@@ -26,7 +26,7 @@ export function NumericUnitField({
     editable = true,
     invalid = false,
 }: NumericUnitFieldProps) {
-    const { locale } = useLocalization();
+    const { locale, t: localize } = useLocalization();
     const { fontScale } = useWindowDimensions();
     const [focused, setFocused] = useState(false);
     const fontFamily = getFontFamily(locale, '500');
@@ -49,7 +49,7 @@ export function NumericUnitField({
                 keyboardType="decimal-pad"
                 accessibilityLabel={getFieldAccessibilityLabel(accessibilityLabel, { unit })}
                 accessibilityState={{ disabled: !editable }}
-                accessibilityHint={invalid ? 'Invalid value' : undefined}
+                accessibilityHint={invalid ? localize('review.invalid_value') : undefined}
                 selectionColor={colors.primary}
                 onFocus={() => setFocused(true)}
                 onBlur={() => setFocused(false)}

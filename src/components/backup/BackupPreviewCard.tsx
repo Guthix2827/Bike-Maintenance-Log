@@ -73,7 +73,7 @@ export function BackupPreviewCard({ preview }: BackupPreviewCardProps) {
                         </>
                     ) : (
                         <AppText color={colors.textSecondary} style={styles.caption}>
-                            This backup does not contain a bicycle.
+                            {localize('remaining.this_backup_does_not_contain_a_bicycle')}
                         </AppText>
                     )}
                     <Divider />

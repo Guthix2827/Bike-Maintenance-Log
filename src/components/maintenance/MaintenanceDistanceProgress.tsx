@@ -21,7 +21,7 @@ export function MaintenanceDistanceProgress({ reminder, warningPercent }: Mainte
         return (
             <View style={styles.unknown}>
                 <AppText color={colors.textSecondary} style={styles.smallText}>
-                    Installation mileage is unknown. Maintenance progress cannot be calculated.
+                    {localize('remaining.installation_mileage_is_unknown_maintenance_progress_cannot_be_calculated')}
                 </AppText>
             </View>
         );
@@ -40,7 +40,12 @@ export function MaintenanceDistanceProgress({ reminder, warningPercent }: Mainte
     const bubbleWidth = 96;
     const bubbleLeft = Math.max(0, Math.min(width - bubbleWidth, markerCenter - bubbleWidth / 2));
     const overdueKm = reminder.overdueKm ?? 0;
-    const remainingLabel = overdueKm > 0 ? 'Distance overdue' : due ? 'Maintenance due' : 'Distance remaining';
+    const remainingLabel =
+        overdueKm > 0
+            ? localize('review.distance_overdue')
+            : due
+              ? localize('review.maintenance_due')
+              : localize('review.distance_remaining');
     const remainingValue = overdueKm > 0 ? overdueKm : reminder.remainingKm;
 
     return (

@@ -55,7 +55,10 @@ export default function AddKmScreen() {
 
             if (!saved) {
                 setShowConfirmation(false);
-                Alert.alert('Unable to save distance', 'The mileage could not be saved.');
+                Alert.alert(
+                    localize('remaining.unable_to_save_distance'),
+                    localize('remaining.the_mileage_could_not_be_saved'),
+                );
                 return;
             }
 
@@ -63,7 +66,10 @@ export default function AddKmScreen() {
             router.back();
         } catch {
             setShowConfirmation(false);
-            Alert.alert('Unable to save distance', 'The mileage could not be saved.');
+            Alert.alert(
+                localize('remaining.unable_to_save_distance'),
+                localize('remaining.the_mileage_could_not_be_saved'),
+            );
         } finally {
             savingRef.current = false;
         }
@@ -84,7 +90,7 @@ export default function AddKmScreen() {
                 {/* Current mileage */}
                 <View
                     accessible
-                    accessibilityLabel={`Current total mileage: ${format(currentKm)} kilometers`}
+                    accessibilityLabel={localize('review.current_mileage', { distance: format(currentKm) })}
                     style={[styles.currentMileage, { direction }]}
                 >
                     <View style={styles.roadIcon}>
@@ -125,7 +131,7 @@ export default function AddKmScreen() {
                             placeholder="0"
                             placeholderTextColor={colors.textMuted}
                             selectionColor={colors.primary}
-                            accessibilityLabel={'Distance travelled in km'}
+                            accessibilityLabel={localize('remaining.distance_travelled_in_km')}
                         />
                         <AppText color={colors.textSecondary} style={styles.inputUnit}>
                             km
@@ -147,7 +153,7 @@ export default function AddKmScreen() {
                 {/* New mileage preview */}
                 <View
                     accessible
-                    accessibilityLabel={`New total mileage: ${format(newTotalKm)} kilometers`}
+                    accessibilityLabel={localize('review.new_mileage', { distance: format(newTotalKm) })}
                     style={[styles.totalPreview, { direction }]}
                 >
                     <AppText style={styles.totalLabel}>{localize('ui.new_total_km')}</AppText>

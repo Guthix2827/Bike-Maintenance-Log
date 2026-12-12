@@ -20,10 +20,10 @@ export function StartupErrorScreen({ onRetry }: StartupErrorScreenProps) {
                     <AppIcon name="database" size={54} color={colors.danger} />
                 </View>
                 <AppText variant="h1" color={colors.textStrong} style={styles.title} accessibilityRole="header">
-                    Unable to start
+                    {localize('remaining.unable_to_start')}
                 </AppText>
                 <AppText color={colors.textSecondary} style={styles.description}>
-                    The application could not initialize its local database.
+                    {localize('remaining.the_application_could_not_initialize_its_local_database')}
                 </AppText>
                 <Card style={styles.notice}>
                     <View style={styles.shield}>
@@ -32,7 +32,7 @@ export function StartupErrorScreen({ onRetry }: StartupErrorScreenProps) {
                     <View style={styles.noticeDetails}>
                         <AppText style={styles.noticeTitle}>{localize('ui.your_local_data')}</AppText>
                         <AppText color={colors.textSecondary} style={styles.noticeText}>
-                            No automatic database reset has been performed.
+                            {localize('remaining.no_automatic_database_reset_has_been_performed')}
                         </AppText>
                     </View>
                 </Card>

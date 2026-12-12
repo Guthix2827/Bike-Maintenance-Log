@@ -6,7 +6,7 @@ import type { IconName } from '@/components/ui/iconRegistry';
 type ServiceHistoryCardProps = { record: ServiceHistoryEntry; componentName: string };
 
 export function ServiceHistoryCard({ record, componentName }: ServiceHistoryCardProps) {
-    const { t } = useLocalization();
+    const { t, locale } = useLocalization();
     const icon: IconName =
         record.type === 'replacement' ? 'refresh' : record.type === 'maintenance' ? 'settings' : 'maintenance';
     const typeLabel = record.type === 'replacement' ? t('dynamic.replacementType') : t(`dynamic.${record.type}`);
@@ -14,7 +14,7 @@ export function ServiceHistoryCard({ record, componentName }: ServiceHistoryCard
     return (
         <HistoryRecordCard
             title={record.type === 'replacement' ? t('dynamic.replaced', { name: componentName }) : record.description}
-            date={formatDate(record.date)}
+            date={formatDate(record.date, locale)}
             icon={icon}
             rows={[
                 { label: t('dynamic.type'), value: typeLabel, highlighted: true },

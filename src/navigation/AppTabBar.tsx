@@ -11,8 +11,8 @@ type AppTabBarProps = Parameters<NonNullable<ComponentProps<typeof Tabs>['tabBar
 
 const tabIcons: Record<string, IconName> = {
     home: 'home',
-    garage: 'bike',
-    expenses: 'wallet',
+    garage: 'notebook',
+    expenses: 'coins',
     reports: 'document',
     settings: 'settings',
 };

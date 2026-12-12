@@ -5,16 +5,19 @@ import { formatDate, formatKm, getComponentKm, type ReplacementRecord } from '@/
 type ReplacementHistoryCardProps = { record: ReplacementRecord };
 
 export function ReplacementHistoryCard({ record }: ReplacementHistoryCardProps) {
-    const { t } = useLocalization();
+    const { t, locale } = useLocalization();
     const distanceInService = getComponentKm(record.previousComponent, record.replacedAtKm);
 
     return (
         <HistoryRecordCard
             title={t('dynamic.replacement', { name: t(`components.${record.componentId}`) })}
-            date={formatDate(record.replacedAt)}
+            date={formatDate(record.replacedAt, locale)}
             icon="refresh"
             rows={[
-                { label: t('dynamic.previousInstallation'), value: formatDate(record.previousComponent.installedAt) },
+                {
+                    label: t('dynamic.previousInstallation'),
+                    value: formatDate(record.previousComponent.installedAt, locale),
+                },
                 { label: t('dynamic.distanceTravelled'), value: formatKm(distanceInService), highlighted: true },
                 { label: t('dynamic.replacedAt'), value: formatKm(record.replacedAtKm), highlighted: true },
                 {

@@ -19,9 +19,6 @@ export function CurrencyAmountSummary({ label, amount, currencyCode }: CurrencyA
                 <AppIcon name="calculator" size={42} color={colors.primary} />
             </View>
             <View style={styles.details}>
-                <AppText color={colors.textSecondary} style={styles.label}>
-                    {label}
-                </AppText>
                 <AppText currency color={colors.primary} style={styles.amount}>
                     {amount}
                 </AppText>
@@ -42,11 +39,7 @@ const styles = StyleSheet.create({
         justifyContent: 'center',
     },
     details: { flex: 1, minWidth: 0, gap: spacing.xs },
-    label: {
-        fontSize: typography.captionCompact.fontSize,
-        lineHeight: typography.captionCompact.lineHeight,
-        includeFontPadding: false,
-    },
+    label: { ...typography.bodyMedium, includeFontPadding: false },
     amount: {
         fontSize: 30,
         lineHeight: 38,

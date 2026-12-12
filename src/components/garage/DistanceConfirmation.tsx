@@ -50,30 +50,34 @@ export function DistanceConfirmation({
                         style={[styles.dialog, { direction }]}
                     >
                         <AppText variant="h3" accessibilityRole="header">
-                            Confirm distance
+                            {localize('remaining.confirm_distance')}
                         </AppText>
                         <AppText color={colors.textSecondary} style={styles.description}>
-                            {`Are you sure you want to add ${format(distance)} km to your bicycle's total distance?`}
+                            {localize('review.confirm_add_distance', { distance: format(distance) })}
                         </AppText>
                         <View style={styles.summary}>
                             <Divider />
                             <View
                                 accessible
-                                accessibilityLabel={`Current total: ${format(currentKm)} kilometers`}
+                                accessibilityLabel={localize('review.current_total_a11y', {
+                                    distance: format(currentKm),
+                                })}
                                 style={styles.row}
                             >
                                 <AppText color={colors.textSecondary} style={styles.label}>
-                                    Current total
+                                    {localize('remaining.current_total')}
                                 </AppText>
                                 <AppText style={styles.value}>{format(currentKm)} km</AppText>
                             </View>
                             <View
                                 accessible
-                                accessibilityLabel={`Distance to add: ${format(distance)} kilometers`}
+                                accessibilityLabel={localize('review.distance_add_a11y', {
+                                    distance: format(distance),
+                                })}
                                 style={styles.row}
                             >
                                 <AppText color={colors.textSecondary} style={styles.label}>
-                                    Distance to add
+                                    {localize('remaining.distance_to_add')}
                                 </AppText>
                                 <AppText color={colors.primary} style={styles.addedValue}>
                                     +{format(distance)} km
@@ -82,7 +86,9 @@ export function DistanceConfirmation({
                             <Divider />
                             <View
                                 accessible
-                                accessibilityLabel={`New total: ${format(currentKm + distance)} kilometers`}
+                                accessibilityLabel={localize('review.new_total_a11y', {
+                                    distance: format(currentKm + distance),
+                                })}
                                 style={styles.row}
                             >
                                 <AppText style={styles.label}>{localize('ui.new_total')}</AppText>
@@ -106,7 +112,7 @@ export function DistanceConfirmation({
                             </View>
                             <View style={styles.action}>
                                 <AppButton
-                                    title={isSaving ? 'Saving...' : 'Confirm'}
+                                    title={isSaving ? localize('remaining.saving') : localize('remaining.confirm')}
                                     loading={isSaving}
                                     disabled={isSaving}
                                     onPress={onConfirm}

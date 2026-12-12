@@ -10,7 +10,7 @@ import { getFontFamily, resolveFontWeight } from '@/theme/fonts';
 import { useLocalization } from '@/localization';
 
 type FormFieldProps = TextInputProps & {
-    label: string;
+    label?: string;
     error?: string;
     hint?: string;
     required?: boolean;
@@ -40,16 +40,17 @@ export function FormField({
         ...typography.input,
         includeFontPadding: false,
         color: colors.text,
-        textAlign: 'left',
+        textAlign: direction === 'rtl' ? 'right' : 'left',
         writingDirection: direction,
     };
     const resolvedStyle = { ...defaultStyle, ...StyleSheet.flatten(style) };
     const weight = resolveFontWeight(resolvedStyle.fontWeight);
     const fontFamily = getFontFamily(locale, weight, currency);
+    const accessibilityLabel = props.accessibilityLabel || label || props.placeholder;
 
     return (
         <View style={[formStyles.container, { direction }]}>
-            <FieldLabel label={label} required={required} optional={optional} />
+            {!!label && <FieldLabel label={label} required={required} optional={optional} />}
             <View
                 style={[
                     formStyles.control,
@@ -63,11 +64,11 @@ export function FormField({
                 <TextInput
                     allowFontScaling
                     {...props}
-                    accessibilityLabel={getFieldAccessibilityLabel(props.accessibilityLabel ?? label, {
-                        required,
-                        optional,
-                        unit: suffix,
-                    })}
+                    accessibilityLabel={
+                        accessibilityLabel
+                            ? getFieldAccessibilityLabel(accessibilityLabel, { required, optional, unit: suffix })
+                            : undefined
+                    }
                     accessibilityHint={error ?? props.accessibilityHint ?? hint}
                     accessibilityState={{ ...props.accessibilityState, disabled: !editable }}
                     editable={editable}

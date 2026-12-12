@@ -8,6 +8,7 @@ import { FieldLabel } from './FieldLabel';
 import { FieldFeedback } from './FieldFeedback';
 import { typography, colors, spacing, radius, layout, formStyles } from '@/theme';
 import { useLocalization } from '@/localization';
+import { formatDate } from '@/types/garage';
 
 type DateFieldProps = {
     label: string;
@@ -55,15 +56,9 @@ export function DateField({
     disabled = false,
 }: DateFieldProps) {
     const [showPicker, setShowPicker] = useState(false);
-    const { locale, direction } = useLocalization();
+    const { locale, direction, t: localize } = useLocalization();
     const selectedDate = parseLocalDate(value);
-    const displayValue = value
-        ? selectedDate.toLocaleDateString(locale === 'he' ? 'he-IL' : 'en-GB', {
-              day: 'numeric',
-              month: 'long',
-              year: 'numeric',
-          })
-        : 'Select date';
+    const displayValue = value ? formatDate(value, locale) : localize('review.select_date');
     const openPicker = () => {
         if (disabled) {
             return;

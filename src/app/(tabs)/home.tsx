@@ -45,7 +45,7 @@ export default function HomeScreen() {
                 <Divider />
                 <View
                     accessible
-                    accessibilityLabel={`Total mileage: ${formattedMileage} kilometers`}
+                    accessibilityLabel={localize('review.total_mileage_a11y', { distance: formattedMileage })}
                     style={[styles.mileageRow, { direction }]}
                 >
                     <AppText color={colors.textSecondary} style={styles.mileageLabel}>
@@ -93,12 +93,12 @@ export default function HomeScreen() {
                         <View
                             accessible
                             accessibilityLiveRegion="polite"
-                            accessibilityLabel={`${attentionCount} components need maintenance attention`}
+                            accessibilityLabel={localize('review.attention_count', { count: attentionCount })}
                             style={styles.attention}
                         >
                             <AppIcon name="error" size="sm" color={attentionColor} />
                             <AppText variant="caption" color={attentionColor} style={styles.attentionText}>
-                                {attentionCount} needs attention
+                                {attentionCount} {localize('review.needs_attention')}
                             </AppText>
                         </View>
                     )}

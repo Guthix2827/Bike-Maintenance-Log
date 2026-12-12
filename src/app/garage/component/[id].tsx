@@ -43,7 +43,7 @@ type HistoryTab = 'service' | 'replacement';
 const HISTORY_PAGE_SIZE = 5;
 
 export default function ComponentDetailsScreen() {
-    const { t: localize } = useUiLocalization();
+    const { t: localize, locale } = useUiLocalization();
     const router = useRouter();
     const { id } = useLocalSearchParams<{ id: string }>();
     const { garage } = useGarage();
@@ -105,7 +105,7 @@ export default function ComponentDetailsScreen() {
                     <View style={styles.heroDetails}>
                         <AppText style={styles.componentName}>{localize(`components.${component.id}`)}</AppText>
                         <AppText color={colors.textSecondary} style={styles.heroCaption}>
-                            Distance since installation
+                            {localize('remaining.distance_since_installation')}
                         </AppText>
                     </View>
                 </View>
@@ -117,7 +117,9 @@ export default function ComponentDetailsScreen() {
                 ) : (
                     <View
                         accessible
-                        accessibilityLabel={`Distance travelled: ${formatKm(componentKm)}`}
+                        accessibilityLabel={localize('review.distance_travelled_a11y', {
+                            distance: formatKm(componentKm),
+                        })}
                         style={styles.batteryDistance}
                     >
                         <AppText color={colors.textSecondary} style={styles.heroCaption}>
@@ -129,28 +131,34 @@ export default function ComponentDetailsScreen() {
                     </View>
                 )}
                 <Divider />
-                <InfoRow label={localize('ui.installed_on')} value={formatDate(component.installedAt)} />
+                <InfoRow label={localize('ui.installed_on')} value={formatDate(component.installedAt, locale)} />
                 <InfoRow label={localize('ui.installed_at')} value={formatKm(component.installedAtKm)} />
                 <InfoRow label={localize('ui.current_total_km')} value={formatKm(totalKm)} />
-                <InfoRow label={localize('ui.brand')} value={component.brand || 'Not specified'} />
-                <InfoRow label={localize('ui.model')} value={component.model || 'Not specified'} />
+                <InfoRow label={localize('ui.brand')} value={component.brand || localize('review.not_specified')} />
+                <InfoRow label={localize('ui.model')} value={component.model || localize('review.not_specified')} />
                 {component.id === 'battery' && (
                     <>
                         <Divider />
                         <InfoRow
                             label={localize('ui.voltage')}
-                            value={component.voltage !== undefined ? `${component.voltage} V` : 'Unknown'}
+                            value={
+                                component.voltage !== undefined ? `${component.voltage} V` : localize('review.unknown')
+                            }
                         />
                         <InfoRow
                             label={localize('ui.capacity')}
-                            value={component.capacityAh !== undefined ? `${component.capacityAh} Ah` : 'Unknown'}
+                            value={
+                                component.capacityAh !== undefined
+                                    ? `${component.capacityAh} Ah`
+                                    : localize('review.unknown')
+                            }
                         />
                         <InfoRow
                             label={localize('ui.nominal_energy')}
                             value={
                                 energyWh !== null
                                     ? `${energyWh.toLocaleString('en-US', { maximumFractionDigits: 2 })} Wh`
-                                    : 'Unknown'
+                                    : localize('review.unknown')
                             }
                         />
                     </>
@@ -183,8 +191,8 @@ export default function ComponentDetailsScreen() {
                 </View>
             </View>
             <View style={styles.section}>
-                <AppText variant="h2" accessibilityRole="header">
-                    History
+                <AppText variant="h3" accessibilityRole="header">
+                    {localize('ui.records_history')}
                 </AppText>
                 <View style={[styles.historyTabs, { direction }]}>
                     <Pressable
@@ -199,7 +207,7 @@ export default function ComponentDetailsScreen() {
                             color={historyTab === 'service' ? colors.primary : colors.textSecondary}
                             style={[styles.historyTabText, historyTab === 'service' && styles.historyTabTextActive]}
                         >
-                            Repairs & maintenance
+                            {localize('ui.repairs_and_maintenance')}
                         </AppText>
                     </Pressable>
                     <Pressable
@@ -224,7 +232,9 @@ export default function ComponentDetailsScreen() {
                             <AppIcon name="maintenance" size="xl" color={colors.textMuted} />
                             <AppText variant="h3">{localize('ui.no_service_records')}</AppText>
                             <AppText color={colors.textSecondary} style={styles.centered}>
-                                Repairs and maintenance performed on this component will appear here.
+                                {localize(
+                                    'remaining.repairs_and_maintenance_performed_on_this_component_will_appear_here',
+                                )}
                             </AppText>
                         </Card>
                     ) : (
@@ -243,7 +253,7 @@ export default function ComponentDetailsScreen() {
                         <AppIcon name="refresh" size="xl" color={colors.textMuted} />
                         <AppText variant="h3">{localize('ui.no_replacements_yet')}</AppText>
                         <AppText color={colors.textSecondary} style={styles.centered}>
-                            Previous components will appear here after recording a replacement.
+                            {localize('remaining.previous_components_will_appear_here_after_recording_a_replacement')}
                         </AppText>
                     </Card>
                 ) : (

@@ -21,7 +21,7 @@ import { colors, spacing, radius } from '@/theme';
 import { Divider } from '@/components/ui/Divider';
 
 export default function MaintenanceDetailsScreen() {
-    const { t: localize } = useUiLocalization();
+    const { t: localize, locale } = useUiLocalization();
     const router = useRouter();
     const { id } = useLocalSearchParams<{ id: string }>();
     const { garage } = useGarage();
@@ -81,7 +81,7 @@ export default function MaintenanceDetailsScreen() {
                     </View>
                 )}
                 <Divider />
-                <InfoRow label={localize('ui.installation_date')} value={formatDate(reminder.installedAt)} />
+                <InfoRow label={localize('ui.installation_date')} value={formatDate(reminder.installedAt, locale)} />
                 <InfoRow label={localize('ui.installed_at')} value={formatKm(reminder.installedAtKm)} />
                 <InfoRow label={localize('ui.current_mileage')} value={formatKm(reminder.currentMileageKm)} />
                 <InfoRow label={localize('ui.distance_in_service')} value={formatKm(reminder.distanceInServiceKm)} />

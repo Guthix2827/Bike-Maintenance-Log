@@ -32,7 +32,10 @@ export default function MaintenanceSettingsScreen() {
         const saved = await updateMaintenanceSettings(parsedSettings);
 
         if (!saved) {
-            Alert.alert('Unable to save', 'Your maintenance settings could not be saved. Please try again.');
+            Alert.alert(
+                localize('remaining.unable_to_save'),
+                localize('remaining.your_maintenance_settings_could_not_be_saved_please_try_again'),
+            );
             return;
         }
 
@@ -43,7 +46,7 @@ export default function MaintenanceSettingsScreen() {
         <Screen
             footer={
                 <AppButton
-                    title={isSaving ? 'Saving...' : 'Save changes'}
+                    title={isSaving ? localize('remaining.saving') : localize('review.save_changes')}
                     icon="check"
                     loading={isSaving}
                     onPress={saveChanges}
@@ -61,7 +64,7 @@ export default function MaintenanceSettingsScreen() {
                 }}
             />
             <AppText color={colors.textSecondary} style={styles.description}>
-                Customize reminders based on your components and riding conditions.
+                {localize('remaining.customize_reminders_based_on_your_components_and_riding_conditions')}
             </AppText>
             <MaintenanceIntervalForm values={values} onChange={setValues} disabled={isSaving} />
         </Screen>

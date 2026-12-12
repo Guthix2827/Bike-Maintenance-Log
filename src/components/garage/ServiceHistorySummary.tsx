@@ -26,10 +26,17 @@ export function ServiceHistorySummary({
     const { direction, locale } = useLocalization();
     const format = (value: number) => value.toLocaleString(locale === 'he' ? 'he-IL' : 'en-US');
     const statistics: { label: string; value: number; icon: IconName }[] = [
+        { label: localize('categories.repair'), value: repairs, icon: 'maintenance' },
+        { label: localize('categories.maintenance'), value: maintenance, icon: 'settings' },
+        { label: localize('review.replacements'), value: replacements, icon: 'refresh' },
+    ];
+    /*
+    const statistics: { label: string; value: number; icon: IconName }[] = [
         { label: 'Repairs', value: repairs, icon: 'maintenance' },
         { label: 'Maintenance', value: maintenance, icon: 'settings' },
         { label: 'Replacements', value: replacements, icon: 'refresh' },
     ];
+     */
 
     return (
         <Card style={styles.card}>
@@ -39,7 +46,7 @@ export function ServiceHistorySummary({
                         {format(total)}
                     </AppText>
                     <AppText color={colors.textSecondary} style={styles.totalLabel}>
-                        Total service records
+                        {localize('remaining.total_service_records')}
                     </AppText>
                 </View>
                 <View style={styles.statistics}>

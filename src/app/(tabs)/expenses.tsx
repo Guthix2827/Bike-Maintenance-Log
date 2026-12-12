@@ -40,10 +40,10 @@ export default function ExpensesScreen() {
                     <Card style={styles.emptyState}>
                         <AppIcon name="receipt" size={44} color={colors.textMuted} />
                         <AppText variant="h3" accessibilityRole="header">
-                            No expenses recorded
+                            {localize('remaining.no_expenses_recorded')}
                         </AppText>
                         <AppText color={colors.textSecondary} style={styles.emptyDescription}>
-                            No expenses have been recorded for {selectedYear}.
+                            {localize('review.no_expenses_year', { year: selectedYear })}
                         </AppText>
                     </Card>
                 ) : (
