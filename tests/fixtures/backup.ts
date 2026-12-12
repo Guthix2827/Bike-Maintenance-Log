@@ -75,7 +75,6 @@ export function createBackupFixture(): BackupFileV1 {
 export function createReplacementBackupFixture(): BackupFileV1 {
     const backup = createBackupFixture();
     const component = backup.data.components[0];
-
     backup.data.replacementRecords.push({
         id: 'replacement-1',
         componentId: component.id,
@@ -113,18 +112,15 @@ export function createReplacementBackupFixture(): BackupFileV1 {
         notes: null,
         createdAt: '2026-02-01T10:00:00.000Z',
     });
-
     component.installedAt = '2026-02-01';
     component.installedAtM = 750000;
     component.brand = 'Shimano';
     component.updatedAt = '2026-02-01T10:00:00.000Z';
-
     return backup;
 }
 
 export function createServiceBackupFixture(): BackupFileV1 {
     const backup = createBackupFixture();
-
     backup.data.serviceRecords.push({
         id: 'service-1',
         bicycleId: backup.data.bicycle!.id,
@@ -138,6 +134,5 @@ export function createServiceBackupFixture(): BackupFileV1 {
         createdAt: '2026-02-01T10:00:00.000Z',
         updatedAt: '2026-02-01T10:00:00.000Z',
     });
-
     return backup;
 }

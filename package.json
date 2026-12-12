@@ -54,9 +54,9 @@
     "vitest": "^5.1.2"
   },
   "scripts": {
-    "format": "prettier --write src && eslint src --fix",
-    "format:check": "prettier --check src && eslint src",
-    "lint:fix": "expo lint --fix",
+    "format": "prettier --write src tests vitest.config.ts && eslint src tests vitest.config.ts --fix",
+    "format:check": "prettier --check src tests vitest.config.ts && eslint src tests vitest.config.ts",
+    "lint:fix": "eslint src tests vitest.config.ts --fix",
     "start": "expo start",
     "reset-project": "node ./scripts/reset-project.js",
     "android": "expo run:android",

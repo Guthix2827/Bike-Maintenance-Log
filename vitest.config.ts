@@ -8,9 +8,5 @@ export default defineConfig({
             '@': fileURLToPath(new URL('./src', import.meta.url)),
         },
     },
-    test: {
-        environment: 'node',
-        include: ['tests/unit/**/*.test.ts'],
-        clearMocks: true,
-    },
+    test: { environment: 'node', include: ['tests/unit/**/*.test.ts'], clearMocks: true },
 });
