@@ -1,0 +1,29 @@
+appId: com.anonymous.bikemaintenancelog
+name: Annual expense reports
+---
+- launchApp
+
+# Open reports
+- tapOn:
+    id: tab-reports
+- assertVisible:
+    id: reports-screen
+
+# Verify annual report summary
+- assertVisible: "Annual expense report"
+- assertVisible: "2026"
+- assertVisible: ".*150\\.75.*"
+- assertVisible: ".*Annual expense total.*"
+- assertVisible: ".*Complete transaction history.*"
+
+# Verify report generation is available
+- scrollUntilVisible:
+    element:
+      id: report-generate
+    direction: DOWN
+- assertVisible:
+    id: report-generate
+
+# Generate report
+- tapOn:
+    id: report-generate

@@ -1,0 +1,16 @@
+appId: com.anonymous.bikemaintenancelog
+name: Import application backup
+---
+- launchApp
+- tapOn:
+    id: tab-settings
+- tapOn:
+    id: settings-backup
+- assertVisible:
+    id: backup-screen
+- scrollUntilVisible:
+    element:
+      id: backup-import
+    direction: DOWN
+- tapOn:
+    id: backup-import

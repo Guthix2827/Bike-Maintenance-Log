@@ -1,0 +1,12 @@
+appId: com.anonymous.bikemaintenancelog
+name: Export application backup
+---
+- launchApp
+- tapOn:
+    id: tab-settings
+- tapOn:
+    id: settings-backup
+- assertVisible:
+    id: backup-screen
+- tapOn:
+    id: backup-export

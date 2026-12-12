@@ -1,0 +1,45 @@
+appId: com.anonymous.bikemaintenancelog
+name: Modify data before backup restoration
+---
+- stopApp
+- launchApp
+
+# Add distance
+- tapOn:
+    id: dashboard-add-distance
+- tapOn:
+    id: distance-input
+- eraseText: 20
+- inputText: "100"
+- hideKeyboard
+- tapOn:
+    id: distance-save
+- tapOn:
+    id: distance-confirm
+- assertVisible: "Total mileage: 1,956.5 kilometers"
+
+# Add expense
+- tapOn:
+    id: tab-expenses
+- tapOn: "Log expense"
+- tapOn:
+    id: expense-amount
+- inputText: "100.00"
+- hideKeyboard
+- tapOn:
+    id: expense-description
+- inputText: "Temporary expense"
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: expense-category
+    direction: DOWN
+- tapOn:
+    id: expense-category
+- tapOn:
+    id: expense-category-option-parts
+- tapOn:
+    id: expense-save
+- assertVisible:
+    id: expenses-screen
+- assertVisible: ".*250\\.75.*"

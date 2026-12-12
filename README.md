@@ -82,7 +82,7 @@ Backups are not encrypted and may contain personal and financial information. Ke
 
 ## Current development status
 
-The project is a functional development prototype. Core workflows and local persistence have been implemented; the approved application screen redesign has been implemented. Shared component accessibility improvements and design-token consistency refactoring have been implemented. Source-level RTL readiness, font scaling, reduced motion, screen-level accessibility review and final cleanup are complete. Local backup and restore implementation and source-level review are complete. English and Hebrew interface localization, language selection and LTR/RTL support have been implemented, including refinements to date and distance formatting, default bicycle naming and shared field accessibility labels. PDF template text remains in English. Final verification remains before release. Core runtime testing and cross-platform release preparation are next.
+The project is a functional development prototype. Core workflows and local persistence have been implemented; the approved application screen redesign has been implemented. Shared component accessibility improvements and design-token consistency refactoring have been implemented. Source-level RTL readiness, font scaling, reduced motion, screen-level accessibility review and final cleanup are complete. Local backup and restore implementation and source-level review are complete. English and Hebrew interface localization, language selection and LTR/RTL support have been implemented, including refinements to date and distance formatting, default bicycle naming and shared field accessibility labels. PDF template text remains in English. Unit testing and Android end-to-end workflow testing are complete. Cross-platform release preparation and remaining failure-path and accessibility verification are outstanding.
 
 Implemented features:
 
@@ -109,7 +109,7 @@ Implemented features:
 - About screen with application version and configurable source code link.
 - Searchable offline application and third-party license viewer with automated license collection.
 
-Android is the current development platform. Annual PDF saving has been demonstrated on the Android emulator. **Saving PDF reports on iPhone (iOS) is not implemented yet** and is deferred until cross-platform release preparation. Android backup export and restoration have been exercised during development. iOS backup export remains unimplemented; iOS import requires runtime validation. System notifications are deferred. Minimal core release testing remains outstanding.
+Android is the current development platform. Annual PDF saving has been demonstrated on the Android emulator. **Saving PDF reports on iPhone (iOS) is not implemented yet** and is deferred until cross-platform release preparation. Android backup export and restoration have been exercised during development. iOS backup export remains unimplemented; iOS import requires runtime validation. System notifications are deferred. Core Android workflows have passed individual Maestro runs and manual backup checks. Fully unattended suite execution and final release validation remain outstanding.
 
 ## UI/UX design
 
@@ -142,6 +142,7 @@ The prototypes are design references, not production application screens. The mo
 | PDF generation and layout | Expo Print, pdf-lib                                                 |
 | Android PDF and backup saving | Expo FileSystem, Storage Access Framework |
 | Backup import | Expo DocumentPicker, Expo FileSystem |
+| Testing | Vitest, Maestro (Android end-to-end testing) |
 | Development | Expo development client, Android emulator, scrcpy                   |
 
 ## Getting started
@@ -178,6 +179,12 @@ npm run format:check
 
 Apply formatting and automatic lint fixes with `npm run format`. The project uses compact TypeScript and JSX formatting, four-space indentation and a 120-character print width.
 
+### Testing
+
+Run the unit tests with `npm test` or use `npm run test:watch` during development. Unit tests cover Garage domain logic, maintenance reminders, expenses, annual reports, backup validation, localization and settings.
+
+Android end-to-end tests use Maestro against an installed standalone release build. The workflows cover onboarding, bicycle and component management, maintenance, expenses, reports, localization and backup recovery. Native file picker operations require manual interaction. See the [testing guide](.maestro/README.md) for setup, execution order, expected state and manual checks.
+
 ### Generated license registry
 
 The `postinstall` npm script generates `src/generated/licenses.json` from installed production dependencies, `package-lock.json` and the application LICENSE file. The generated registry is excluded from Git and bundled with the application for offline viewing.
@@ -205,7 +212,7 @@ EXPO_PUBLIC_REAR_BRAKES_REMINDER_KM=2000
 EXPO_PUBLIC_FRONT_WHEEL_REMINDER_KM=4000
 EXPO_PUBLIC_REAR_WHEEL_REMINDER_KM=2500
 EXPO_PUBLIC_MOTOR_REMINDER_KM=10000
-EXPO_PUBLIC_MAINTENANCE_WARNING_PERCENT=80
+EXPO_PUBLIC_MAINTENANCE_WARNING_PERCENT=90
 ```
 
 `EXPO_PUBLIC_CURRENCY_CODE` provides the initial currency selection. Currency symbols, names and minor-unit precision are derived from the supported currency configuration. Maintenance variables provide initial defaults for onboarding and Restore defaults; customized preferences are persisted. The repository URL controls the source code link in About. Never put secrets in `EXPO_PUBLIC_` variables.
@@ -372,93 +379,83 @@ src/
 scripts/
   generate-licenses.mjs
 drizzle/        SQL migrations and migration metadata
+tests/          Vitest unit tests and fixtures
+.maestro/       Android end-to-end flows and testing guide
 docs/
   design/       Approved HTML screen prototypes and design system documentation
 ```
 
 ## Development roadmap
 
-### Phase 1 — Core functionality
-
-- [x] Bicycle management and mileage tracking
-- [x] Component lifecycle and replacement history
-- [x] Repair and maintenance recording
-- [x] Annual expense history and manual expense management
-- [x] Independent Garage and expense records
-- [x] Mileage-based reminders and application settings
-- [x] Offline license viewer
-- [x] First-launch onboarding and currency-specific formatting
-- [x] Startup route and centralized onboarding guard
-
-### Phase 2 — Local persistence
-
-- [x] SQLite persistence and schema migrations
-- [x] Persist application preferences and onboarding completion
-- [x] Database hydration and native splash screen initialization
-- [x] Persist Garage and expense records
-- [x] Isolate development seed data from production storage
-
-### Phase 3 — Annual PDF expense reports
-
-- [x] Annual report model and year selection
-- [x] Printer-friendly A4 PDF with monthly transaction history and repeating title and disclaimer
-- [x] Android directory selection and direct PDF saving
-- [x] Saved-file integrity verification and normal export cleanup implementation
-
-### Phase 4 — Production UI/UX redesign
-
-- [x] Full application screen design and approval
-- [x] Design system, typography, iconography and accessibility approach
-- [x] Document approved design references in `docs/design/`
-- [x] Implement design tokens, bundled fonts and Phosphor icons
-- [x] Redesign shared UI components, dialogs and loading, empty and error states
-- [x] Implement navigation and approved screen designs
-- [x] Add the mileage confirmation dialog and privacy policy screen
-- [x] Establish English LTR and RTL layout foundation
-- [x] Shared component accessibility improvements (labels, states, modal focus, validation feedback and touch targets)
-- [x] Theme consistency review (colors, typography, spacing, dimensions and shadows)
-- [x] RTL and localization readiness review
-- [x] Font scaling and reduced motion review
-- [x] Screen-level accessibility review
-- [x] Remove obsolete components and styling; complete Phosphor migration
-- [x] Configure ESLint, clean unused declarations and update Expo-compatible dependencies
-- [x] Regenerate third-party license registry
-
-### Phase 5 — Backup and restore
-
-- [x] Versioned local JSON backup contract and explicit record mappings
-- [x] Android backup export and saved-file integrity verification
-- [x] Backup import, validation and preview
-- [x] Transactional full-data restoration and application state reload
-- [x] Settings and first-launch restoration integration
-- [x] Backup source code review and cleanup
-
-### Phase 6 — Localization and LTR/RTL support
-
-- [x] Add language selection as the first onboarding step
-- [x] Persist language preferences independently of expense currency
-- [x] Extract English interface strings and provide translations using shared translation resources
-- [x] Apply locale-aware typography, layout direction and formatting
-- [x] Review LTR and RTL screens, navigation and dialogs
-- [x] Refine translation coverage, default bicycle naming and localized field accessibility labels
-
-### Phase 7 — Testing and release preparation
-
-- [ ] Verify interface translation coverage, localized formatting and LTR/RTL behavior on supported devices
-- [ ] Verify English PDF template output and user-entered transaction descriptions on supported devices
-
-- [ ] Implement PDF saving on iPhone (iOS)
-- [ ] Verify report cache cleanup, cancellation, failure and unexpected termination recovery
-- [ ] Implement backup export on iOS
-- [ ] Minimal core functional testing before release
-- [ ] Verify backup restoration, invalid backup rejection, transaction rollback and first-launch import
-- [ ] Android release testing and iOS validation
-- [ ] Finalize and publish the privacy policy; review privacy, error handling and recovery
-- [ ] Verify accessibility, contrast, font scaling, reduced motion and screen-reader behavior
-- [ ] Verify keyboard handling and small-screen layouts; fix significant issues as needed
-- [ ] Verify production packaging excludes design-only artifacts
-- [ ] Third-party license and native dependency compliance review
-- [ ] Reassess outstanding dependency security advisories
+| Status | Milestone |
+| :---: | --- |
+| | **Phase 1 — Core functionality** |
+| ☑ | Bicycle management and mileage tracking |
+| ☑ | Component lifecycle and replacement history |
+| ☑ | Repair and maintenance recording |
+| ☑ | Annual expense history and manual expense management |
+| ☑ | Independent Garage and expense records |
+| ☑ | Mileage-based reminders and application settings |
+| ☑ | Offline license viewer |
+| ☑ | First-launch onboarding and currency-specific formatting |
+| ☑ | Startup route and centralized onboarding guard |
+| | &nbsp; |
+| | **Phase 2 — Local persistence** |
+| ☑ | SQLite persistence and schema migrations |
+| ☑ | Persist application preferences and onboarding completion |
+| ☑ | Database hydration and native splash screen initialization |
+| ☑ | Persist Garage and expense records |
+| ☑ | Isolate development seed data from production storage |
+| | &nbsp; |
+| | **Phase 3 — Annual PDF expense reports** |
+| ☑ | Annual report model and year selection |
+| ☑ | Printer-friendly A4 PDF with monthly transaction history and repeating title and disclaimer |
+| ☑ | Android directory selection and direct PDF saving |
+| ☑ | Saved-file integrity verification and normal export cleanup implementation |
+| | &nbsp; |
+| | **Phase 4 — Production UI/UX redesign** |
+| ☑ | Full application screen design and approval |
+| ☑ | Design system, typography, iconography and accessibility approach |
+| ☑ | Document approved design references in `docs/design/` |
+| ☑ | Implement design tokens, bundled fonts and Phosphor icons |
+| ☑ | Redesign shared UI components, dialogs and loading, empty and error states |
+| ☑ | Implement navigation and approved screen designs |
+| ☑ | Add the mileage confirmation dialog and privacy policy screen |
+| ☑ | Establish English LTR and RTL layout foundation |
+| ☑ | Shared component accessibility improvements (labels, states, modal focus, validation feedback and touch targets) |
+| ☑ | Theme consistency review (colors, typography, spacing, dimensions and shadows) |
+| ☑ | RTL and localization readiness review |
+| ☑ | Font scaling and reduced motion review |
+| ☑ | Screen-level accessibility review |
+| ☑ | Remove obsolete components and styling; complete Phosphor migration |
+| ☑ | Configure ESLint, clean unused declarations and update Expo-compatible dependencies |
+| ☑ | Regenerate third-party license registry |
+| | &nbsp; |
+| | **Phase 5 — Backup and restore** |
+| ☑ | Versioned local JSON backup contract and explicit record mappings |
+| ☑ | Android backup export and saved-file integrity verification |
+| ☑ | Backup import, validation and preview |
+| ☑ | Transactional full-data restoration and application state reload |
+| ☑ | Settings and first-launch restoration integration |
+| ☑ | Backup source code review and cleanup |
+| | &nbsp; |
+| | **Phase 6 — Localization and LTR/RTL support** |
+| ☑ | Add language selection as the first onboarding step |
+| ☑ | Persist language preferences independently of expense currency |
+| ☑ | Extract English interface strings and provide translations using shared translation resources |
+| ☑ | Apply locale-aware typography, layout direction and formatting |
+| ☑ | Review LTR and RTL screens, navigation and dialogs |
+| ☑ | Refine translation coverage, default bicycle naming and localized field accessibility labels |
+| | &nbsp; |
+| | **Phase 7 — Testing and release preparation** |
+| ☑ | Code quality and dependency compatibility checks |
+| ☑ | Unit testing |
+| ☑ | Android end-to-end and manual functional testing |
+| ☐ | Finalize automated test execution |
+| ☐ | Implement iOS PDF saving and backup export |
+| ☐ | Cross-platform testing and accessibility verification |
+| ☐ | Privacy policy, security and license compliance review |
+| ☐ | Production packaging and release preparation |
 
 Optional future cloud backup or synchronization may be explored separately. The application is intended to remain usable without a server. Transaction history, rather than a category breakdown chart, is the primary financial view.
 

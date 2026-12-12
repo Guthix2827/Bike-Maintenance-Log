@@ -1,0 +1,119 @@
+appId: com.anonymous.bikemaintenancelog
+name: Maintenance reminder lifecycle
+---
+- launchApp
+
+# Verify initial reminder status
+- scrollUntilVisible:
+    element:
+      id: maintenance-reminder-front-brakes
+    direction: DOWN
+- tapOn:
+    id: maintenance-reminder-front-brakes
+- assertVisible:
+    id: maintenance-details-screen
+- assertVisible: ".*Below threshold.*"
+- back
+
+# Reach warning threshold
+- scrollUntilVisible:
+    element:
+      id: dashboard-add-distance
+    direction: UP
+- tapOn:
+    id: dashboard-add-distance
+- tapOn:
+    id: distance-input
+- eraseText: 20
+- inputText: "1350"
+- hideKeyboard
+- tapOn:
+    id: distance-save
+- tapOn:
+    id: distance-confirm
+
+# Verify warning status
+- scrollUntilVisible:
+    element:
+      id: maintenance-reminder-front-brakes
+    direction: DOWN
+- tapOn:
+    id: maintenance-reminder-front-brakes
+- assertVisible: ".*Due soon.*"
+- back
+
+# Exceed maintenance interval
+- scrollUntilVisible:
+    element:
+      id: dashboard-add-distance
+    direction: UP
+- tapOn:
+    id: dashboard-add-distance
+- tapOn:
+    id: distance-input
+- eraseText: 20
+- inputText: "250"
+- hideKeyboard
+- tapOn:
+    id: distance-save
+- tapOn:
+    id: distance-confirm
+
+# Verify overdue status
+- scrollUntilVisible:
+    element:
+      id: maintenance-reminder-front-brakes
+    direction: DOWN
+- tapOn:
+    id: maintenance-reminder-front-brakes
+- assertVisible: ".*Inspection recommended.*"
+- back
+
+# Replace front brakes
+- tapOn:
+    id: tab-garage
+- tapOn:
+    id: garage-component-front-brakes
+- scrollUntilVisible:
+    element:
+      id: component-replace
+    direction: DOWN
+- tapOn:
+    id: component-replace
+- assertVisible:
+    id: component-form-screen
+
+# Enter new component details
+- scrollUntilVisible:
+    element:
+      id: component-brand
+    direction: DOWN
+- tapOn:
+    id: component-brand
+- inputText: "Component Brand 3"
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: component-model
+    direction: DOWN
+- tapOn:
+    id: component-model
+- inputText: "Component Model 3"
+- hideKeyboard
+- tapOn:
+    id: component-save
+- assertVisible:
+    id: component-details-screen
+
+# Verify reminder reset
+- back
+- stopApp
+- launchApp
+- scrollUntilVisible:
+    element:
+      id: maintenance-reminder-front-brakes
+    direction: DOWN
+- tapOn:
+    id: maintenance-reminder-front-brakes
+- assertVisible: ".*Below threshold.*"
+- back

@@ -1,0 +1,93 @@
+appId: com.anonymous.bikemaintenancelog
+name: Localization and layout direction
+---
+- launchApp
+
+# Open language settings
+- tapOn:
+    id: tab-settings
+- assertVisible:
+    id: settings-screen
+- tapOn:
+    id: settings-language
+- assertVisible:
+    id: language-settings-screen
+
+# Switch to Hebrew
+- tapOn:
+    id: settings-language-select
+- tapOn:
+    id: settings-language-select-option-he
+- assertVisible: ".*עברית.*"
+- back
+
+# Verify localized navigation
+- assertVisible:
+    id: settings-screen
+- assertVisible: "הגדרות"
+- assertVisible: "דוח הוצאות"
+- assertVisible: "הוצאות"
+- assertVisible: "תחזוקה"
+- assertVisible: "ראשי"
+
+# Verify currency remains unchanged
+- assertVisible: ".*GBP.*"
+
+# Verify existing expenses
+- tapOn:
+    id: tab-expenses
+- assertVisible:
+    id: expenses-screen
+- assertVisible: ".*150\\.75.*"
+- scrollUntilVisible:
+    element:
+      text: ".*Test expense A.*"
+    direction: DOWN
+
+# Verify language persistence
+- stopApp
+- launchApp
+- assertVisible:
+    id: dashboard-screen
+- assertVisible: "ראשי"
+- assertVisible: "הגדרות"
+
+# Restore English
+- tapOn:
+    id: tab-settings
+- tapOn:
+    id: settings-language
+- tapOn:
+    id: settings-language-select
+- tapOn:
+    id: settings-language-select-option-en
+- assertVisible: ".*English.*"
+- back
+
+# Verify English navigation
+- assertVisible:
+    id: settings-screen
+- assertVisible: "Settings"
+- assertVisible: "Expenses Report"
+- assertVisible: "Expenses"
+- assertVisible: "Maintenance"
+- assertVisible: "Home"
+
+# Verify English persistence
+- stopApp
+- launchApp
+- assertVisible:
+    id: dashboard-screen
+- assertVisible: "Home"
+- assertVisible: "Settings"
+
+# Verify expense data remains intact
+- tapOn:
+    id: tab-expenses
+- assertVisible:
+    id: expenses-screen
+- assertVisible: ".*150\\.75.*"
+- scrollUntilVisible:
+    element:
+      text: ".*Test expense A.*"
+    direction: DOWN

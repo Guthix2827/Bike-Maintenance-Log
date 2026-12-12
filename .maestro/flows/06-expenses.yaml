@@ -1,0 +1,134 @@
+appId: com.anonymous.bikemaintenancelog
+name: Expense management
+---
+- launchApp
+- tapOn:
+    id: tab-expenses
+- assertVisible:
+    id: expenses-screen
+
+# Create first expense
+- tapOn: "Log expense"
+- assertVisible:
+    id: expense-form-screen
+- tapOn:
+    id: expense-amount
+- inputText: "125.50"
+- hideKeyboard
+- tapOn:
+    id: expense-description
+- inputText: "Test expense A"
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: expense-category
+    direction: DOWN
+- tapOn:
+    id: expense-category
+- tapOn:
+    id: expense-category-option-parts
+- tapOn:
+    id: expense-save
+
+# Verify first expense
+- assertVisible:
+    id: expenses-screen
+- scrollUntilVisible:
+    element:
+      text: ".*Test expense A.*"
+    direction: DOWN
+- tapOn: ".*Test expense A.*"
+- assertVisible:
+    id: expense-details-screen
+- assertVisible: "Test expense A"
+- assertVisible: ".*125\\.50.*"
+
+# Edit first expense
+- tapOn:
+    id: expense-edit
+- assertVisible:
+    id: expense-form-screen
+- tapOn:
+    id: expense-amount
+- eraseText: 20
+- inputText: "150.75"
+- hideKeyboard
+- tapOn:
+    id: expense-save
+- assertVisible:
+    id: expense-details-screen
+- assertVisible: ".*150\\.75.*"
+- back
+
+# Create second expense
+- scrollUntilVisible:
+    element:
+      text: "Log expense"
+    direction: UP
+- tapOn: "Log expense"
+- assertVisible:
+    id: expense-form-screen
+- tapOn:
+    id: expense-amount
+- inputText: "50.00"
+- hideKeyboard
+- tapOn:
+    id: expense-description
+- inputText: "Test expense B"
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: expense-category
+    direction: DOWN
+- tapOn:
+    id: expense-category
+- tapOn:
+    id: expense-category-option-parts
+- tapOn:
+    id: expense-save
+- assertVisible:
+    id: expenses-screen
+- assertVisible: ".*200\\.75.*"
+
+# Open second expense
+- scrollUntilVisible:
+    element:
+      text: ".*Test expense B.*"
+    direction: DOWN
+- tapOn: ".*Test expense B.*"
+- assertVisible:
+    id: expense-details-screen
+
+# Cancel deletion
+- scrollUntilVisible:
+    element:
+      id: expense-delete
+    direction: DOWN
+- tapOn:
+    id: expense-delete
+- tapOn: "Cancel"
+- assertVisible:
+    id: expense-details-screen
+
+# Confirm deletion
+- tapOn:
+    id: expense-delete
+- tapOn: "Delete"
+- assertVisible:
+    id: expenses-screen
+- assertNotVisible: ".*Test expense B.*"
+- assertVisible: ".*150\\.75.*"
+
+# Verify persistence
+- stopApp
+- launchApp
+- tapOn:
+    id: tab-expenses
+- assertVisible:
+    id: expenses-screen
+- assertVisible: ".*150\\.75.*"
+- scrollUntilVisible:
+    element:
+      text: ".*Test expense A.*"
+    direction: DOWN
+- assertNotVisible: ".*Test expense B.*"

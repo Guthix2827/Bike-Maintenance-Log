@@ -1,0 +1,27 @@
+appId: com.anonymous.bikemaintenancelog
+name: Verify restored application data
+---
+- stopApp
+- launchApp
+- assertVisible:
+    id: dashboard-screen
+
+# Verify restored mileage
+- assertVisible: "Total mileage: 1,856.5 kilometers"
+
+# Verify restored expenses
+- tapOn:
+    id: tab-expenses
+- assertVisible:
+    id: expenses-screen
+- assertVisible: ".*150\\.75.*"
+- scrollUntilVisible:
+    element:
+      text: ".*Test expense A.*"
+    direction: DOWN
+- assertNotVisible: ".*Temporary expense.*"
+
+# Verify restored currency
+- tapOn:
+    id: tab-settings
+- assertVisible: ".*GBP.*"
