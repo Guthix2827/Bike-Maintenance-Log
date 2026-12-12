@@ -51,6 +51,6 @@ export function createAnnualExpenseReport(
         locale,
         totalAmountMinor,
         transactionCount: annualExpenses.length,
-        groups: groupExpensesByMonth(annualExpenses, locale),
+        groups: groupExpensesByMonth(annualExpenses),
     };
 }

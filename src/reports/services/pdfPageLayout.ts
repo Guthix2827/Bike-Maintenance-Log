@@ -1,5 +1,4 @@
 import { PDFDocument, StandardFonts, rgb } from 'pdf-lib';
-import type { AppLocale } from '@/localization/locales';
 import { translate } from '@/localization/translate';
 
 const MM_TO_POINTS = 72 / 25.4;

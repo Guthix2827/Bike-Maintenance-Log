@@ -14,6 +14,6 @@ export function translate(locale: AppLocale, key: TranslationKey, params?: Trans
         return typeof value === 'string' ? value : undefined;
     }
     const template = lookup(translations[locale]) ?? lookup(translations[defaultLocale]) ?? key;
-    return template.replace(/\{(\w+)\}/g, (match, name: string) =>
+    return template.replace(/\{(\w+)}/g, (match, name: string) =>
         params?.[name] === undefined ? match : String(params[name]),);
 }
