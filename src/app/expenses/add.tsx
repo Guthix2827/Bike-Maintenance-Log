@@ -1,3 +1,4 @@
+import { useLocalization as useUiLocalization } from '@/localization';
 import { useState } from 'react';
 import { View, StyleSheet, Alert } from 'react-native';
 import { useRouter, useLocalSearchParams } from 'expo-router';
@@ -28,6 +29,7 @@ import { useCurrency } from '@/hooks/useCurrency';
 type ExpenseFormProps = { expense?: Expense };
 
 export default function ExpenseFormScreen() {
+    const { t: localize } = useUiLocalization();
     const router = useRouter();
     const { id } = useLocalSearchParams<{ id?: string }>();
     const { expenses } = useExpenses();
@@ -40,8 +42,8 @@ export default function ExpenseFormScreen() {
                     <AppText variant="h2" accessibilityRole="header">
                         Expense unavailable
                     </AppText>
-                    <AppText color={colors.textSecondary}>This expense cannot be edited.</AppText>
-                    <AppButton title="Go back" onPress={() => router.back()} />
+                    <AppText color={colors.textSecondary}>{localize('ui.this_expense_cannot_be_edited')}</AppText>
+                    <AppButton title={localize('ui.go_back')} onPress={() => router.back()} />
                 </Card>
             </Screen>
         );
@@ -51,6 +53,7 @@ export default function ExpenseFormScreen() {
 }
 
 function ExpenseForm({ expense }: ExpenseFormProps) {
+    const { t: localize } = useUiLocalization();
     const router = useRouter();
     const { addExpense, updateExpense, isSaving } = useExpenses();
     const isEditing = expense !== undefined;
@@ -146,10 +149,10 @@ function ExpenseForm({ expense }: ExpenseFormProps) {
             />
             {/* Expense information */}
             <View style={styles.section}>
-                <SectionHeader title="Expense information" />
+                <SectionHeader title={localize('ui.expense_information')} />
                 <Card style={styles.form}>
                     <CurrencyAmountField
-                        label="Amount"
+                        label={localize('ui.amount')}
                         required
                         editable={!isSaving}
                         value={amount}
@@ -159,57 +162,69 @@ function ExpenseForm({ expense }: ExpenseFormProps) {
                         decimalPlaces={currency.decimalPlaces}
                     />
                     <FormField
-                        label="Description"
+                        label={localize('ui.description')}
                         required
                         editable={!isSaving}
                         value={description}
                         onChangeText={setDescription}
-                        placeholder="e.g. Front brake pads"
+                        placeholder={localize('ui.e_g_front_brake_pads')}
                         maxLength={150}
                     />
                     <SelectField
-                        label="Category"
+                        label={localize('ui.category')}
                         required
                         value={category}
                         onChange={setCategory}
-                        placeholder="Select category"
-                        options={EXPENSE_CATEGORIES.map(item => ({ label: item.label, value: item.value }))}
+                        placeholder={localize('ui.select_category')}
+                        options={EXPENSE_CATEGORIES.map(item => ({
+                            label: localize(`categories.${item.value}`),
+                            value: item.value,
+                        }))}
                     />
-                    <DateField label="Expense date" required value={date} onChange={setDate} maximumDate={new Date()} />
+                    <DateField
+                        label={localize('ui.expense_date')}
+                        required
+                        value={date}
+                        onChange={setDate}
+                        maximumDate={new Date()}
+                    />
                 </Card>
             </View>
             {/* Payment information */}
             <View style={styles.section}>
-                <SectionHeader title="Payment information" />
+                <SectionHeader title={localize('ui.payment_information')} />
                 <Card style={styles.form}>
                     <FormField
-                        label="Supplier / Store"
+                        label={localize('ui.supplier_store')}
                         optional
                         editable={!isSaving}
                         value={supplier}
                         onChangeText={setSupplier}
-                        placeholder="Enter supplier or store"
+                        placeholder={localize('ui.enter_supplier_or_store')}
                         maxLength={150}
                     />
                     <SelectField
-                        label="Payment method"
+                        label={localize('ui.payment_method')}
                         value={paymentMethod}
                         onChange={setPaymentMethod}
-                        options={PAYMENT_METHODS.map(item => ({ label: item.label, value: item.value }))}
+                        options={PAYMENT_METHODS.map(item => ({
+                            label: localize(`payments.${item.value}`),
+                            value: item.value,
+                        }))}
                     />
                 </Card>
             </View>
             {/* Notes */}
             <View style={styles.section}>
-                <SectionHeader title="Notes" />
+                <SectionHeader title={localize('ui.notes')} />
                 <Card>
                     <FormField
-                        label="Additional information"
+                        label={localize('ui.additional_information')}
                         optional
                         editable={!isSaving}
                         value={notes}
                         onChangeText={setNotes}
-                        placeholder="Additional expense information..."
+                        placeholder={localize('ui.additional_expense_information')}
                         multiline
                     />
                 </Card>

@@ -1,3 +1,4 @@
+import { useLocalization as useUiLocalization, useLocalization } from '@/localization';
 import { View, StyleSheet } from 'react-native';
 import { Card } from '@/components/ui/Card';
 import { AppText } from '@/components/ui/AppText';
@@ -8,11 +9,11 @@ import { Divider } from '@/components/ui/Divider';
 import type { Bicycle } from '@/types/bicycle';
 import { formatDate } from '@/types/garage';
 import { colors, spacing } from '@/theme';
-import { useLocalization } from '@/localization';
 
 type BicycleOverviewProps = { bicycle: Bicycle; onEdit: () => void; onRecordService: () => void };
 
 export function BicycleOverview({ bicycle, onEdit, onRecordService }: BicycleOverviewProps) {
+    const { t: localize } = useUiLocalization();
     const { locale, direction } = useLocalization();
     const mileage = bicycle.totalMileageKm.toLocaleString(locale === 'he' ? 'he-IL' : 'en-US');
 
@@ -25,17 +26,17 @@ export function BicycleOverview({ bicycle, onEdit, onRecordService }: BicycleOve
                 <IconButton
                     icon="edit"
                     variant="muted"
-                    accessibilityLabel="Edit bicycle"
+                    accessibilityLabel={localize('ui.edit_bicycle')}
                     onPress={onEdit}
                     style={styles.editButton}
                 />
             </View>
             <Divider />
             <View>
-                <InfoRow label="Brand" value={bicycle.brand || 'Unknown'} />
-                <InfoRow label="Model" value={bicycle.model || 'Unknown'} />
+                <InfoRow label={localize('ui.brand')} value={bicycle.brand || 'Unknown'} />
+                <InfoRow label={localize('ui.model')} value={bicycle.model || 'Unknown'} />
                 <InfoRow
-                    label="Purchase date"
+                    label={localize('ui.purchase_date')}
                     value={bicycle.purchasedAt ? formatDate(bicycle.purchasedAt) : 'Unknown'}
                 />
             </View>
@@ -46,7 +47,7 @@ export function BicycleOverview({ bicycle, onEdit, onRecordService }: BicycleOve
                 style={[styles.mileageRow, { direction }]}
             >
                 <AppText color={colors.textSecondary} style={styles.mileageLabel}>
-                    Total mileage
+                    {localize('ui.total_mileage')}
                 </AppText>
                 <View style={styles.mileageValue}>
                     <AppText variant="metric" color={colors.primary}>
@@ -62,13 +63,13 @@ export function BicycleOverview({ bicycle, onEdit, onRecordService }: BicycleOve
                     <Divider />
                     <View style={styles.notes}>
                         <AppText variant="caption" color={colors.textSecondary}>
-                            Notes
+                            {localize('ui.notes')}
                         </AppText>
                         <AppText>{bicycle.notes}</AppText>
                     </View>
                 </>
             )}
-            <AppButton title="Record service" icon="maintenance" onPress={onRecordService} />
+            <AppButton title={localize('ui.record_service')} icon="maintenance" onPress={onRecordService} />
         </Card>
     );
 }

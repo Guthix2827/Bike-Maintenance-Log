@@ -1,16 +1,17 @@
+import { useLocalization as useUiLocalization, useLocalization } from '@/localization';
 import { useState } from 'react';
 import { View, TextInput, StyleSheet } from 'react-native';
 import { isLoaded } from 'expo-font';
 import { AppIcon } from './AppIcon';
 import { IconButton } from './IconButton';
 import { FieldLabel } from './FieldLabel';
-import { useLocalization } from '@/localization';
 import { getFontFamily } from '@/theme/fonts';
 import { layout, typography, colors, spacing, radius } from '@/theme';
 
 type SearchFieldProps = { label: string; value: string; onChangeText: (value: string) => void; placeholder?: string };
 
 export function SearchField({ label, value, onChangeText, placeholder }: SearchFieldProps) {
+    const { t: localize } = useUiLocalization();
     const { locale, direction, isRTL } = useLocalization();
     const [focused, setFocused] = useState(false);
     const fontFamily = getFontFamily(locale, '400');
@@ -43,7 +44,7 @@ export function SearchField({ label, value, onChangeText, placeholder }: SearchF
                     <IconButton
                         icon="close"
                         iconSize={20}
-                        accessibilityLabel="Clear search"
+                        accessibilityLabel={localize('ui.clear_search')}
                         onPress={() => onChangeText('')}
                         style={styles.clearButton}
                     />

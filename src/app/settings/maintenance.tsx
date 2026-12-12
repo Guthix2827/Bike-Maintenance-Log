@@ -1,3 +1,4 @@
+import { useLocalization as useUiLocalization } from '@/localization';
 import { useState } from 'react';
 import { StyleSheet, Alert } from 'react-native';
 import { useRouter } from 'expo-router';
@@ -16,6 +17,7 @@ import { colors } from '@/theme';
 import { ScreenHeader } from '@/components/ui/ScreenHeader';
 
 export default function MaintenanceSettingsScreen() {
+    const { t: localize } = useUiLocalization();
     const router = useRouter();
     const { settings, updateMaintenanceSettings, isSaving } = useSettings();
     const [values, setValues] = useState(() => toMaintenanceFormValues(settings.maintenance));
@@ -50,7 +52,7 @@ export default function MaintenanceSettingsScreen() {
             }
         >
             <ScreenHeader
-                title="Maintenance intervals"
+                title={localize('ui.maintenance_intervals')}
                 variant="secondary"
                 onBack={() => {
                     if (!isSaving) {

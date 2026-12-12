@@ -1,7 +1,7 @@
+import { useLocalization as useUiLocalization, useLocalization } from '@/localization';
 import { View, Pressable, StyleSheet, useWindowDimensions } from 'react-native';
 import { AppText } from '@/components/ui/AppText';
 import { AppIcon } from '@/components/ui/AppIcon';
-import { useLocalization } from '@/localization';
 import { typography, colors, spacing, radius, layout } from '@/theme';
 
 type ReportingYearSelectorProps = {
@@ -19,6 +19,7 @@ export function ReportingYearSelector({
     canSelectPreviousYear,
     canSelectNextYear,
 }: ReportingYearSelectorProps) {
+    const { t: localize } = useUiLocalization();
     const { direction } = useLocalization();
     const { fontScale } = useWindowDimensions();
     const largeText = fontScale > 1.3;
@@ -27,12 +28,12 @@ export function ReportingYearSelector({
         <View style={[styles.container, { direction }, largeText && styles.stacked]}>
             <View style={[styles.labelContainer, largeText && styles.stackedLabel]}>
                 <AppIcon name="calendar" size={22} color={colors.primary} />
-                <AppText style={styles.label}>Reporting year</AppText>
+                <AppText style={styles.label}>{localize('ui.reporting_year')}</AppText>
             </View>
             <View style={[styles.controls, largeText && { justifyContent: 'space-between' }]}>
                 <Pressable
                     accessibilityRole="button"
-                    accessibilityLabel="Previous reporting year"
+                    accessibilityLabel={localize('ui.previous_reporting_year')}
                     accessibilityState={{ disabled: !canSelectPreviousYear }}
                     disabled={!canSelectPreviousYear}
                     onPress={onPreviousYear}
@@ -64,7 +65,7 @@ export function ReportingYearSelector({
                 </AppText>
                 <Pressable
                     accessibilityRole="button"
-                    accessibilityLabel="Next reporting year"
+                    accessibilityLabel={localize('ui.next_reporting_year')}
                     accessibilityState={{ disabled: !canSelectNextYear }}
                     disabled={!canSelectNextYear}
                     onPress={onNextYear}

@@ -19,7 +19,7 @@ import { typography, colors, spacing, radius } from '@/theme';
 export default function AddKmScreen() {
     const router = useRouter();
     const { garage, addKm, isSaving } = useGarage();
-    const { locale, direction, isRTL } = useLocalization();
+    const { t: localize, locale, direction, isRTL } = useLocalization();
     const [distance, setDistance] = useState('');
     const [focused, setFocused] = useState(false);
     const [showConfirmation, setShowConfirmation] = useState(false);
@@ -72,7 +72,7 @@ export default function AddKmScreen() {
     return (
         <Screen>
             <ScreenHeader
-                title="Add km"
+                title={localize('ui.add_km')}
                 variant="secondary"
                 onBack={() => {
                     if (!isSaving) {
@@ -92,7 +92,7 @@ export default function AddKmScreen() {
                     </View>
                     <View style={styles.currentDetails}>
                         <AppText variant="caption" color={colors.textSecondary} style={styles.metricLabel}>
-                            Current total km
+                            {localize('ui.current_total_km')}
                         </AppText>
                         <AppText variant="metric" color={colors.primary} style={styles.metric}>
                             {format(currentKm)}
@@ -105,7 +105,7 @@ export default function AddKmScreen() {
                 <Divider />
                 {/* Distance input */}
                 <View style={styles.distanceSection}>
-                    <AppText style={styles.fieldLabel}>Distance travelled</AppText>
+                    <AppText style={styles.fieldLabel}>{localize('ui.distance_travelled')}</AppText>
                     <View style={[styles.inputContainer, { direction }, focused && styles.focused]}>
                         <TextInput
                             style={[
@@ -117,7 +117,7 @@ export default function AddKmScreen() {
                             value={distance}
                             allowFontScaling
                             accessibilityState={{ disabled: isSaving }}
-                            accessibilityHint="Enter the distance travelled in kilometers."
+                            accessibilityHint={localize('ui.enter_the_distance_travelled_in_kilometers')}
                             onChangeText={value => setDistance(value.replace(',', '.'))}
                             onFocus={() => setFocused(true)}
                             onBlur={() => setFocused(false)}
@@ -139,7 +139,7 @@ export default function AddKmScreen() {
                     <View style={styles.note}>
                         <AppIcon name="info" size="sm" color={colors.textSecondary} />
                         <AppText color={colors.textSecondary} style={styles.sliderNote}>
-                            Enter any distance manually, including over 30 km.
+                            {localize('ui.addKmSliderNote')}
                         </AppText>
                     </View>
                 </View>
@@ -150,7 +150,7 @@ export default function AddKmScreen() {
                     accessibilityLabel={`New total mileage: ${format(newTotalKm)} kilometers`}
                     style={[styles.totalPreview, { direction }]}
                 >
-                    <AppText style={styles.totalLabel}>New total km</AppText>
+                    <AppText style={styles.totalLabel}>{localize('ui.new_total_km')}</AppText>
                     <AppText variant="metric" color={colors.primary} style={styles.metric}>
                         {format(newTotalKm)}
                         <AppText color={colors.textSecondary} style={styles.unit}>
@@ -159,7 +159,7 @@ export default function AddKmScreen() {
                     </AppText>
                 </View>
                 <AppButton
-                    title="Save distance"
+                    title={localize('ui.save_distance')}
                     icon="check"
                     segmented
                     disabled={!isValid || isSaving}
@@ -170,7 +170,7 @@ export default function AddKmScreen() {
             <View style={[styles.note, styles.maintenanceNote, { direction }]}>
                 <AppIcon name="info" size="lg" color={colors.textSecondary} />
                 <AppText color={colors.textSecondary} style={styles.noteText}>
-                    Adding distance automatically updates your component mileage and maintenance reminders.
+                    {localize('ui.addKmUpdateNotice')}
                 </AppText>
             </View>
             <DistanceConfirmation

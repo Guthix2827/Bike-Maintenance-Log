@@ -34,7 +34,7 @@ type MaintenanceIntervalFormProps = {
 };
 
 export function MaintenanceIntervalForm({ values, onChange, disabled = false }: MaintenanceIntervalFormProps) {
-    const { direction } = useLocalization();
+    const { t, direction } = useLocalization();
     const { fontScale } = useWindowDimensions();
     const largeText = fontScale > 1.3;
     const parsedSettings = parseMaintenanceFormValues(values);
@@ -55,9 +55,10 @@ export function MaintenanceIntervalForm({ values, onChange, disabled = false }: 
         <>
             {/* Component intervals */}
             <View style={styles.section}>
-                <SectionHeader title="Component intervals" />
+                <SectionHeader title={t('ui.component_intervals')} />
                 <Card style={styles.componentCard}>
-                    {MAINTENANCE_COMPONENT_FIELDS.map(({ id, label }, index) => {
+                    {MAINTENANCE_COMPONENT_FIELDS.map(({ id }, index) => {
+                        const label = t(`components.${id}`);
                         const interval = parsedSettings.reminderIntervals[id];
                         const intervalValid = Number.isFinite(interval) && interval > 0;
 
@@ -74,14 +75,14 @@ export function MaintenanceIntervalForm({ values, onChange, disabled = false }: 
                                             value={values.reminderIntervals[id]}
                                             onChangeText={value => updateInterval(id, value)}
                                             unit="km"
-                                            accessibilityLabel={`${label} interval in kilometers`}
+                                            accessibilityLabel={t('dynamic.interval', { name: label })}
                                             editable={!disabled}
                                             invalid={!intervalValid}
                                         />
                                     </View>
                                     {!intervalValid && (
                                         <AppText color={colors.danger} style={styles.error}>
-                                            Enter a distance greater than zero.
+                                            {t('maintenanceIntervals.invalidDistance')}
                                         </AppText>
                                     )}
                                 </View>
@@ -92,25 +93,25 @@ export function MaintenanceIntervalForm({ values, onChange, disabled = false }: 
             </View>
             {/* Warning threshold */}
             <View style={styles.section}>
-                <SectionHeader title="Warning threshold" />
+                <SectionHeader title={t('ui.warning_threshold')} />
                 <Card style={styles.warningCard}>
                     <View style={[styles.row, largeText && styles.wrappedRow, { direction }]}>
                         <View style={styles.iconContainer}>
                             <AppIcon name="error" size={30} color={colors.primary} />
                         </View>
-                        <AppText style={styles.label}>Warning percentage</AppText>
+                        <AppText style={styles.label}>{t('ui.warning_percentage')}</AppText>
                         <NumericUnitField
                             value={values.warningPercent}
                             onChangeText={updateWarningPercent}
                             unit="%"
                             width={82}
-                            accessibilityLabel="Warning percentage"
+                            accessibilityLabel={t('ui.warning_percentage')}
                             editable={!disabled}
                             invalid={!warningValid}
                         />
                     </View>
                     <AppText color={colors.textSecondary} style={styles.supportingText}>
-                        When to display a yellow maintenance reminder.
+                        {t('maintenanceIntervals.warningDescription')}
                     </AppText>
                     <View style={styles.progressContainer}>
                         <ProgressBar progress={warningProgress} color={colors.warning} height={7} />
@@ -125,7 +126,7 @@ export function MaintenanceIntervalForm({ values, onChange, disabled = false }: 
                     </View>
                     {!warningValid && (
                         <AppText color={colors.danger} style={styles.error}>
-                            Enter a percentage between 0 and 100, exclusive.
+                            {t('maintenanceIntervals.invalidPercentage')}
                         </AppText>
                     )}
                 </Card>
@@ -133,7 +134,7 @@ export function MaintenanceIntervalForm({ values, onChange, disabled = false }: 
             {/* Restore defaults */}
             <Pressable
                 accessibilityRole="button"
-                accessibilityLabel="Restore defaults"
+                accessibilityLabel={t('ui.restore_defaults')}
                 accessibilityState={{ disabled }}
                 disabled={disabled}
                 onPress={restoreDefaults}
@@ -146,15 +147,14 @@ export function MaintenanceIntervalForm({ values, onChange, disabled = false }: 
             >
                 <AppIcon name="restore" size={22} color={colors.primary} />
                 <AppText color={colors.primary} style={styles.restoreLabel}>
-                    Restore defaults
+                    {t('ui.restore_defaults')}
                 </AppText>
             </Pressable>
             {/* Information notice */}
             <View style={[styles.notice, { direction }]}>
                 <AppIcon name="info" size={24} color={colors.textSecondary} />
                 <AppText color={colors.textSecondary} style={styles.noticeText}>
-                    Changing maintenance intervals recalculates reminders without modifying component installation
-                    records or bicycle mileage.
+                    {t('maintenanceIntervals.notice')}
                 </AppText>
             </View>
         </>

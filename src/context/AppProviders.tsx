@@ -1,5 +1,6 @@
 import type { PropsWithChildren } from 'react';
-import { SettingsProvider } from './SettingsContext';
+import { LocalizationProvider } from '@/localization';
+import { SettingsProvider, useSettings } from './SettingsContext';
 import { GarageProvider } from './GarageContext';
 import { ExpenseProvider } from './ExpenseContext';
 import type { AppSettings } from '@/types/settings';
@@ -12,12 +13,19 @@ type AppProvidersProps = PropsWithChildren<{
     initialExpenses: Expense[];
 }>;
 
+function SettingsLocalization({ children }: PropsWithChildren) {
+    const { settings } = useSettings();
+    return <LocalizationProvider locale={settings.locale}>{children}</LocalizationProvider>;
+}
+
 export function AppProviders({ children, initialSettings, initialGarage, initialExpenses }: AppProvidersProps) {
     return (
         <SettingsProvider initialSettings={initialSettings}>
-            <GarageProvider initialGarage={initialGarage}>
-                <ExpenseProvider initialExpenses={initialExpenses}>{children}</ExpenseProvider>
-            </GarageProvider>
+            <SettingsLocalization>
+                <GarageProvider initialGarage={initialGarage}>
+                    <ExpenseProvider initialExpenses={initialExpenses}>{children}</ExpenseProvider>
+                </GarageProvider>
+            </SettingsLocalization>
         </SettingsProvider>
     );
 }

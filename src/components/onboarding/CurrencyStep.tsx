@@ -7,8 +7,8 @@ import { SectionHeader } from '@/components/ui/SectionHeader';
 import { CURRENCIES, CURRENCY_CODES, isValidCurrencyCode, type CurrencyCode } from '@/constants/currencies';
 import { getCurrencyConfig } from '@/config/currency';
 import { formatCurrencyAmount } from '@/types/expense';
-import { useLocalization } from '@/localization';
 import { typography, colors, spacing, radius } from '@/theme';
+import { useLocalization } from '@/localization';
 
 type CurrencyStepProps = { currency: CurrencyCode; onChange: (currency: CurrencyCode) => void };
 
@@ -17,31 +17,31 @@ const currencyOptions = CURRENCY_CODES.map(code => ({ value: code, label: `${cod
 );
 
 export function CurrencyStep({ currency, onChange }: CurrencyStepProps) {
-    const { direction } = useLocalization();
+    const { t, direction } = useLocalization();
     const config = getCurrencyConfig(currency);
-    const exampleAmount = 150 * 10 ** config.decimalPlaces;
+    const exampleAmount = 10 ** (config.decimalPlaces + 1);
+    const formattedAmount = formatCurrencyAmount(exampleAmount, currency);
 
     return (
         <>
             {/* Heading */}
             <View style={styles.heading}>
                 <AppText variant="h1" accessibilityRole="header" color={colors.textStrong} style={styles.title}>
-                    Choose your currency
+                    {t('onboarding.currency.title')}
                 </AppText>
                 <AppText color={colors.textSecondary} style={styles.description}>
-                    Select the currency you use for bicycle expenses.
+                    {t('onboarding.currency.description')}
                 </AppText>
             </View>
             {/* Currency preferences */}
             <View style={styles.section}>
-                <SectionHeader title="Currency preferences" />
                 <Card>
                     <SelectField
-                        label="Currency"
                         required
                         leadingIcon="coins"
                         value={currency}
                         options={currencyOptions}
+                        optionsDirection="ltr"
                         onChange={value => {
                             if (isValidCurrencyCode(value)) {
                                 onChange(value);
@@ -52,20 +52,17 @@ export function CurrencyStep({ currency, onChange }: CurrencyStepProps) {
             </View>
             {/* Expense preview */}
             <View style={styles.section}>
-                <SectionHeader title="Expense preview" />
+                <SectionHeader title={t('ui.expense_preview')} />
                 <Card
                     accessible
-                    accessibilityLabel={`Example expense: ${formatCurrencyAmount(
-                        exampleAmount,
-                        currency,
-                    )}, ${config.name}, ${currency}`}
+                    accessibilityLabel={`${t('onboarding.currency.exampleExpense')}: ${formattedAmount}, ${config.name}, ${currency}`}
                     style={styles.preview}
                 >
                     <AppText color={colors.textSecondary} style={styles.previewLabel}>
-                        Example expense
+                        {t('onboarding.currency.exampleExpense')}
                     </AppText>
                     <AppText variant="display" currency color={colors.primary} style={styles.amount}>
-                        {formatCurrencyAmount(exampleAmount, currency)}
+                        {formattedAmount}
                     </AppText>
                     <AppText color={colors.textSecondary} style={styles.previewLabel}>
                         {config.name} ({currency})
@@ -77,18 +74,18 @@ export function CurrencyStep({ currency, onChange }: CurrencyStepProps) {
                 <AppIcon name="lock" size={26} color={colors.warningText} />
                 <View style={styles.noticeDetails}>
                     <AppText color={colors.warningTextStrong} style={styles.noticeTitle}>
-                        Currency cannot be changed later
+                        {t('onboarding.currency.restrictionTitle')}
                     </AppText>
                     <AppText color={colors.warningTextStrong} style={styles.noticeDescription}>
-                        Your currency cannot be changed after setup. Choose the currency you normally use for your
-                        expenses.
+                        {t('onboarding.currency.restrictionDescription')}
+                        {'\n'}
+                        {t('onboarding.currency.restrictionDescription2')}
                     </AppText>
                 </View>
             </View>
         </>
     );
 }
-
 const styles = StyleSheet.create({
     heading: { gap: spacing.smPlus, paddingTop: spacing.xsPlus },
     title: { ...typography.onboardingTitle, letterSpacing: -0.7, includeFontPadding: false },

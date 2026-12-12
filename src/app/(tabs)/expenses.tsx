@@ -1,3 +1,4 @@
+import { useLocalization as useUiLocalization } from '@/localization';
 import { useState, Fragment } from 'react';
 import { View, StyleSheet } from 'react-native';
 import { useRouter } from 'expo-router';
@@ -14,6 +15,7 @@ import { filterExpensesByYear, getExpenseTotal, groupExpensesByMonth } from '@/t
 import { typography, colors, spacing } from '@/theme';
 
 export default function ExpensesScreen() {
+    const { t: localize } = useUiLocalization();
     const router = useRouter();
     const { expenses } = useExpenses();
     const [selectedYear, setSelectedYear] = useState(() => new Date().getFullYear());
@@ -33,7 +35,7 @@ export default function ExpensesScreen() {
                 onAddExpense={openAddExpense}
             />
             <View style={styles.section}>
-                <SectionHeader title="Transactions" />
+                <SectionHeader title={localize('ui.transactions')} />
                 {yearlyExpenses.length === 0 ? (
                     <Card style={styles.emptyState}>
                         <AppIcon name="receipt" size={44} color={colors.textMuted} />

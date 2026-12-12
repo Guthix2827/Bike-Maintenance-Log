@@ -1,8 +1,10 @@
 import { createContext, useContext, useState, useRef, type PropsWithChildren } from 'react';
 import * as settingsRepository from '@/repositories/settingsRepository';
 import type { AppSettings, MaintenanceSettings, OnboardingInput } from '@/types/settings';
+import type { AppLocale } from '@/localization/locales';
 
 type SettingsContextValue = {
+    updateLocale: (locale: AppLocale) => Promise<boolean>;
     settings: AppSettings;
     isSaving: boolean;
     updateMaintenanceSettings: (input: MaintenanceSettings) => Promise<boolean>;
@@ -54,7 +56,14 @@ export function SettingsProvider({ children, initialSettings }: SettingsProvider
 
     return (
         <SettingsContext.Provider
-            value={{ settings, isSaving, updateMaintenanceSettings, resetMaintenanceSettings, completeOnboarding }}
+            value={{
+                settings,
+                isSaving,
+                updateLocale: locale => persistSettings(() => settingsRepository.updateLocale(locale)),
+                updateMaintenanceSettings,
+                resetMaintenanceSettings,
+                completeOnboarding,
+            }}
         >
             {children}
         </SettingsContext.Provider>

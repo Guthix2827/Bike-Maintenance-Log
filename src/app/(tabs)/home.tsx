@@ -1,3 +1,4 @@
+import { useLocalization as useUiLocalization, useLocalization } from '@/localization';
 import { Fragment } from 'react';
 import { View, StyleSheet, Pressable } from 'react-native';
 import { useRouter } from 'expo-router';
@@ -11,12 +12,10 @@ import { AppText } from '@/components/ui/AppText';
 import { AppIcon } from '@/components/ui/AppIcon';
 import { AppButton } from '@/components/ui/AppButton';
 import { Divider } from '@/components/ui/Divider';
-import { ScreenHeader } from '@/components/ui/ScreenHeader';
-import { QuickActionCard } from '@/components/ui/QuickActionCard';
 import { colors, spacing } from '@/theme';
-import { useLocalization } from '@/localization';
 
 export default function HomeScreen() {
+    const { t: localize } = useUiLocalization();
     const router = useRouter();
     const { garage } = useGarage();
     const { bicycle } = garage;
@@ -32,7 +31,6 @@ export default function HomeScreen() {
 
     return (
         <Screen>
-            <ScreenHeader title="Bike Maintenance Log" />
             {/* Bicycle overview */}
             <Card style={styles.bicycleCard}>
                 <Pressable
@@ -51,7 +49,7 @@ export default function HomeScreen() {
                     style={[styles.mileageRow, { direction }]}
                 >
                     <AppText color={colors.textSecondary} style={styles.mileageLabel}>
-                        Total mileage
+                        {localize('ui.total_mileage')}
                     </AppText>
                     <View style={styles.mileageValue}>
                         <AppText variant="metric" color={colors.primary}>
@@ -62,22 +60,34 @@ export default function HomeScreen() {
                         </AppText>
                     </View>
                 </View>
-                <AppButton title="Add km" icon="plus" onPress={() => router.push('/garage/add-km')} />
+                <AppButton title={localize('ui.add_km')} onPress={() => router.push('/garage/add-km')} />
             </Card>
             {/* Quick actions */}
             <View style={[styles.quickActions, { direction }]}>
-                <QuickActionCard title="Add expense" icon="receipt" onPress={() => router.push('/expenses/add')} />
-                <QuickActionCard
-                    title="Log service"
-                    icon="maintenance"
-                    onPress={() => router.push('/garage/service-form')}
-                />
+                <View style={{ flex: 1 }}>
+                    <AppButton
+                        title={localize('ui.log_expense')}
+                        icon="receipt"
+                        variant="secondary"
+                        segmented
+                        onPress={() => router.push('/expenses/add')}
+                    />
+                </View>
+                <View style={{ flex: 1 }}>
+                    <AppButton
+                        title={localize('ui.log_service')}
+                        icon="maintenance"
+                        variant="secondary"
+                        segmented
+                        onPress={() => router.push('/garage/service-form')}
+                    />
+                </View>
             </View>
             {/* Maintenance overview */}
             <View style={styles.maintenanceSection}>
                 <View style={[styles.maintenanceHeader, { direction }]}>
                     <AppText variant="h3" accessibilityRole="header" style={styles.sectionTitle}>
-                        Maintenance
+                        {localize('ui.maintenance_status')}
                     </AppText>
                     {attentionCount > 0 && (
                         <View

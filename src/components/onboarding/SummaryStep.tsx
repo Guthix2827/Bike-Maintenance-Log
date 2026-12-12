@@ -1,3 +1,4 @@
+import { useLocalization } from '@/localization';
 import { Fragment } from 'react';
 import { View, StyleSheet } from 'react-native';
 import { AppText } from '@/components/ui/AppText';
@@ -24,6 +25,7 @@ const componentIcons: Record<MaintenanceComponentId, IconName> = {
 };
 
 export function SummaryStep({ currency, maintenance }: SummaryStepProps) {
+    const { t, direction, locale } = useLocalization();
     const config = getCurrencyConfig(currency);
 
     return (
@@ -35,28 +37,28 @@ export function SummaryStep({ currency, maintenance }: SummaryStepProps) {
                 </View>
                 <View style={styles.heading}>
                     <AppText accessibilityRole="header" color={colors.textStrong} style={styles.title}>
-                        Ready to go!
+                        {t('onboarding.summary.title')}
                     </AppText>
                     <AppText color={colors.textSecondary} style={styles.description}>
-                        Review your preferences before completing setup.
+                        {t('onboarding.summary.description')}
                     </AppText>
                 </View>
             </View>
             {/* Currency preferences */}
             <View style={styles.section}>
-                <SectionHeader title="Currency preferences" />
+                <SectionHeader title={t('ui.currency_preferences')} />
                 <Card style={styles.currencyCard}>
                     <View
                         accessible
-                        accessibilityLabel={`Selected currency: ${config.name}, ${config.code}`}
-                        style={styles.currencyRow}
+                        accessibilityLabel={`${t('onboarding.summary.selectedCurrency')}: ${config.name}, ${config.code}`}
+                        style={[styles.currencyRow, { direction }]}
                     >
                         <View style={styles.currencyIcon}>
                             <AppIcon name="coins" size={34} color={colors.primary} />
                         </View>
                         <View style={styles.currencyDetails}>
                             <AppText color={colors.textSecondary} style={styles.currencyLabel}>
-                                Selected currency
+                                {t('onboarding.summary.selectedCurrency')}
                             </AppText>
                             <AppText style={styles.currencyName}>{config.name}</AppText>
                         </View>
@@ -70,54 +72,58 @@ export function SummaryStep({ currency, maintenance }: SummaryStepProps) {
                         </View>
                     </View>
                     <Divider />
-                    <View style={styles.currencyNotice}>
+                    <View style={[styles.currencyNotice, { direction }]}>
                         <AppIcon name="lock" size={18} color={colors.warningTextStrong} />
                         <AppText color={colors.warningTextStrong} style={styles.currencyNoticeText}>
-                            Cannot be changed after setup.
+                            {t('onboarding.summary.currencyNotice')}
                         </AppText>
                     </View>
                 </Card>
             </View>
             {/* Maintenance intervals */}
             <View style={styles.section}>
-                <SectionHeader title="Maintenance intervals" />
+                <SectionHeader title={t('ui.maintenance_intervals')} />
                 <Card style={styles.intervalsCard}>
-                    {MAINTENANCE_COMPONENT_FIELDS.map(({ id, label }, index) => (
-                        <Fragment key={id}>
-                            {index > 0 && <Divider />}
-                            <View
-                                accessible
-                                accessibilityLabel={`${label}: ${maintenance.reminderIntervals[id].toLocaleString(
-                                    'en-US',
-                                )} kilometers`}
-                                style={styles.summaryRow}
-                            >
-                                <View style={styles.summaryIcon}>
-                                    <AppIcon name={componentIcons[id]} size={24} color={colors.primary} />
+                    {MAINTENANCE_COMPONENT_FIELDS.map(({ id }, index) => {
+                        const label = t(`components.${id}`);
+                        const distance = maintenance.reminderIntervals[id].toLocaleString(locale);
+
+                        return (
+                            <Fragment key={id}>
+                                {index > 0 && <Divider />}
+                                <View
+                                    accessible
+                                    accessibilityLabel={t('onboarding.summary.distanceAccessibility', {
+                                        name: label,
+                                        distance,
+                                    })}
+                                    style={[styles.summaryRow, { direction }]}
+                                >
+                                    <View style={styles.summaryIcon}>
+                                        <AppIcon name={componentIcons[id]} size={24} color={colors.primary} />
+                                    </View>
+                                    <AppText style={styles.summaryLabel}>{label}</AppText>
+                                    <View style={styles.summaryValue}>
+                                        <AppText style={styles.value}>{distance}</AppText>
+                                        <AppText color={colors.textSecondary} style={styles.unit}>
+                                            km
+                                        </AppText>
+                                    </View>
                                 </View>
-                                <AppText style={styles.summaryLabel}>{label}</AppText>
-                                <View style={styles.summaryValue}>
-                                    <AppText style={styles.value}>
-                                        {maintenance.reminderIntervals[id].toLocaleString('en-US')}
-                                    </AppText>
-                                    <AppText color={colors.textSecondary} style={styles.unit}>
-                                        km
-                                    </AppText>
-                                </View>
-                            </View>
-                        </Fragment>
-                    ))}
+                            </Fragment>
+                        );
+                    })}
                     <Divider />
                     {/* Warning threshold */}
                     <View
                         accessible
-                        accessibilityLabel={`Warning threshold: ${maintenance.warningPercent}%`}
-                        style={styles.summaryRow}
+                        accessibilityLabel={`${t('ui.warning_threshold')}: ${maintenance.warningPercent}%`}
+                        style={[styles.summaryRow, { direction }]}
                     >
                         <View style={[styles.summaryIcon, styles.warningIcon]}>
                             <AppIcon name="error" size={24} color={colors.warningText} />
                         </View>
-                        <AppText style={styles.summaryLabel}>Warning threshold</AppText>
+                        <AppText style={styles.summaryLabel}>{t('ui.warning_threshold')}</AppText>
                         <AppText color={colors.warningText} style={styles.value}>
                             {maintenance.warningPercent}%
                         </AppText>
@@ -125,11 +131,10 @@ export function SummaryStep({ currency, maintenance }: SummaryStepProps) {
                 </Card>
             </View>
             {/* Setup information */}
-            <View style={styles.notice}>
+            <View style={[styles.notice, { direction }]}>
                 <AppIcon name="info" size={24} color={colors.textSecondary} />
                 <AppText color={colors.textSecondary} style={styles.noticeText}>
-                    You can configure your bicycle and its components in the Garage after setup. Maintenance intervals
-                    can be adjusted later in Settings.
+                    {t('onboarding.summary.notice')}
                 </AppText>
             </View>
         </>

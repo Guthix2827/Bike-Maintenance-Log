@@ -18,43 +18,44 @@ const componentIcons: Record<ComponentId, IconName> = {
 type ComponentRowProps = { component: BikeComponent; totalKm: number; onPress: () => void; compact?: boolean };
 
 export function ComponentRow({ component, totalKm, onPress, compact = false }: ComponentRowProps) {
-    const { direction } = useLocalization();
+    const { t, direction, locale } = useLocalization();
     const componentKm = getComponentKm(component, totalKm);
-    const installedDate = formatDate(component.installedAt);
+    const installedDate = formatDate(component.installedAt, locale);
     const distance = formatKm(componentKm);
     const isBattery = component.id === 'battery';
+    const name = t(`components.${component.id}`);
 
     return (
         <Pressable
             onPress={onPress}
             accessibilityRole="button"
             accessibilityLabel={
-                `${component.name}, ` +
-                `Installed: ${installedDate}, ` +
-                (componentKm === null ? 'Installation mileage unknown' : `Distance since installation: ${distance}`)
+                `${name}, ${t('garage.installed')}: ${installedDate}, ` +
+                (componentKm === null
+                    ? t('garage.unknownInstallationKm')
+                    : `${t('garage.distanceSinceInstallation')}: ${distance}`)
             }
-            accessibilityHint="Opens component details"
+            accessibilityHint={t('ui.opens_component_details')}
             style={({ pressed }) => [styles.row, { direction }, compact && styles.compact, pressed && styles.pressed]}
         >
             <View style={styles.iconContainer}>
                 <AppIcon name={componentIcons[component.id]} size="xxl" color={colors.primary} />
             </View>
             <View style={styles.details}>
-                <AppText style={styles.name}>{component.name}</AppText>
+                <AppText style={styles.name}>{name}</AppText>
                 <AppText variant="caption" color={colors.textSecondary} style={styles.info}>
-                    {isBattery ? 'Installation date: ' : 'Installed: '}
-                    {installedDate}
+                    {t(isBattery ? 'garage.installationDate' : 'garage.installed')}: {installedDate}
                 </AppText>
                 {componentKm !== null ? (
                     <AppText variant="caption" color={colors.textSecondary} style={styles.info}>
-                        {isBattery ? 'Distance since installation: ' : 'Since installation: '}
+                        {t(isBattery ? 'garage.distanceSinceInstallation' : 'garage.sinceInstallation')}:{' '}
                         <AppText variant="caption" color={colors.primary} style={styles.info}>
                             {distance}
                         </AppText>
                     </AppText>
                 ) : (
                     <AppText variant="caption" color={colors.textSecondary} style={styles.info}>
-                        Installation km unknown
+                        {t('garage.unknownInstallationKm')}
                     </AppText>
                 )}
             </View>

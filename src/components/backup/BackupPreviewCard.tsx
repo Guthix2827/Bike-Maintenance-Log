@@ -1,10 +1,10 @@
+import { useLocalization as useUiLocalization, useLocalization } from '@/localization';
 import { View, StyleSheet } from 'react-native';
 import { Card } from '@/components/ui/Card';
 import { AppText } from '@/components/ui/AppText';
 import { AppIcon } from '@/components/ui/AppIcon';
 import { Divider } from '@/components/ui/Divider';
 import { SectionHeader } from '@/components/ui/SectionHeader';
-import { useLocalization } from '@/localization';
 import { getCurrencyConfig } from '@/config/currency';
 import type { BackupPreview } from '@/backup/types/backup';
 import { colors, typography, spacing } from '@/theme';
@@ -29,6 +29,7 @@ function PreviewRow({ label, value, currency = false }: PreviewRowProps) {
 }
 
 export function BackupPreviewCard({ preview }: BackupPreviewCardProps) {
+    const { t: localize } = useUiLocalization();
     const { direction, locale } = useLocalization();
     const currency = getCurrencyConfig(preview.currency);
     const numberFormatter = new Intl.NumberFormat(locale, { maximumFractionDigits: 3 });
@@ -45,7 +46,7 @@ export function BackupPreviewCard({ preview }: BackupPreviewCardProps) {
                 <View style={[styles.fileHeader, { direction }]}>
                     <AppIcon name="document" size={32} color={colors.primary} />
                     <View style={styles.fileDetails}>
-                        <AppText style={styles.title}>Valid backup</AppText>
+                        <AppText style={styles.title}>{localize('ui.valid_backup')}</AppText>
                         <AppText color={colors.textSecondary} style={styles.caption}>
                             {preview.filename}
                         </AppText>
@@ -53,20 +54,20 @@ export function BackupPreviewCard({ preview }: BackupPreviewCardProps) {
                     <AppIcon name="checkCircle" size={24} color={colors.primary} />
                 </View>
                 <Divider />
-                <PreviewRow label="Created" value={createdAt} />
-                <PreviewRow label="File size" value={fileSize} />
-                <PreviewRow label="Backup format" value={`V${preview.formatVersion}`} />
-                <PreviewRow label="Application version" value={preview.appVersion} />
+                <PreviewRow label={localize('ui.created')} value={createdAt} />
+                <PreviewRow label={localize('ui.file_size')} value={fileSize} />
+                <PreviewRow label={localize('ui.backup_format')} value={`V${preview.formatVersion}`} />
+                <PreviewRow label={localize('ui.application_version')} value={preview.appVersion} />
             </Card>
             {/* Bicycle and currency */}
             <View style={styles.section}>
-                <SectionHeader title="Bicycle" />
+                <SectionHeader title={localize('ui.bicycle')} />
                 <Card style={styles.card}>
                     {preview.bicycleName !== null ? (
                         <>
-                            <PreviewRow label="Name" value={preview.bicycleName} />
+                            <PreviewRow label={localize('ui.name')} value={preview.bicycleName} />
                             <PreviewRow
-                                label="Total mileage"
+                                label={localize('ui.total_mileage')}
                                 value={`${numberFormatter.format((preview.bicycleMileageM ?? 0) / 1000)} km`}
                             />
                         </>
@@ -76,23 +77,36 @@ export function BackupPreviewCard({ preview }: BackupPreviewCardProps) {
                         </AppText>
                     )}
                     <Divider />
-                    <PreviewRow label="Currency" value={`${currency.code} (${currency.symbol})`} currency />
+                    <PreviewRow
+                        label={localize('ui.currency')}
+                        value={`${currency.code} (${currency.symbol})`}
+                        currency
+                    />
                 </Card>
             </View>
             {/* Record counts */}
             <View style={styles.section}>
-                <SectionHeader title="Backup contents" />
+                <SectionHeader title={localize('ui.backup_contents')} />
                 <Card style={styles.card}>
-                    <PreviewRow label="Components" value={numberFormatter.format(preview.counts.components)} />
+                    <PreviewRow
+                        label={localize('ui.components')}
+                        value={numberFormatter.format(preview.counts.components)}
+                    />
                     <Divider />
                     <PreviewRow
-                        label="Replacement records"
+                        label={localize('ui.replacement_records')}
                         value={numberFormatter.format(preview.counts.replacementRecords)}
                     />
                     <Divider />
-                    <PreviewRow label="Service records" value={numberFormatter.format(preview.counts.serviceRecords)} />
+                    <PreviewRow
+                        label={localize('ui.service_records')}
+                        value={numberFormatter.format(preview.counts.serviceRecords)}
+                    />
                     <Divider />
-                    <PreviewRow label="Expenses" value={numberFormatter.format(preview.counts.expenses)} />
+                    <PreviewRow
+                        label={localize('ui.expenses')}
+                        value={numberFormatter.format(preview.counts.expenses)}
+                    />
                 </Card>
             </View>
         </View>

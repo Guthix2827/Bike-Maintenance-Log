@@ -12,11 +12,13 @@ import {
 } from '@/types/settings';
 import { isValidCurrencyCode } from '@/constants/currencies';
 import { seedMockExpenses } from '@/database/seedDevelopment';
+import { isAppLocale, type AppLocale } from '@/localization/locales';
 
 const SETTINGS_ID = 1;
 
 function mapSettingsRow(row: AppSettingsRow): AppSettings {
     const settings: AppSettings = {
+        locale: row.locale,
         currency: row.currency,
         onboardingCompleted: row.onboardingCompleted,
         maintenance: {
@@ -31,7 +33,11 @@ function mapSettingsRow(row: AppSettingsRow): AppSettings {
         },
     };
 
-    if (!isValidCurrencyCode(settings.currency) || !isValidMaintenanceSettings(settings.maintenance)) {
+    if (
+        !isAppLocale(settings.locale) ||
+        !isValidCurrencyCode(settings.currency) ||
+        !isValidMaintenanceSettings(settings.maintenance)
+    ) {
         throw new Error('Stored application settings are invalid.');
     }
 
@@ -82,6 +88,22 @@ export async function updateMaintenanceSettings(input: MaintenanceSettings): Pro
         throw new Error('Failed to update maintenance settings.');
     }
 
+    return mapSettingsRow(row);
+}
+
+export async function updateLocale(locale: AppLocale): Promise<AppSettings> {
+    if (!isAppLocale(locale)) {
+        throw new RangeError('Invalid locale.');
+    }
+    const row = getDatabase()
+        .update(appSettings)
+        .set({ locale, updatedAt: Date.now() })
+        .where(eq(appSettings.id, SETTINGS_ID))
+        .returning()
+        .get();
+    if (!row) {
+        throw new Error('Failed to update locale.');
+    }
     return mapSettingsRow(row);
 }
 

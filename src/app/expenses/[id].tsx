@@ -13,13 +13,13 @@ import { ExpenseInfoRow } from '@/components/expenses/ExpenseInfoRow';
 import { expenseCategoryIcons } from '@/components/expenses/expenseIcons';
 import { useExpenses } from '@/context/ExpenseContext';
 import { useLocalization } from '@/localization';
-import { formatCurrencyAmount, getExpenseCategoryLabel, getPaymentMethodLabel } from '@/types/expense';
+import { formatCurrencyAmount } from '@/types/expense';
 import { formatDate } from '@/types/garage';
 import { typography, colors, spacing, radius } from '@/theme';
 
 export default function ExpenseDetailsScreen() {
+    const { t, direction, locale } = useLocalization();
     const router = useRouter();
-    const { direction } = useLocalization();
     const { id } = useLocalSearchParams<{ id: string }>();
     const { expenses, deleteExpense, isSaving } = useExpenses();
     const expense = expenses.find(item => item.id === id);
@@ -27,14 +27,14 @@ export default function ExpenseDetailsScreen() {
     if (!expense) {
         return (
             <Screen>
-                <ScreenHeader title="Expense details" variant="secondary" onBack={() => router.back()} />
+                <ScreenHeader title={t('ui.expense_details')} variant="secondary" onBack={() => router.back()} />
                 <Card style={styles.emptyState}>
                     <AppIcon name="receipt" size={44} color={colors.textMuted} />
                     <AppText variant="h3" accessibilityRole="header" style={styles.centered}>
-                        Expense not found
+                        {t('expenseDetails.notFound')}
                     </AppText>
                     <AppText color={colors.textSecondary} style={styles.centered}>
-                        This expense is no longer available.
+                        {t('expenseDetails.notFoundDescription')}
                     </AppText>
                 </Card>
             </Screen>
@@ -42,25 +42,32 @@ export default function ExpenseDetailsScreen() {
     }
 
     const amount = formatCurrencyAmount(expense.amountMinor, expense.currency);
-    const date = formatDate(expense.date);
+    const date = formatDate(expense.date, locale);
     const handleDelete = () => {
         if (isSaving) {
             return;
         }
 
         Alert.alert(
-            'Delete expense?',
-            `You are about to permanently delete the following expense:\n\n${expense.description}\nAmount: ${amount}\nDate: ${date}\n\nThis action cannot be undone.`,
+            t('expenseDetails.deleteTitle'),
+            `${t('expenseDetails.deleteConfirmation')}\n\n` +
+                `${expense.description}\n` +
+                `${t('ui.expense_amount')}: ${amount}\n` +
+                `${t('ui.expense_date')}: ${date}\n\n` +
+                t('expenseDetails.deleteWarning'),
             [
-                { text: 'Cancel', style: 'cancel' },
+                { text: t('ui.cancel'), style: 'cancel' },
                 {
-                    text: 'Delete',
+                    text: t('ui.delete'),
                     style: 'destructive',
                     onPress: async () => {
                         const deleted = await deleteExpense(expense.id);
 
                         if (!deleted) {
-                            Alert.alert('Unable to delete expense', 'This expense could not be deleted.');
+                            Alert.alert(
+                                t('expenseDetails.deleteErrorTitle'),
+                                t('expenseDetails.deleteErrorDescription'),
+                            );
                             return;
                         }
 
@@ -75,7 +82,7 @@ export default function ExpenseDetailsScreen() {
     return (
         <Screen>
             <ScreenHeader
-                title="Expense details"
+                title={t('ui.expense_details')}
                 variant="secondary"
                 onBack={() => {
                     if (!isSaving) {
@@ -86,7 +93,7 @@ export default function ExpenseDetailsScreen() {
                     <IconButton
                         icon="edit"
                         variant="muted"
-                        accessibilityLabel="Edit expense"
+                        accessibilityLabel={t('ui.edit_expense')}
                         disabled={isSaving}
                         onPress={() => router.push({ pathname: '/expenses/add', params: { id: expense.id } })}
                         style={styles.editButton}
@@ -104,36 +111,41 @@ export default function ExpenseDetailsScreen() {
                             {expense.description}
                         </AppText>
                         <AppText color={colors.textSecondary} style={styles.heroCategory}>
-                            {getExpenseCategoryLabel(expense.category)}
+                            {t(`categories.${expense.category}`)}
                         </AppText>
                     </View>
                 </View>
                 <Divider />
                 <View style={styles.infoRows}>
-                    <ExpenseInfoRow label="Expense amount" value={amount} currency currencyCode={expense.currency} />
-                    <ExpenseInfoRow label="Expense date" value={date} />
+                    <ExpenseInfoRow
+                        label={t('ui.expense_amount')}
+                        value={amount}
+                        currency
+                        currencyCode={expense.currency}
+                    />
+                    <ExpenseInfoRow label={t('ui.expense_date')} value={date} />
                 </View>
             </Card>
             {/* Expense information */}
             <View style={styles.section}>
-                <SectionHeader title="Expense information" />
+                <SectionHeader title={t('ui.expense_information')} />
                 <Card style={styles.infoRows}>
-                    <ExpenseInfoRow label="Supplier" value={expense.supplier || 'Not specified'} />
-                    <ExpenseInfoRow label="Payment method" value={getPaymentMethodLabel(expense.paymentMethod)} />
+                    <ExpenseInfoRow label={t('ui.supplier')} value={expense.supplier || t('ui.not_specified')} />
+                    <ExpenseInfoRow label={t('ui.payment_method')} value={t(`payments.${expense.paymentMethod}`)} />
                 </Card>
             </View>
             {/* Notes */}
             <View style={styles.section}>
-                <SectionHeader title="Notes" />
+                <SectionHeader title={t('ui.notes')} />
                 <Card>
                     <AppText color={expense.notes ? colors.text : colors.textSecondary} style={styles.notes}>
-                        {expense.notes || 'No notes recorded.'}
+                        {expense.notes || t('ui.no_notes')}
                     </AppText>
                 </Card>
             </View>
             {/* Delete expense */}
             <AppButton
-                title={isSaving ? 'Deleting...' : 'Delete Expense'}
+                title={t(isSaving ? 'expenseDetails.deleting' : 'expenseDetails.deleteButton')}
                 variant="destructive"
                 disabled={isSaving}
                 loading={isSaving}

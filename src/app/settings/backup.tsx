@@ -1,3 +1,4 @@
+import { useLocalization as useUiLocalization, useLocalization } from '@/localization';
 import { useEffect, useRef, useState } from 'react';
 import { View, StyleSheet, Alert, Platform, BackHandler } from 'react-native';
 import { useRouter } from 'expo-router';
@@ -7,7 +8,6 @@ import { Card } from '@/components/ui/Card';
 import { AppText } from '@/components/ui/AppText';
 import { AppIcon } from '@/components/ui/AppIcon';
 import { AppButton } from '@/components/ui/AppButton';
-import { useLocalization } from '@/localization';
 import { exportBackup } from '@/backup/services/backupExportService';
 import { colors, typography, spacing, radius } from '@/theme';
 import { BackupPreviewCard } from '@/components/backup/BackupPreviewCard';
@@ -20,6 +20,7 @@ import { useGarage } from '@/context/GarageContext';
 import { useExpenses } from '@/context/ExpenseContext';
 
 export default function BackupSettingsScreen() {
+    const { t: localize } = useUiLocalization();
     const router = useRouter();
     const { direction } = useLocalization();
     const [isExporting, setIsExporting] = useState(false);
@@ -187,7 +188,7 @@ export default function BackupSettingsScreen() {
                 }
             >
                 <ScreenHeader
-                    title="Restore backup"
+                    title={localize('ui.restore_backup')}
                     variant="secondary"
                     onBack={() => {
                         if (!restoreLock.current && !confirmationLock.current) {
@@ -215,7 +216,7 @@ export default function BackupSettingsScreen() {
     return (
         <Screen key="backup-settings">
             <ScreenHeader
-                title="Backup and restore"
+                title={localize('ui.backup_and_restore')}
                 variant="secondary"
                 onBack={() => {
                     if (!exportLock.current && !importLock.current) {
@@ -233,7 +234,7 @@ export default function BackupSettingsScreen() {
                         <AppIcon name="download" size={30} color={colors.primary} />
                     </View>
                     <View style={styles.headerDetails}>
-                        <AppText style={styles.title}>Export backup</AppText>
+                        <AppText style={styles.title}>{localize('ui.export_backup')}</AppText>
                         <AppText color={colors.textSecondary} style={styles.subtitle}>
                             Save a copy of your data
                         </AppText>
@@ -262,7 +263,7 @@ export default function BackupSettingsScreen() {
                         <AppIcon name="restore" size={30} color={colors.primary} />
                     </View>
                     <View style={styles.headerDetails}>
-                        <AppText style={styles.title}>Restore backup</AppText>
+                        <AppText style={styles.title}>{localize('ui.restore_backup')}</AppText>
                         <AppText color={colors.textSecondary} style={styles.subtitle}>
                             Import a previously saved backup
                         </AppText>
@@ -284,7 +285,7 @@ export default function BackupSettingsScreen() {
             <Card style={styles.privacyCard}>
                 <View style={[styles.privacyHeader, { direction }]}>
                     <AppIcon name="shield" size={24} color={colors.primary} />
-                    <AppText style={styles.privacyTitle}>Your data stays with you</AppText>
+                    <AppText style={styles.privacyTitle}>{localize('ui.your_data_stays_with_you')}</AppText>
                 </View>
                 <AppText color={colors.textSecondary} style={styles.description}>
                     Backups are not encrypted and may contain personal and financial information. Store them somewhere

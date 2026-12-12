@@ -1,10 +1,10 @@
+import { useLocalization as useUiLocalization, useLocalization } from '@/localization';
 import { View, StyleSheet } from 'react-native';
 import { Card } from '@/components/ui/Card';
 import { AppText } from '@/components/ui/AppText';
 import { AppIcon } from '@/components/ui/AppIcon';
 import { Divider } from '@/components/ui/Divider';
 import type { IconName } from '@/components/ui/iconRegistry';
-import { useLocalization } from '@/localization';
 import { typography, colors, spacing, radius } from '@/theme';
 
 type HistoryRecordRow = { label: string; value: string; highlighted?: boolean };
@@ -18,6 +18,7 @@ type HistoryRecordCardProps = {
 };
 
 export function HistoryRecordCard({ title, date, icon, rows, notes }: HistoryRecordCardProps) {
+    const { t: localize } = useUiLocalization();
     const { direction, isRTL } = useLocalization();
 
     return (
@@ -61,7 +62,7 @@ export function HistoryRecordCard({ title, date, icon, rows, notes }: HistoryRec
                     <Divider />
                     <View style={styles.notes}>
                         <AppText color={colors.textSecondary} style={styles.smallText}>
-                            Notes
+                            {localize('ui.notes')}
                         </AppText>
                         <AppText style={styles.smallText}>{notes}</AppText>
                     </View>

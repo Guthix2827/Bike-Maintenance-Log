@@ -1,3 +1,4 @@
+import { useLocalization as useUiLocalization } from '@/localization';
 import { useMemo, useState } from 'react';
 import { View, StyleSheet, FlatList } from 'react-native';
 import { useRouter } from 'expo-router';
@@ -14,6 +15,7 @@ import { licenseRegistry } from '@/config/licenses';
 import { typography, colors, spacing, radius } from '@/theme';
 
 export default function LicensesScreen() {
+    const { t: localize } = useUiLocalization();
     const router = useRouter();
     const [search, setSearch] = useState('');
     const dependencies = useMemo(() => {
@@ -36,7 +38,7 @@ export default function LicensesScreen() {
 
     return (
         <Screen scroll={false}>
-            <ScreenHeader title="Licenses" variant="secondary" onBack={() => router.back()} />
+            <ScreenHeader title={localize('ui.licenses')} variant="secondary" onBack={() => router.back()} />
             <FlatList
                 style={styles.list}
                 data={dependencies}
@@ -49,14 +51,14 @@ export default function LicensesScreen() {
                     <View style={styles.listHeader}>
                         {/* Application license */}
                         <View style={styles.section}>
-                            <SectionHeader title="Application license" />
+                            <SectionHeader title={localize('ui.application_license')} />
                             <AppText color={colors.textSecondary} style={styles.description}>
                                 Licensing terms for Bike Maintenance Log itself.
                             </AppText>
                             <Card style={styles.applicationCard}>
                                 <SettingsRow
                                     title={licenseRegistry.application.name}
-                                    description="Application license"
+                                    description={localize('ui.application_license')}
                                     icon="document"
                                     onPress={() => openLicense(licenseRegistry.application.id)}
                                 />
@@ -64,15 +66,15 @@ export default function LicensesScreen() {
                         </View>
                         {/* Third-party software */}
                         <View style={styles.section}>
-                            <SectionHeader title="Third-party software" />
+                            <SectionHeader title={localize('ui.third_party_software')} />
                             <AppText color={colors.textSecondary} style={styles.description}>
                                 This application is built using third-party libraries and software packages. The
                                 licenses listed below apply to those individual components and are separate from the
                                 application's own license.
                             </AppText>
                             <SearchField
-                                label="Search libraries"
-                                placeholder="Package name or license"
+                                label={localize('ui.search_libraries')}
+                                placeholder={localize('ui.package_name_or_license')}
                                 value={search}
                                 onChangeText={setSearch}
                             />

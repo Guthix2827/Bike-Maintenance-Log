@@ -1,3 +1,4 @@
+import { useLocalization as useUiLocalization } from '@/localization';
 import { Fragment } from 'react';
 import { View, StyleSheet } from 'react-native';
 import { useRouter } from 'expo-router';
@@ -12,6 +13,7 @@ import { useGarage } from '@/context/GarageContext';
 import { spacing } from '@/theme';
 
 export default function GarageScreen() {
+    const { t: localize } = useUiLocalization();
     const router = useRouter();
     const { garage } = useGarage();
     const { bicycle, components } = garage;
@@ -28,8 +30,8 @@ export default function GarageScreen() {
             {/* Mechanical components */}
             <View style={styles.section}>
                 <SectionHeader
-                    title="Components"
-                    actionLabel="View history"
+                    title={localize('ui.components')}
+                    actionLabel={localize('ui.view_history')}
                     onAction={() => router.push('/garage/service-history')}
                 />
                 <Card style={styles.componentsCard}>
@@ -50,7 +52,7 @@ export default function GarageScreen() {
             {/* Battery */}
             {battery && (
                 <View style={styles.section}>
-                    <SectionHeader title="Battery" />
+                    <SectionHeader title={localize('ui.battery')} />
                     <BatteryCard
                         battery={battery}
                         totalKm={bicycle.totalMileageKm}

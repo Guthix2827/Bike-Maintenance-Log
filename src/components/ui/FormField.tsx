@@ -40,7 +40,7 @@ export function FormField({
         ...typography.input,
         includeFontPadding: false,
         color: colors.text,
-        textAlign: direction === 'rtl' ? 'right' : 'left',
+        textAlign: 'left',
         writingDirection: direction,
     };
     const resolvedStyle = { ...defaultStyle, ...StyleSheet.flatten(style) };

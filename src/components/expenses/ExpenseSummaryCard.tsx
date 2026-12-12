@@ -1,3 +1,4 @@
+import { useLocalization as useUiLocalization } from '@/localization';
 import { StyleSheet } from 'react-native';
 import { Card } from '@/components/ui/Card';
 import { AppButton } from '@/components/ui/AppButton';
@@ -15,6 +16,7 @@ type ExpenseSummaryCardProps = {
 };
 
 export function ExpenseSummaryCard({ year, totalAmountMinor, onYearChange, onAddExpense }: ExpenseSummaryCardProps) {
+    const { t: localize } = useUiLocalization();
     const currency = useCurrency();
     const currentYear = new Date().getFullYear();
 
@@ -29,11 +31,11 @@ export function ExpenseSummaryCard({ year, totalAmountMinor, onYearChange, onAdd
             />
             <Divider />
             <CurrencyAmountSummary
-                label="Total expenses"
+                label={localize('ui.total_expenses')}
                 currencyCode={currency.code}
                 amount={formatCurrencyAmount(totalAmountMinor, currency.code)}
             />
-            <AppButton title="Add expense" icon="plus" onPress={onAddExpense} />
+            <AppButton title={localize('ui.log_expense')} icon="plus" onPress={onAddExpense} />
         </Card>
     );
 }

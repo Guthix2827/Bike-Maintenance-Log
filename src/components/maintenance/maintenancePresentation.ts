@@ -1,3 +1,4 @@
+import type { TranslateFunction } from '@/localization/types';
 import type { MaintenanceComponentId } from '@/config/maintenance';
 import type { MaintenanceReminderStatus, MaintenanceReminder } from '@/types/maintenance';
 import { formatKm } from '@/types/garage';
@@ -34,18 +35,18 @@ export const maintenanceStatusLabels: Record<MaintenanceReminderStatus, string> 
     unknown: 'Unknown',
 };
 
-export function getMaintenanceDescription(reminder: MaintenanceReminder): string {
+export function getMaintenanceDescription(reminder: MaintenanceReminder, t: TranslateFunction): string {
     if (reminder.remainingKm === null || reminder.overdueKm === null) {
-        return 'Installation mileage unknown';
+        return t('dynamic.unknownMileage');
     }
 
     if (reminder.overdueKm > 0) {
-        return `${formatKm(reminder.overdueKm)} overdue`;
+        return t('dynamic.overdue', { distance: formatKm(reminder.overdueKm) });
     }
 
     if (reminder.status === 'due') {
-        return 'Inspection recommended';
+        return t('maintenanceStatus.due');
     }
 
-    return `${formatKm(reminder.remainingKm)} remaining`;
+    return t('dynamic.remaining', { distance: formatKm(reminder.remainingKm) });
 }

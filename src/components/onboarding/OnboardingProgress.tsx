@@ -7,7 +7,7 @@ import { spacing, typography, colors, radius, layout } from '@/theme';
 type OnboardingProgressProps = { step: number; totalSteps: number; onBack: () => void; disabled?: boolean };
 
 export function OnboardingProgress({ step, totalSteps, onBack, disabled = false }: OnboardingProgressProps) {
-    const { direction } = useLocalization();
+    const { direction, t } = useLocalization();
 
     return (
         <View style={styles.container}>
@@ -15,7 +15,7 @@ export function OnboardingProgress({ step, totalSteps, onBack, disabled = false 
                 {step > 0 && (
                     <Pressable
                         accessibilityRole="button"
-                        accessibilityLabel="Previous step"
+                        accessibilityLabel={t('setup.previous')}
                         accessibilityState={{ disabled }}
                         disabled={disabled}
                         onPress={onBack}
@@ -28,9 +28,9 @@ export function OnboardingProgress({ step, totalSteps, onBack, disabled = false 
                     color={colors.textSecondary}
                     style={styles.stepCount}
                     accessible
-                    accessibilityLabel={`Setup, step ${step + 1} of ${totalSteps}`}
+                    accessibilityLabel={t('setup.step', { current: step + 1, total: totalSteps })}
                 >
-                    Step {step + 1} of {totalSteps}
+                    {t('setup.step', { current: step + 1, total: totalSteps })}
                 </AppText>
             </View>
             <View

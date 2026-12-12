@@ -11,6 +11,10 @@ export const locales = {
     he: { name: 'Hebrew', nativeName: 'עברית', direction: 'rtl' },
 } as const satisfies Record<AppLocale, LocaleDefinition>;
 
+export function isAppLocale(value: unknown): value is AppLocale {
+    return typeof value === 'string' && Object.prototype.hasOwnProperty.call(locales, value);
+}
+
 export function getLayoutDirection(locale: AppLocale): LayoutDirection {
     return locales[locale].direction;
 }

@@ -85,16 +85,17 @@ export function formatKm(km: number | null): string {
     return `${km.toLocaleString('en-US', { maximumFractionDigits: 2 })} km`;
 }
 
-export function formatDate(date: string | null): string {
+export function formatDate(date: string | null, locale: string = 'en'): string {
     if (!date) {
         return 'Unknown';
     }
 
-    return new Date(`${date}T00:00:00`).toLocaleDateString('en-GB', {
-        day: 'numeric',
-        month: 'short',
-        year: 'numeric',
-    });
+    const value = new Date(`${date}T00:00:00`);
+    const day = value.getDate();
+    const month = value.toLocaleDateString(locale, { month: 'long' });
+    const year = value.getFullYear();
+
+    return `\u2066${day}\u200E ${month}\u200E ${year}\u2069`;
 }
 
 export function getTodayDate(): string {

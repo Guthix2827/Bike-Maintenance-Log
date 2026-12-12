@@ -1,3 +1,4 @@
+import { useLocalization as useUiLocalization } from '@/localization';
 import { useState } from 'react';
 import { View, StyleSheet, Alert } from 'react-native';
 import { useRouter } from 'expo-router';
@@ -13,6 +14,7 @@ import { getTodayDate, isValidDate } from '@/types/garage';
 import { spacing } from '@/theme';
 
 export default function EditBicycleScreen() {
+    const { t: localize } = useUiLocalization();
     const router = useRouter();
     const { garage, updateBicycle, isSaving } = useGarage();
     const { bicycle } = garage;
@@ -67,7 +69,7 @@ export default function EditBicycleScreen() {
             }
         >
             <ScreenHeader
-                title="Edit bicycle"
+                title={localize('ui.edit_bicycle')}
                 variant="secondary"
                 onBack={() => {
                     if (!isSaving) {
@@ -76,37 +78,37 @@ export default function EditBicycleScreen() {
                 }}
             />
             <View style={styles.section}>
-                <SectionHeader title="General information" />
+                <SectionHeader title={localize('ui.general_information')} />
                 <Card style={styles.form}>
                     <FormField
-                        label="Bicycle name"
+                        label={localize('ui.bicycle_name')}
                         required
                         editable={!isSaving}
                         value={name}
                         onChangeText={setName}
-                        placeholder="My Electric Bike"
+                        placeholder={localize('ui.my_electric_bike')}
                         maxLength={80}
                     />
                     <FormField
-                        label="Brand"
+                        label={localize('ui.brand')}
                         optional
                         editable={!isSaving}
                         value={brand}
                         onChangeText={setBrand}
-                        placeholder="Enter brand"
+                        placeholder={localize('ui.enter_brand')}
                         maxLength={80}
                     />
                     <FormField
-                        label="Model"
+                        label={localize('ui.model')}
                         optional
                         editable={!isSaving}
                         value={model}
                         onChangeText={setModel}
-                        placeholder="Enter model"
+                        placeholder={localize('ui.enter_model')}
                         maxLength={80}
                     />
                     <DateField
-                        label="Purchase date"
+                        label={localize('ui.purchase_date')}
                         optional
                         value={purchaseDate}
                         onChange={setPurchaseDate}
@@ -114,13 +116,13 @@ export default function EditBicycleScreen() {
                         clearable
                     />
                     <FormField
-                        label="Notes"
+                        label={localize('ui.notes')}
                         optional
                         editable={!isSaving}
                         value={notes}
                         onChangeText={setNotes}
                         multiline
-                        placeholder="Additional bicycle information..."
+                        placeholder={localize('ui.additional_bicycle_information')}
                     />
                 </Card>
             </View>

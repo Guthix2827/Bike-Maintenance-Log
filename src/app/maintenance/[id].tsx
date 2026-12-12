@@ -1,3 +1,4 @@
+import { useLocalization as useUiLocalization } from '@/localization';
 import { View, StyleSheet } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { AppIcon } from '@/components/ui/AppIcon';
@@ -14,13 +15,13 @@ import { formatDate, formatKm } from '@/types/garage';
 import {
     maintenanceIconNames,
     maintenanceStatusColors,
-    maintenanceStatusLabels,
     getMaintenanceDescription,
 } from '@/components/maintenance/maintenancePresentation';
 import { colors, spacing, radius } from '@/theme';
 import { Divider } from '@/components/ui/Divider';
 
 export default function MaintenanceDetailsScreen() {
+    const { t: localize } = useUiLocalization();
     const router = useRouter();
     const { id } = useLocalSearchParams<{ id: string }>();
     const { garage } = useGarage();
@@ -30,19 +31,27 @@ export default function MaintenanceDetailsScreen() {
     if (!reminder) {
         return (
             <Screen>
-                <ScreenHeader title="Reminder not found" variant="secondary" onBack={() => router.back()} />
+                <ScreenHeader
+                    title={localize('ui.reminder_not_found')}
+                    variant="secondary"
+                    onBack={() => router.back()}
+                />
             </Screen>
         );
     }
 
     const statusColor = maintenanceStatusColors[reminder.status];
-    const statusLabel = maintenanceStatusLabels[reminder.status];
-    const description = getMaintenanceDescription(reminder);
+    const statusLabel = localize(`maintenanceStatus.${reminder.status}`);
+    const description = getMaintenanceDescription(reminder, localize);
 
     return (
         <Screen>
             {/* Header */}
-            <ScreenHeader title={reminder.name} variant="secondary" onBack={() => router.back()} />
+            <ScreenHeader
+                title={localize(`components.${reminder.componentId}`)}
+                variant="secondary"
+                onBack={() => router.back()}
+            />
             {/* Maintenance overview */}
             <Card style={styles.card}>
                 <View accessible accessibilityLabel={`${statusLabel}. ${description}`} style={styles.hero}>
@@ -72,20 +81,21 @@ export default function MaintenanceDetailsScreen() {
                     </View>
                 )}
                 <Divider />
-                <InfoRow label="Installation date" value={formatDate(reminder.installedAt)} />
-                <InfoRow label="Installed at" value={formatKm(reminder.installedAtKm)} />
-                <InfoRow label="Current mileage" value={formatKm(reminder.currentMileageKm)} />
-                <InfoRow label="Distance in service" value={formatKm(reminder.distanceInServiceKm)} />
+                <InfoRow label={localize('ui.installation_date')} value={formatDate(reminder.installedAt)} />
+                <InfoRow label={localize('ui.installed_at')} value={formatKm(reminder.installedAtKm)} />
+                <InfoRow label={localize('ui.current_mileage')} value={formatKm(reminder.currentMileageKm)} />
+                <InfoRow label={localize('ui.distance_in_service')} value={formatKm(reminder.distanceInServiceKm)} />
                 <Divider />
-                <InfoRow label="Reminder interval" value={formatKm(reminder.intervalKm)} />
-                <InfoRow label="Reminder due at" value={formatKm(reminder.dueAtKm)} />
+                <InfoRow label={localize('ui.reminder_interval')} value={formatKm(reminder.intervalKm)} />
+                <InfoRow label={localize('ui.reminder_due_at')} value={formatKm(reminder.dueAtKm)} />
             </Card>
             {/* Maintenance notice */}
             <Card style={styles.notice}>
                 <AppIcon name="info" size={20} color={colors.textSecondary} />
                 <AppText color={colors.textSecondary} style={styles.flex}>
-                    Maintenance intervals are estimates. Actual component condition depends on usage, quality and riding
-                    conditions. Inspect components regularly regardless of reminder status.
+                    {localize('ui.intervalDisclaimer')}
+                    {'\n'}
+                    {localize('ui.inspectionNotice')}
                 </AppText>
             </Card>
         </Screen>

@@ -1,3 +1,4 @@
+import { useLocalization as useUiLocalization, useLocalization } from '@/localization';
 import { useState } from 'react';
 import { View, StyleSheet } from 'react-native';
 import { useRouter } from 'expo-router';
@@ -10,8 +11,7 @@ import { SelectField } from '@/components/ui/SelectField';
 import { ServiceHistoryCard } from '@/components/garage/ServiceHistoryCard';
 import { ServiceHistorySummary } from '@/components/garage/ServiceHistorySummary';
 import { useGarage } from '@/context/GarageContext';
-import { useLocalization } from '@/localization';
-import { getServiceHistory, getServiceComponentName, type ServiceHistoryEntry } from '@/types/garage';
+import { getServiceHistory, type ServiceHistoryEntry } from '@/types/garage';
 import { colors, spacing } from '@/theme';
 
 type HistoryFilter = 'all' | ServiceHistoryEntry['type'];
@@ -24,6 +24,7 @@ const filterOptions: { label: string; value: HistoryFilter }[] = [
 ];
 
 export default function ServiceHistoryScreen() {
+    const { t: localize } = useUiLocalization();
     const router = useRouter();
     const { garage } = useGarage();
     const { direction } = useLocalization();
@@ -36,7 +37,7 @@ export default function ServiceHistoryScreen() {
 
     return (
         <Screen>
-            <ScreenHeader title="Service history" variant="secondary" onBack={() => router.back()} />
+            <ScreenHeader title={localize('ui.service_history')} variant="secondary" onBack={() => router.back()} />
             <ServiceHistorySummary
                 total={history.length}
                 repairs={repairCount}
@@ -48,12 +49,12 @@ export default function ServiceHistoryScreen() {
                 <View style={[styles.filterHeader, { direction }]}>
                     <AppIcon name="filter" size={24} color={colors.primary} />
                     <AppText variant="h3" accessibilityRole="header">
-                        Filter records
+                        {localize('ui.filter_records')}
                     </AppText>
                 </View>
                 <SelectField
                     label=""
-                    accessibilityLabel="Filter records"
+                    accessibilityLabel={localize('ui.filter_records')}
                     variant="surface"
                     value={filter}
                     onChange={value => setFilter(value as HistoryFilter)}
@@ -63,7 +64,7 @@ export default function ServiceHistoryScreen() {
                     <Card style={styles.empty}>
                         <AppIcon name="maintenance" size={42} color={colors.textMuted} />
                         <AppText variant="h3" style={styles.centered}>
-                            No service records
+                            {localize('ui.no_service_records')}
                         </AppText>
                         <AppText color={colors.textSecondary} style={styles.emptyDescription}>
                             {history.length === 0
@@ -77,7 +78,7 @@ export default function ServiceHistoryScreen() {
                             <ServiceHistoryCard
                                 key={`${record.type}-${record.id}`}
                                 record={record}
-                                componentName={getServiceComponentName(garage, record.componentId)}
+                                componentName={localize(`components.${record.componentId}`)}
                             />
                         ))}
                     </View>

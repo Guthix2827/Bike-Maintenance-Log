@@ -24,10 +24,12 @@ export function ServiceProviderField({
     value,
     onChange,
     disabled = false,
-    label = 'Performed by',
-    selfLabel = 'Self',
+    label: suppliedLabel,
+    selfLabel: suppliedSelfLabel,
 }: ServiceProviderFieldProps) {
-    const { direction } = useLocalization();
+    const { direction, t } = useLocalization();
+    const label = suppliedLabel ?? t('dynamic.performedBy');
+    const selfLabel = suppliedSelfLabel ?? t('dynamic.self');
 
     return (
         <View style={styles.container}>
@@ -36,7 +38,7 @@ export function ServiceProviderField({
                 {options.map(option => {
                     const selected = value === option.value;
                     const foreground = selected ? colors.primary : colors.textSecondary;
-                    const optionLabel = option.value === 'self' ? selfLabel : option.label;
+                    const optionLabel = option.value === 'self' ? selfLabel : t('dynamic.shop');
 
                     return (
                         <Pressable
@@ -44,7 +46,7 @@ export function ServiceProviderField({
                             disabled={disabled}
                             onPress={() => onChange(option.value)}
                             accessibilityRole="radio"
-                            accessibilityLabel={`${label}, ${optionLabel}, required`}
+                            accessibilityLabel={t('dynamic.required', { label, option: optionLabel })}
                             accessibilityState={{ checked: selected, disabled }}
                             style={({ pressed }) => [
                                 styles.option,

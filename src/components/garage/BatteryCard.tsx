@@ -1,3 +1,4 @@
+import { useLocalization as useUiLocalization, useLocalization } from '@/localization';
 import { View, StyleSheet } from 'react-native';
 import { Card } from '@/components/ui/Card';
 import { AppText } from '@/components/ui/AppText';
@@ -5,7 +6,6 @@ import { Divider } from '@/components/ui/Divider';
 import { ComponentRow } from './ComponentRow';
 import { colors, spacing } from '@/theme';
 import { getBatteryEnergyWh, type BikeComponent } from '@/types/garage';
-import { useLocalization } from '@/localization';
 
 type BatteryCardProps = { battery: BikeComponent; totalKm: number; onPress: () => void };
 
@@ -29,6 +29,7 @@ function BatteryMetric({ label, value, separated = false }: BatteryMetricProps) 
 }
 
 export function BatteryCard({ battery, totalKm, onPress }: BatteryCardProps) {
+    const { t: localize } = useUiLocalization();
     const { locale, direction } = useLocalization();
     const energyWh = getBatteryEnergyWh(battery);
     const numberLocale = locale === 'he' ? 'he-IL' : 'en-US';
@@ -46,9 +47,13 @@ export function BatteryCard({ battery, totalKm, onPress }: BatteryCardProps) {
             <ComponentRow component={battery} totalKm={totalKm} onPress={onPress} compact />
             <Divider />
             <View style={[styles.metrics, { direction }]}>
-                <BatteryMetric label="Voltage" value={formatValue(battery.voltage, 'V')} />
-                <BatteryMetric label="Capacity" value={formatValue(battery.capacityAh, 'Ah')} separated />
-                <BatteryMetric label="Energy" value={formatValue(energyWh, 'Wh')} separated />
+                <BatteryMetric label={localize('ui.voltage')} value={formatValue(battery.voltage, 'V')} />
+                <BatteryMetric
+                    label={localize('ui.capacity')}
+                    value={formatValue(battery.capacityAh, 'Ah')}
+                    separated
+                />
+                <BatteryMetric label={localize('ui.energy')} value={formatValue(energyWh, 'Wh')} separated />
             </View>
         </Card>
     );

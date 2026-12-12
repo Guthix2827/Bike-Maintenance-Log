@@ -1,3 +1,4 @@
+import { useLocalization as useUiLocalization, useLocalization } from '@/localization';
 import { View, StyleSheet, Pressable, useWindowDimensions } from 'react-native';
 import { useRouter } from 'expo-router';
 import { AppText } from '@/components/ui/AppText';
@@ -5,12 +6,12 @@ import { AppIcon } from '@/components/ui/AppIcon';
 import { type Expense, formatCurrencyAmount } from '@/types/expense';
 import { expenseCategoryIcons } from './expenseIcons';
 import { formatDate } from '@/types/garage';
-import { useLocalization } from '@/localization';
 import { typography, colors, spacing, radius } from '@/theme';
 
 type ExpenseRowProps = { expense: Expense };
 
 export function ExpenseRow({ expense }: ExpenseRowProps) {
+    const { t: localize } = useUiLocalization();
     const router = useRouter();
     const { direction } = useLocalization();
     const amount = formatCurrencyAmount(expense.amountMinor, expense.currency);
@@ -25,7 +26,7 @@ export function ExpenseRow({ expense }: ExpenseRowProps) {
             accessibilityLabel={
                 `${expense.description}, ` + `${amount}, ${expense.currency}, ` + `${formatDate(expense.date)}`
             }
-            accessibilityHint="Opens expense details"
+            accessibilityHint={localize('ui.opens_expense_details')}
         >
             <View style={styles.iconContainer}>
                 <AppIcon name={expenseCategoryIcons[expense.category]} size={30} color={colors.primary} />

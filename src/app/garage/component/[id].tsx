@@ -1,3 +1,4 @@
+import { useLocalization as useUiLocalization, useLocalization } from '@/localization';
 import { View, StyleSheet, Pressable } from 'react-native';
 import { useState } from 'react';
 import { ServiceHistoryCard } from '@/components/garage/ServiceHistoryCard';
@@ -9,7 +10,6 @@ import type { IconName } from '@/components/ui/iconRegistry';
 import { MaintenanceDistanceProgress } from '@/components/maintenance/MaintenanceDistanceProgress';
 import { getMaintenanceReminder } from '@/types/maintenance';
 import { useSettings } from '@/context/SettingsContext';
-import { useLocalization } from '@/localization';
 import { ScreenHeader } from '@/components/ui/ScreenHeader';
 import { Screen } from '@/components/ui/Screen';
 import { Card } from '@/components/ui/Card';
@@ -43,6 +43,7 @@ type HistoryTab = 'service' | 'replacement';
 const HISTORY_PAGE_SIZE = 5;
 
 export default function ComponentDetailsScreen() {
+    const { t: localize } = useUiLocalization();
     const router = useRouter();
     const { id } = useLocalSearchParams<{ id: string }>();
     const { garage } = useGarage();
@@ -59,8 +60,8 @@ export default function ComponentDetailsScreen() {
     if (!component) {
         return (
             <Screen>
-                <AppText variant="h1">Component not found</AppText>
-                <AppButton title="Go back" onPress={() => router.back()} />
+                <AppText variant="h1">{localize('ui.component_not_found')}</AppText>
+                <AppButton title={localize('ui.go_back')} onPress={() => router.back()} />
             </Screen>
         );
     }
@@ -83,14 +84,14 @@ export default function ComponentDetailsScreen() {
     return (
         <Screen>
             <ScreenHeader
-                title={component.name}
+                title={localize(`components.${component.id}`)}
                 variant="secondary"
                 onBack={() => router.back()}
                 action={
                     <IconButton
                         icon="edit"
                         variant="muted"
-                        accessibilityLabel="Edit component"
+                        accessibilityLabel={localize('ui.edit_component')}
                         onPress={() => openEditor('edit')}
                         style={styles.editButton}
                     />
@@ -102,7 +103,7 @@ export default function ComponentDetailsScreen() {
                         <AppIcon name={componentIcons[component.id]} size="xxl" color={colors.primary} />
                     </View>
                     <View style={styles.heroDetails}>
-                        <AppText style={styles.componentName}>{component.name}</AppText>
+                        <AppText style={styles.componentName}>{localize(`components.${component.id}`)}</AppText>
                         <AppText color={colors.textSecondary} style={styles.heroCaption}>
                             Distance since installation
                         </AppText>
@@ -120,7 +121,7 @@ export default function ComponentDetailsScreen() {
                         style={styles.batteryDistance}
                     >
                         <AppText color={colors.textSecondary} style={styles.heroCaption}>
-                            Distance travelled
+                            {localize('ui.distance_travelled')}
                         </AppText>
                         <AppText variant="metric" color={colors.primary}>
                             {formatKm(componentKm)}
@@ -128,24 +129,24 @@ export default function ComponentDetailsScreen() {
                     </View>
                 )}
                 <Divider />
-                <InfoRow label="Installed on" value={formatDate(component.installedAt)} />
-                <InfoRow label="Installed at" value={formatKm(component.installedAtKm)} />
-                <InfoRow label="Current total km" value={formatKm(totalKm)} />
-                <InfoRow label="Brand" value={component.brand || 'Not specified'} />
-                <InfoRow label="Model" value={component.model || 'Not specified'} />
+                <InfoRow label={localize('ui.installed_on')} value={formatDate(component.installedAt)} />
+                <InfoRow label={localize('ui.installed_at')} value={formatKm(component.installedAtKm)} />
+                <InfoRow label={localize('ui.current_total_km')} value={formatKm(totalKm)} />
+                <InfoRow label={localize('ui.brand')} value={component.brand || 'Not specified'} />
+                <InfoRow label={localize('ui.model')} value={component.model || 'Not specified'} />
                 {component.id === 'battery' && (
                     <>
                         <Divider />
                         <InfoRow
-                            label="Voltage"
+                            label={localize('ui.voltage')}
                             value={component.voltage !== undefined ? `${component.voltage} V` : 'Unknown'}
                         />
                         <InfoRow
-                            label="Capacity"
+                            label={localize('ui.capacity')}
                             value={component.capacityAh !== undefined ? `${component.capacityAh} Ah` : 'Unknown'}
                         />
                         <InfoRow
-                            label="Nominal energy"
+                            label={localize('ui.nominal_energy')}
                             value={
                                 energyWh !== null
                                     ? `${energyWh.toLocaleString('en-US', { maximumFractionDigits: 2 })} Wh`
@@ -158,7 +159,7 @@ export default function ComponentDetailsScreen() {
                     <>
                         <Divider />
                         <AppText variant="caption" color={colors.textSecondary}>
-                            Notes
+                            {localize('ui.notes')}
                         </AppText>
                         <AppText>{component.notes}</AppText>
                     </>
@@ -166,15 +167,19 @@ export default function ComponentDetailsScreen() {
             </Card>
             <View style={styles.section}>
                 <AppText variant="h3" accessibilityRole="header">
-                    Record service
+                    {localize('ui.record_service')}
                 </AppText>
                 <View style={[styles.actions, { direction }]}>
                     <ServiceActionButton
-                        title="Repair / maintenance"
+                        title={localize('ui.repair_maintenance')}
                         icon="maintenance"
                         onPress={() => router.push({ pathname: '/garage/service-form', params: { id: component.id } })}
                     />
-                    <ServiceActionButton title="Replacement" icon="refresh" onPress={() => openEditor('replace')} />
+                    <ServiceActionButton
+                        title={localize('ui.replacement')}
+                        icon="refresh"
+                        onPress={() => openEditor('replace')}
+                    />
                 </View>
             </View>
             <View style={styles.section}>
@@ -186,7 +191,7 @@ export default function ComponentDetailsScreen() {
                         style={[styles.historyTab, historyTab === 'service' && styles.historyTabActive]}
                         onPress={() => changeHistoryTab('service')}
                         accessibilityRole="tab"
-                        accessibilityLabel="Repairs and maintenance"
+                        accessibilityLabel={localize('ui.repairs_and_maintenance')}
                         accessibilityState={{ selected: historyTab === 'service' }}
                     >
                         <AppText
@@ -201,7 +206,7 @@ export default function ComponentDetailsScreen() {
                         style={[styles.historyTab, historyTab === 'replacement' && styles.historyTabActive]}
                         onPress={() => changeHistoryTab('replacement')}
                         accessibilityRole="tab"
-                        accessibilityLabel="Replacements"
+                        accessibilityLabel={localize('ui.replacements')}
                         accessibilityState={{ selected: historyTab === 'replacement' }}
                     >
                         <AppText
@@ -209,7 +214,7 @@ export default function ComponentDetailsScreen() {
                             color={historyTab === 'replacement' ? colors.primary : colors.textSecondary}
                             style={[styles.historyTabText, historyTab === 'replacement' && styles.historyTabTextActive]}
                         >
-                            Replacements
+                            {localize('ui.replacements')}
                         </AppText>
                     </Pressable>
                 </View>
@@ -217,7 +222,7 @@ export default function ComponentDetailsScreen() {
                     serviceHistory.length === 0 ? (
                         <Card style={styles.empty}>
                             <AppIcon name="maintenance" size="xl" color={colors.textMuted} />
-                            <AppText variant="h3">No service records</AppText>
+                            <AppText variant="h3">{localize('ui.no_service_records')}</AppText>
                             <AppText color={colors.textSecondary} style={styles.centered}>
                                 Repairs and maintenance performed on this component will appear here.
                             </AppText>
@@ -226,13 +231,17 @@ export default function ComponentDetailsScreen() {
                         serviceHistory
                             .slice(0, visibleCount)
                             .map(record => (
-                                <ServiceHistoryCard key={record.id} record={record} componentName={component.name} />
+                                <ServiceHistoryCard
+                                    key={record.id}
+                                    record={record}
+                                    componentName={localize(`components.${component.id}`)}
+                                />
                             ))
                     )
                 ) : history.length === 0 ? (
                     <Card style={styles.empty}>
                         <AppIcon name="refresh" size="xl" color={colors.textMuted} />
-                        <AppText variant="h3">No replacements yet</AppText>
+                        <AppText variant="h3">{localize('ui.no_replacements_yet')}</AppText>
                         <AppText color={colors.textSecondary} style={styles.centered}>
                             Previous components will appear here after recording a replacement.
                         </AppText>
@@ -244,7 +253,7 @@ export default function ComponentDetailsScreen() {
                 )}
                 {activeHistoryLength > visibleCount && (
                     <AppButton
-                        title="Load more"
+                        title={localize('ui.load_more')}
                         variant="secondary"
                         onPress={() => setVisibleCount(previous => previous + HISTORY_PAGE_SIZE)}
                     />

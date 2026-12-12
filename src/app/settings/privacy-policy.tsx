@@ -1,3 +1,4 @@
+import { useLocalization as useUiLocalization } from '@/localization';
 import { Fragment } from 'react';
 import { View, StyleSheet } from 'react-native';
 import { useRouter } from 'expo-router';
@@ -46,11 +47,12 @@ const POLICY_SECTIONS = [
 ] as const;
 
 export default function PrivacyPolicyScreen() {
+    const { t: localize } = useUiLocalization();
     const router = useRouter();
 
     return (
         <Screen>
-            <ScreenHeader title="Privacy policy" variant="secondary" onBack={() => router.back()} />
+            <ScreenHeader title={localize('ui.privacy_policy')} variant="secondary" onBack={() => router.back()} />
             <Card style={styles.card}>
                 <View style={styles.introduction}>
                     <AppText variant="h3">Bike Maintenance Log</AppText>

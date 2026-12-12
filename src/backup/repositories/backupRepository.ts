@@ -170,6 +170,7 @@ export function restoreBackupData(content: string): void {
         expenses: backupExpenses,
     } = data;
     getDatabase().transaction(tx => {
+        const locale = tx.select().from(appSettings).get()?.locale ?? 'en';
         // Remove existing application data.
         tx.delete(replacementRecords).run();
         tx.delete(serviceRecords).run();
@@ -181,6 +182,7 @@ export function restoreBackupData(content: string): void {
         tx.insert(appSettings)
             .values({
                 id: 1,
+                locale,
                 currency: settings.currency,
                 onboardingCompleted: settings.onboardingCompleted,
                 frontBrakesIntervalM: settings.reminderIntervalsM['front-brakes'],

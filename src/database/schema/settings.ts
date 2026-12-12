@@ -1,11 +1,13 @@
 import { sql } from 'drizzle-orm';
 import { sqliteTable, integer, text, real, check } from 'drizzle-orm/sqlite-core';
 import type { CurrencyCode } from '@/constants/currencies';
+import type { AppLocale } from '@/localization/locales';
 
 export const appSettings = sqliteTable(
     'app_settings',
     {
         id: integer('id').primaryKey().default(1),
+        locale: text('locale').$type<AppLocale>().notNull().default('en'),
         currency: text('currency').$type<CurrencyCode>().notNull(),
         onboardingCompleted: integer('onboarding_completed', { mode: 'boolean' }).notNull().default(false),
         frontBrakesIntervalM: integer('front_brakes_interval_m').notNull(),

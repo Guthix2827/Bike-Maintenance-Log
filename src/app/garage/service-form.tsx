@@ -1,3 +1,4 @@
+import { useLocalization as useUiLocalization, useLocalization } from '@/localization';
 import { useState } from 'react';
 import { View, StyleSheet, Alert } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -5,7 +6,6 @@ import { AppIcon } from '@/components/ui/AppIcon';
 import { ScreenHeader } from '@/components/ui/ScreenHeader';
 import { SectionHeader } from '@/components/ui/SectionHeader';
 import { ServiceProviderField } from '@/components/garage/ServiceProviderField';
-import { useLocalization } from '@/localization';
 import { Screen } from '@/components/ui/Screen';
 import { Card } from '@/components/ui/Card';
 import { AppText } from '@/components/ui/AppText';
@@ -26,6 +26,7 @@ import { typography, colors, spacing } from '@/theme';
 type FormServiceType = ServiceType | 'replacement';
 
 export default function ServiceFormScreen() {
+    const { t: localize } = useUiLocalization();
     const router = useRouter();
     const { locale, direction } = useLocalization();
     const { id } = useLocalSearchParams<{ id?: string }>();
@@ -42,9 +43,9 @@ export default function ServiceFormScreen() {
     const [method, setMethod] = useState<InstallationMethod>('self');
     const replacing = type === 'replacement';
     const componentOptions = [
-        ...(!replacing ? [{ label: 'General / Entire bicycle', value: 'general' }] : []),
-        ...garage.components.map(component => ({ label: component.name, value: component.id })),
-        ...(!replacing ? [{ label: 'Other', value: 'other' }] : []),
+        ...(!replacing ? [{ label: localize('components.general'), value: 'general' }] : []),
+        ...garage.components.map(component => ({ label: localize(`components.${component.id}`), value: component.id })),
+        ...(!replacing ? [{ label: localize('components.other'), value: 'other' }] : []),
     ];
     const changeType = (value: string) => {
         const nextType = value as FormServiceType;
@@ -119,13 +120,13 @@ export default function ServiceFormScreen() {
                 />
             }
         >
-            <ScreenHeader title="Record service" variant="secondary" onBack={() => router.back()} />
+            <ScreenHeader title={localize('ui.record_service')} variant="secondary" onBack={() => router.back()} />
             {/* Service information */}
             <View style={styles.section}>
-                <SectionHeader title="Service information" />
+                <SectionHeader title={localize('ui.service_information')} />
                 <Card style={styles.form}>
                     <SelectField
-                        label="Service type"
+                        label={localize('ui.service_type')}
                         required
                         value={type}
                         onChange={changeType}
@@ -136,7 +137,7 @@ export default function ServiceFormScreen() {
                         ]}
                     />
                     <SelectField
-                        label="Component"
+                        label={localize('ui.component')}
                         required
                         value={componentId}
                         onChange={value => setComponentId(value as ServiceComponentId)}
@@ -145,21 +146,21 @@ export default function ServiceFormScreen() {
                     {!replacing && (
                         <>
                             <FormField
-                                label="Description"
+                                label={localize('ui.description')}
                                 required
                                 value={description}
                                 onChangeText={setDescription}
                                 placeholder={type === 'repair' ? 'e.g. Fixed a puncture' : 'e.g. Adjusted brakes'}
                             />
                             <DateField
-                                label="Service date"
+                                label={localize('ui.service_date')}
                                 required
                                 value={date}
                                 onChange={setDate}
                                 maximumDate={new Date()}
                             />
                             <FormField
-                                label="Total km at service"
+                                label={localize('ui.total_km_at_service')}
                                 required
                                 value={km}
                                 onChangeText={setKm}
@@ -177,22 +178,22 @@ export default function ServiceFormScreen() {
                 <>
                     {/* Service provider */}
                     <View style={styles.section}>
-                        <SectionHeader title="Service provider" />
+                        <SectionHeader title={localize('ui.service_provider')} />
                         <Card>
                             <ServiceProviderField value={method} onChange={setMethod} disabled={isSaving} />
                         </Card>
                     </View>
                     {/* Notes */}
                     <View style={styles.section}>
-                        <SectionHeader title="Notes" />
+                        <SectionHeader title={localize('ui.notes')} />
                         <Card>
                             <FormField
-                                label="Additional information"
+                                label={localize('ui.additional_information')}
                                 optional
                                 value={notes}
                                 onChangeText={setNotes}
                                 multiline
-                                placeholder="Additional information..."
+                                placeholder={localize('ui.additional_information')}
                             />
                         </Card>
                     </View>

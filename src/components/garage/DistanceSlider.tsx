@@ -1,9 +1,9 @@
+import { useLocalization as useUiLocalization, useLocalization } from '@/localization';
 import { useState } from 'react';
 import { View, StyleSheet, useWindowDimensions, type GestureResponderEvent } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
 import { AppText } from '@/components/ui/AppText';
 import { spacing, colors, shadows, radius, layout } from '@/theme';
-import { useLocalization } from '@/localization';
 
 const MAX_DISTANCE = 30;
 const THUMB_SIZE = 20;
@@ -43,6 +43,7 @@ function CyclingIllustration() {
 }
 
 export function DistanceSlider({ value, onChange, disabled = false }: DistanceSliderProps) {
+    const { t: localize } = useUiLocalization();
     const { locale } = useLocalization();
     const { fontScale } = useWindowDimensions();
     const largeText = fontScale > 1.3;
@@ -96,7 +97,7 @@ export function DistanceSlider({ value, onChange, disabled = false }: DistanceSl
                 style={styles.touchArea}
                 accessible
                 accessibilityRole="adjustable"
-                accessibilityLabel="Distance slider"
+                accessibilityLabel={localize('ui.distance_slider')}
                 accessibilityState={{ disabled }}
                 accessibilityValue={{
                     min: 0,

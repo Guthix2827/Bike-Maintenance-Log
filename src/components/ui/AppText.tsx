@@ -15,12 +15,7 @@ export function AppText({
     ...props
 }: AppTextProps) {
     const { locale, direction, isRTL } = useLocalization();
-    const defaultStyle: TextStyle = {
-        ...typography[variant],
-        color,
-        textAlign: direction === 'rtl' ? 'right' : 'left',
-        writingDirection: direction,
-    };
+    const defaultStyle: TextStyle = { ...typography[variant], color, textAlign: 'left', writingDirection: direction };
     const resolvedStyle = { ...defaultStyle, ...StyleSheet.flatten(style), ...(isRTL ? { letterSpacing: 0 } : {}) };
     const weight = resolveFontWeight(resolvedStyle.fontWeight);
     const fontFamily = getFontFamily(locale, weight, currency);

@@ -1,21 +1,26 @@
+import { useLocalization } from '@/localization';
 import { HistoryRecordCard } from './HistoryRecordCard';
 import { formatDate, formatKm, getComponentKm, type ReplacementRecord } from '@/types/garage';
 
 type ReplacementHistoryCardProps = { record: ReplacementRecord };
 
 export function ReplacementHistoryCard({ record }: ReplacementHistoryCardProps) {
+    const { t } = useLocalization();
     const distanceInService = getComponentKm(record.previousComponent, record.replacedAtKm);
 
     return (
         <HistoryRecordCard
-            title={`${record.previousComponent.name} replacement`}
+            title={t('dynamic.replacement', { name: t(`components.${record.componentId}`) })}
             date={formatDate(record.replacedAt)}
             icon="refresh"
             rows={[
-                { label: 'Previous installation', value: formatDate(record.previousComponent.installedAt) },
-                { label: 'Distance travelled', value: formatKm(distanceInService), highlighted: true },
-                { label: 'Replaced at', value: formatKm(record.replacedAtKm), highlighted: true },
-                { label: 'Performed by', value: record.method === 'self' ? 'Self-installed' : 'Repair shop' },
+                { label: t('dynamic.previousInstallation'), value: formatDate(record.previousComponent.installedAt) },
+                { label: t('dynamic.distanceTravelled'), value: formatKm(distanceInService), highlighted: true },
+                { label: t('dynamic.replacedAt'), value: formatKm(record.replacedAtKm), highlighted: true },
+                {
+                    label: t('dynamic.performedBy'),
+                    value: record.method === 'self' ? t('dynamic.selfInstalled') : t('dynamic.shop'),
+                },
             ]}
             notes={record.notes}
         />

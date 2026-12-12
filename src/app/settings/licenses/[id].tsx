@@ -1,3 +1,4 @@
+import { useLocalization as useUiLocalization, useLocalization } from '@/localization';
 import { View, StyleSheet, Pressable, Linking, Alert } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Screen } from '@/components/ui/Screen';
@@ -8,10 +9,10 @@ import { Divider } from '@/components/ui/Divider';
 import { ScreenHeader } from '@/components/ui/ScreenHeader';
 import { SectionHeader } from '@/components/ui/SectionHeader';
 import { getLicenseById } from '@/config/licenses';
-import { useLocalization } from '@/localization';
 import { layout, typography, colors, spacing, radius } from '@/theme';
 
 export default function LicenseDetailsScreen() {
+    const { t: localize } = useUiLocalization();
     const router = useRouter();
     const { direction } = useLocalization();
     const { id } = useLocalSearchParams<{ id: string }>();
@@ -27,7 +28,11 @@ export default function LicenseDetailsScreen() {
     if (!license) {
         return (
             <Screen>
-                <ScreenHeader title="License not found" variant="secondary" onBack={() => router.back()} />
+                <ScreenHeader
+                    title={localize('ui.license_not_found')}
+                    variant="secondary"
+                    onBack={() => router.back()}
+                />
                 <Card style={styles.notice}>
                     <AppIcon name="error" size={26} color={colors.warningText} />
                     <AppText color={colors.textSecondary} style={styles.noticeText}>
@@ -42,7 +47,7 @@ export default function LicenseDetailsScreen() {
 
     return (
         <Screen>
-            <ScreenHeader title="License details" variant="secondary" onBack={() => router.back()} />
+            <ScreenHeader title={localize('ui.license_details')} variant="secondary" onBack={() => router.back()} />
             {/* Package information */}
             <Card style={styles.packageCard}>
                 <View style={[styles.packageHeader, { direction }]}>
@@ -61,11 +66,11 @@ export default function LicenseDetailsScreen() {
                 <Divider />
                 <View style={styles.metadata}>
                     <View accessible accessibilityLabel={`Version: ${license.version}`} style={styles.infoRow}>
-                        <AppText style={styles.infoLabel}>Version</AppText>
+                        <AppText style={styles.infoLabel}>{localize('ui.version')}</AppText>
                         <AppText style={styles.infoValue}>{license.version}</AppText>
                     </View>
                     <View accessible accessibilityLabel={`License: ${license.license}`} style={styles.infoRow}>
-                        <AppText style={styles.infoLabel}>License</AppText>
+                        <AppText style={styles.infoLabel}>{localize('ui.license')}</AppText>
                         <AppText style={styles.infoValue}>{license.license}</AppText>
                     </View>
                 </View>
@@ -73,16 +78,16 @@ export default function LicenseDetailsScreen() {
                     <>
                         <Divider />
                         <Pressable
-                            accessibilityHint="Opens an external link"
+                            accessibilityHint={localize('ui.opens_an_external_link')}
                             accessibilityRole="link"
-                            accessibilityLabel="Source code"
+                            accessibilityLabel={localize('ui.source_code')}
                             onPress={() => openExternalLink(repositoryUrl)}
                             style={({ pressed }) => [styles.sourceRow, { direction }, pressed && styles.pressed]}
                         >
                             <View style={styles.sourceIcon}>
                                 <AppIcon name="code" size={30} color={colors.primary} />
                             </View>
-                            <AppText style={styles.sourceLabel}>Source code</AppText>
+                            <AppText style={styles.sourceLabel}>{localize('ui.source_code')}</AppText>
                             <AppIcon name="externalLink" size={18} color={colors.textSecondary} />
                         </Pressable>
                     </>
@@ -91,7 +96,7 @@ export default function LicenseDetailsScreen() {
             {/* License files */}
             {license.files.length > 0 ? (
                 <View style={styles.section}>
-                    <SectionHeader title="License and notices" />
+                    <SectionHeader title={localize('ui.license_and_notices')} />
                     {license.files.map((file, index) => (
                         <Card key={`${file.filename}-${index}`} style={styles.licenseCard}>
                             <AppText style={styles.filename} accessibilityRole="header">

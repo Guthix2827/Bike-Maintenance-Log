@@ -5,49 +5,41 @@ import { AppIcon } from '@/components/ui/AppIcon';
 import { Card } from '@/components/ui/Card';
 import { Divider } from '@/components/ui/Divider';
 import { typography, colors, spacing, radius } from '@/theme';
+import { useLocalization } from '@/localization';
 
 const features = [
-    {
-        icon: 'settings',
-        title: 'Manage Components',
-        description: 'Track component installations, replacements and mileage history.',
-    },
-    {
-        icon: 'maintenance',
-        title: 'Stay on top of maintenance',
-        description: 'Get distance-based inspection reminders.',
-    },
-    { icon: 'calculator', title: 'Track your expenses', description: 'Keep your financial records organized.' },
-    {
-        icon: 'mobile',
-        title: 'Offline-first',
-        description: 'Designed to work without an account or internet connection.',
-    },
+    { id: 'feature1', icon: 'settings' },
+    { id: 'feature2', icon: 'maintenance' },
+    { id: 'feature3', icon: 'calculator' },
+    { id: 'feature4', icon: 'mobile' },
 ] as const;
 
 export function WelcomeStep() {
+    const { t: localize, direction } = useLocalization();
     return (
         <>
             <View style={styles.hero}>
                 <AppText color={colors.textSecondary} style={styles.welcome}>
-                    Welcome to
+                    {localize('onboarding.welcome.subtitle')}
                 </AppText>
                 <AppText variant="h1" accessibilityRole="header" color={colors.textStrong} style={styles.title}>
-                    Bike Maintenance Log
+                    {localize('onboarding.welcome.title')}
                 </AppText>
             </View>
             <Card>
                 {features.map((feature, index) => (
-                    <Fragment key={feature.icon}>
+                    <Fragment key={feature.id}>
                         {index > 0 && <Divider />}
-                        <View style={styles.feature}>
+                        <View style={[styles.feature, { direction }]}>
                             <View style={styles.featureIcon}>
                                 <AppIcon name={feature.icon} size={34} color={colors.primary} />
                             </View>
                             <View style={styles.details}>
-                                <AppText style={styles.featureTitle}>{feature.title}</AppText>
+                                <AppText style={styles.featureTitle}>
+                                    {localize(`onboarding.welcome.${feature.id}.title`)}
+                                </AppText>
                                 <AppText color={colors.textSecondary} style={styles.description}>
-                                    {feature.description}
+                                    {localize(`onboarding.welcome.${feature.id}.description`)}
                                 </AppText>
                             </View>
                         </View>

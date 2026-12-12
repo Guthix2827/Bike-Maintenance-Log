@@ -7,26 +7,35 @@ import { SectionHeader } from '@/components/ui/SectionHeader';
 import { SettingsRow } from '@/components/settings/SettingsRow';
 import { useCurrency } from '@/hooks/useCurrency';
 import { spacing } from '@/theme';
+import { locales, useLocalization } from '@/localization';
 
 export default function SettingsScreen() {
     const router = useRouter();
+    const { t, locale } = useLocalization();
     const currency = useCurrency();
 
     return (
         <Screen>
             {/* Preferences */}
             <View style={styles.section}>
-                <SectionHeader title="Preferences" />
+                <SectionHeader title={t('setup.preferences')} />
                 <Card style={styles.card}>
                     <SettingsRow
-                        title="Maintenance intervals"
-                        description="Customize component reminders"
+                        title={t('language.title')}
+                        description={locales[locale].nativeName}
+                        icon="language"
+                        onPress={() => router.push('/settings/language')}
+                    />
+                    <Divider />
+                    <SettingsRow
+                        title={t('setup.maintenance')}
+                        description={t('setup.maintenanceDescription')}
                         icon="maintenance"
                         onPress={() => router.push('/settings/maintenance')}
                     />
                     <Divider />
                     <SettingsRow
-                        title="Currency"
+                        title={t('setup.currency')}
                         description={`${currency.code} (${currency.symbol})`}
                         icon="coins"
                         currency
@@ -35,11 +44,11 @@ export default function SettingsScreen() {
             </View>
             {/* Data */}
             <View style={styles.section}>
-                <SectionHeader title="Data" />
+                <SectionHeader title={t('setup.data')} />
                 <Card style={styles.card}>
                     <SettingsRow
-                        title="Backup and restore"
-                        description="Export or restore your application data"
+                        title={t('setup.backup')}
+                        description={t('setup.backupDescription')}
                         icon="database"
                         onPress={() => router.push('/settings/backup')}
                     />
@@ -47,18 +56,18 @@ export default function SettingsScreen() {
             </View>
             {/* Application */}
             <View style={styles.section}>
-                <SectionHeader title="Application" />
+                <SectionHeader title={t('setup.application')} />
                 <Card style={styles.card}>
                     <SettingsRow
-                        title="About"
-                        description="Application information"
+                        title={t('setup.about')}
+                        description={t('setup.aboutDescription')}
                         icon="info"
                         onPress={() => router.push('/settings/about')}
                     />
                     <Divider />
                     <SettingsRow
-                        title="Privacy policy"
-                        description="How your data is handled"
+                        title={t('setup.privacy')}
+                        description={t('setup.privacyDescription')}
                         icon="shield"
                         onPress={() => router.push('/settings/privacy-policy')}
                     />

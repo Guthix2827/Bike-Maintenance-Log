@@ -1,3 +1,4 @@
+import { useLocalization } from '@/localization';
 import { HistoryRecordCard } from './HistoryRecordCard';
 import { formatDate, formatKm, type ServiceHistoryEntry } from '@/types/garage';
 import type { IconName } from '@/components/ui/iconRegistry';
@@ -5,21 +6,24 @@ import type { IconName } from '@/components/ui/iconRegistry';
 type ServiceHistoryCardProps = { record: ServiceHistoryEntry; componentName: string };
 
 export function ServiceHistoryCard({ record, componentName }: ServiceHistoryCardProps) {
+    const { t } = useLocalization();
     const icon: IconName =
         record.type === 'replacement' ? 'refresh' : record.type === 'maintenance' ? 'settings' : 'maintenance';
-    const typeLabel =
-        record.type === 'replacement' ? 'Replacement' : record.type === 'maintenance' ? 'Maintenance' : 'Repair';
+    const typeLabel = record.type === 'replacement' ? t('dynamic.replacementType') : t(`dynamic.${record.type}`);
 
     return (
         <HistoryRecordCard
-            title={record.description}
+            title={record.type === 'replacement' ? t('dynamic.replaced', { name: componentName }) : record.description}
             date={formatDate(record.date)}
             icon={icon}
             rows={[
-                { label: 'Type', value: typeLabel, highlighted: true },
-                { label: 'Component', value: componentName },
-                { label: 'Total km at service', value: formatKm(record.km), highlighted: true },
-                { label: 'Performed by', value: record.method === 'self' ? 'Self' : 'Repair shop' },
+                { label: t('dynamic.type'), value: typeLabel, highlighted: true },
+                { label: t('dynamic.component'), value: componentName },
+                { label: t('dynamic.totalService'), value: formatKm(record.km), highlighted: true },
+                {
+                    label: t('dynamic.performedBy'),
+                    value: record.method === 'self' ? t('dynamic.self') : t('dynamic.shop'),
+                },
             ]}
             notes={record.notes}
         />

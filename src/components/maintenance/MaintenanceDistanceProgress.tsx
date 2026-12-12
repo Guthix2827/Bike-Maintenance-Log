@@ -1,13 +1,14 @@
+import { useLocalization as useUiLocalization, useLocalization } from '@/localization';
 import { useState } from 'react';
 import { View, StyleSheet, useWindowDimensions } from 'react-native';
 import { AppText } from '@/components/ui/AppText';
 import type { MaintenanceReminder } from '@/types/maintenance';
 import { typography, colors, shadows, spacing, radius } from '@/theme';
-import { useLocalization } from '@/localization';
 
 type MaintenanceDistanceProgressProps = { reminder: MaintenanceReminder; warningPercent: number };
 
 export function MaintenanceDistanceProgress({ reminder, warningPercent }: MaintenanceDistanceProgressProps) {
+    const { t: localize } = useUiLocalization();
     const { locale, direction } = useLocalization();
     const { fontScale } = useWindowDimensions();
     const largeText = fontScale > 1.3;
@@ -47,7 +48,7 @@ export function MaintenanceDistanceProgress({ reminder, warningPercent }: Mainte
             <View
                 accessible
                 accessibilityRole="progressbar"
-                accessibilityLabel="Maintenance progress"
+                accessibilityLabel={localize('ui.maintenance_progress')}
                 accessibilityValue={{
                     min: 0,
                     max: 100,

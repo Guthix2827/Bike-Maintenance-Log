@@ -1,15 +1,16 @@
+import { useLocalization as useUiLocalization, useLocalization } from '@/localization';
 import { StyleSheet, View, ScrollView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AppText } from '@/components/ui/AppText';
 import { AppIcon } from '@/components/ui/AppIcon';
 import { AppButton } from '@/components/ui/AppButton';
 import { Card } from '@/components/ui/Card';
-import { useLocalization } from '@/localization';
 import { typography, colors, spacing, radius } from '@/theme';
 
 type StartupErrorScreenProps = { onRetry: () => void };
 
 export function StartupErrorScreen({ onRetry }: StartupErrorScreenProps) {
+    const { t: localize } = useUiLocalization();
     const { direction } = useLocalization();
 
     return (
@@ -29,14 +30,14 @@ export function StartupErrorScreen({ onRetry }: StartupErrorScreenProps) {
                         <AppIcon name="shield" size={30} color={colors.primary} />
                     </View>
                     <View style={styles.noticeDetails}>
-                        <AppText style={styles.noticeTitle}>Your local data</AppText>
+                        <AppText style={styles.noticeTitle}>{localize('ui.your_local_data')}</AppText>
                         <AppText color={colors.textSecondary} style={styles.noticeText}>
                             No automatic database reset has been performed.
                         </AppText>
                     </View>
                 </Card>
                 <View style={styles.retry}>
-                    <AppButton title="Try again" icon="refresh" segmented onPress={onRetry} />
+                    <AppButton title={localize('ui.try_again')} icon="refresh" segmented onPress={onRetry} />
                 </View>
             </ScrollView>
         </SafeAreaView>

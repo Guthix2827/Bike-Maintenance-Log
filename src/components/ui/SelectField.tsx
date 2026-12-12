@@ -1,3 +1,4 @@
+import { useLocalization as useUiLocalization, useLocalization } from '@/localization';
 import { useEffect, useRef, useState, type ComponentRef } from 'react';
 import { View, Modal, Pressable, ScrollView, StyleSheet, AccessibilityInfo, Platform } from 'react-native';
 import { AppText } from './AppText';
@@ -8,13 +9,12 @@ import { FieldFeedback } from './FieldFeedback';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
 import { getFieldAccessibilityLabel } from '@/utils/accessibility';
 import { colors, spacing, radius, layout, shadows, formStyles } from '@/theme';
-import { useLocalization } from '@/localization';
 import type { IconName } from './iconRegistry';
 
 export type SelectOption = { label: string; value: string };
 
 type SelectFieldProps = {
-    label: string;
+    label?: string;
     value: string;
     options: SelectOption[];
     onChange: (value: string) => void;
@@ -27,6 +27,7 @@ type SelectFieldProps = {
     variant?: 'input' | 'surface';
     accessibilityLabel?: string;
     leadingIcon?: IconName;
+    optionsDirection?: 'ltr' | 'rtl';
 };
 
 export function SelectField({
@@ -43,12 +44,14 @@ export function SelectField({
     disabled = false,
     variant = 'input',
     accessibilityLabel,
+    optionsDirection,
 }: SelectFieldProps) {
+    const { t: localize } = useUiLocalization();
     const [visible, setVisible] = useState(false);
     const fieldRef = useRef<ComponentRef<typeof Pressable>>(null);
     const dialogTitleRef = useRef<ComponentRef<typeof View>>(null);
     const restoreFocusPending = useRef(false);
-    const { direction } = useLocalization();
+    const { direction, isRTL } = useLocalization();
     const reduceMotion = useReducedMotion();
     const selected = options.find(option => option.value === value);
 
@@ -96,7 +99,10 @@ export function SelectField({
                 onPress={() => setVisible(true)}
 
                 accessibilityRole="button"
-                accessibilityLabel={getFieldAccessibilityLabel(accessibilityLabel ?? label, { required, optional })}
+                accessibilityLabel={getFieldAccessibilityLabel(accessibilityLabel || label || placeholder, {
+                    required,
+                    optional,
+                })}
                 accessibilityValue={{ text: selected?.label ?? placeholder }}
                 accessibilityHint={error ?? hint}
                 accessibilityState={{ expanded: visible, disabled }}
@@ -145,13 +151,26 @@ export function SelectField({
                                 style={styles.flex}
                                 accessible
                                 accessibilityRole="header"
-                                accessibilityLabel={label || accessibilityLabel || 'Select an option'}
+                                accessibilityLabel={accessibilityLabel || label || placeholder}
                             >
-                                <AppText variant="h2">{label || accessibilityLabel || 'Select an option'}</AppText>
+                                {!!label && (
+                                    <AppText variant="h2" style={{ transform: [{ translateX: isRTL ? 2 : -2 }] }}>
+                                        {label}
+                                    </AppText>
+                                )}
                             </View>
-                            <IconButton icon="close" accessibilityLabel="Close" onPress={close} />
+                            <IconButton
+                                icon="close"
+                                iconSize="md"
+                                accessibilityLabel={localize('ui.close')}
+                                onPress={close}
+                                style={styles.closeButton}
+                            />
                         </View>
-                        <ScrollView style={styles.options} showsVerticalScrollIndicator={false}>
+                        <ScrollView
+                            style={[styles.options, { direction: optionsDirection ?? direction }]}
+                            showsVerticalScrollIndicator={false}
+                        >
                             {options.map(option => {
                                 const active = option.value === value;
 
@@ -171,7 +190,14 @@ export function SelectField({
                                         ]}
                                     >
                                         <AppText
-                                            style={[styles.flex, styles.optionLabel]}
+                                            style={[
+                                                styles.flex,
+                                                styles.optionLabel,
+                                                optionsDirection && {
+                                                    writingDirection: optionsDirection,
+                                                    textAlign: 'left',
+                                                },
+                                            ]}
                                             color={active ? colors.primary : colors.text}
                                         >
                                             {option.label}
@@ -208,7 +234,7 @@ const styles = StyleSheet.create({
         gap: spacing.md,
         ...shadows.elevated,
     },
-    header: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+    header: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: spacing.md, gap: spacing.sm },
     options: { flexGrow: 0 },
     option: {
         flexDirection: 'row',
@@ -224,4 +250,5 @@ const styles = StyleSheet.create({
     selectedOption: { backgroundColor: colors.primaryMuted },
     pressed: { opacity: 0.75 },
     surfaceField: { backgroundColor: colors.surface },
+    closeButton: { alignItems: 'flex-end' },
 });

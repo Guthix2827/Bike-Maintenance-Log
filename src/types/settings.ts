@@ -1,10 +1,16 @@
 import { maintenanceConfig, type MaintenanceComponentId } from '@/config/maintenance';
 import { defaultCurrencyCode } from '@/config/currency';
 import { isValidCurrencyCode, type CurrencyCode } from '@/constants/currencies';
+import { defaultLocale, type AppLocale } from '@/localization/locales';
 
 export type MaintenanceSettings = { reminderIntervals: Record<MaintenanceComponentId, number>; warningPercent: number };
 
-export type AppSettings = { currency: CurrencyCode; maintenance: MaintenanceSettings; onboardingCompleted: boolean };
+export type AppSettings = {
+    locale: AppLocale;
+    currency: CurrencyCode;
+    maintenance: MaintenanceSettings;
+    onboardingCompleted: boolean;
+};
 
 export type OnboardingInput = { currency: CurrencyCode; maintenance: MaintenanceSettings };
 
@@ -16,7 +22,12 @@ export function getDefaultMaintenanceSettings(): MaintenanceSettings {
 }
 
 export function getDefaultSettings(): AppSettings {
-    return { currency: defaultCurrencyCode, maintenance: getDefaultMaintenanceSettings(), onboardingCompleted: false };
+    return {
+        locale: defaultLocale,
+        currency: defaultCurrencyCode,
+        maintenance: getDefaultMaintenanceSettings(),
+        onboardingCompleted: false,
+    };
 }
 
 export function isValidMaintenanceSettings(settings: MaintenanceSettings): boolean {

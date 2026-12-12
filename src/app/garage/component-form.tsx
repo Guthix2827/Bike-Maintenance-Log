@@ -1,3 +1,4 @@
+import { useLocalization as useUiLocalization, useLocalization } from '@/localization';
 import { useState } from 'react';
 import { DateField } from '@/components/ui/DateField';
 import { View, StyleSheet, Alert } from 'react-native';
@@ -14,7 +15,6 @@ import { AppButton } from '@/components/ui/AppButton';
 import { FormField } from '@/components/ui/FormField';
 import type { IconName } from '@/components/ui/iconRegistry';
 import { ServiceProviderField } from '@/components/garage/ServiceProviderField';
-import { useLocalization } from '@/localization';
 import { useGarage } from '@/context/GarageContext';
 import { getTodayDate, isValidDate, type BikeComponent, type InstallationMethod } from '@/types/garage';
 import { typography, colors, spacing, radius } from '@/theme';
@@ -29,6 +29,7 @@ const componentIcons: Record<BikeComponent['id'], IconName> = {
 };
 
 export default function ComponentFormScreen() {
+    const { t: localize } = useUiLocalization();
     const router = useRouter();
     const { id, mode } = useLocalSearchParams<{ id: string; mode: string }>();
     const { garage } = useGarage();
@@ -38,9 +39,9 @@ export default function ComponentFormScreen() {
         return (
             <Screen>
                 <AppText variant="h1" accessibilityRole="header">
-                    Component not found
+                    {localize('ui.component_not_found')}
                 </AppText>
-                <AppButton title="Go back" onPress={() => router.back()} />
+                <AppButton title={localize('ui.go_back')} onPress={() => router.back()} />
             </Screen>
         );
     }
@@ -51,6 +52,7 @@ export default function ComponentFormScreen() {
 type ComponentFormProps = { component: BikeComponent; replacing: boolean };
 
 function ComponentForm({ component, replacing }: ComponentFormProps) {
+    const { t: localize } = useUiLocalization();
     const router = useRouter();
     const { locale, direction } = useLocalization();
     const { garage, updateComponent, replaceComponent, isSaving } = useGarage();
@@ -165,7 +167,7 @@ function ComponentForm({ component, replacing }: ComponentFormProps) {
                     <AppIcon name={componentIcons[component.id]} size="xxl" color={colors.primary} />
                 </View>
                 <View style={styles.overviewDetails}>
-                    <AppText style={styles.componentName}>{component.name}</AppText>
+                    <AppText style={styles.componentName}>{localize(`components.${component.id}`)}</AppText>
                     <AppText color={colors.textSecondary} style={styles.componentCaption}>
                         {replacing ? 'Component to replace' : 'Component details'}
                     </AppText>
@@ -173,10 +175,10 @@ function ComponentForm({ component, replacing }: ComponentFormProps) {
             </Card>
             {/* Installation */}
             <View style={styles.section}>
-                <SectionHeader title="Installation" />
+                <SectionHeader title={localize('ui.installation')} />
                 <Card style={styles.form}>
                     <DateField
-                        label="Installation date"
+                        label={localize('ui.installation_date')}
                         required={replacing}
                         optional={!replacing}
                         value={date}
@@ -192,7 +194,7 @@ function ComponentForm({ component, replacing }: ComponentFormProps) {
                     />
                     <FormField
                         editable={!isSaving}
-                        label="Total km at installation"
+                        label={localize('ui.total_km_at_installation')}
                         required={replacing}
                         optional={!replacing}
                         value={km}
@@ -206,43 +208,43 @@ function ComponentForm({ component, replacing }: ComponentFormProps) {
             </View>
             {/* Specifications */}
             <View style={styles.section}>
-                <SectionHeader title="Specifications" />
+                <SectionHeader title={localize('ui.specifications')} />
                 <Card style={styles.form}>
                     <FormField
                         editable={!isSaving}
-                        label="Brand"
+                        label={localize('ui.brand')}
                         optional
                         value={brand}
                         onChangeText={setBrand}
-                        placeholder="Enter brand"
+                        placeholder={localize('ui.enter_brand')}
                     />
                     <FormField
                         editable={!isSaving}
-                        label="Model"
+                        label={localize('ui.model')}
                         optional
                         value={model}
                         onChangeText={setModel}
-                        placeholder="Enter model"
+                        placeholder={localize('ui.enter_model')}
                     />
                     {component.id === 'battery' && (
                         <>
                             <SelectField
-                                label="Voltage"
+                                label={localize('ui.voltage')}
                                 optional
                                 value={voltage}
                                 onChange={setVoltage}
-                                placeholder="Not specified"
+                                placeholder={localize('ui.not_specified')}
                                 options={[
                                     { label: 'Not specified', value: '' },
                                     ...BATTERY_VOLTAGES.map(value => ({ label: `${value} V`, value: String(value) })),
                                 ]}
                             />
                             <SelectField
-                                label="Battery capacity"
+                                label={localize('ui.battery_capacity')}
                                 optional
                                 value={capacity}
                                 onChange={setCapacity}
-                                placeholder="Not specified"
+                                placeholder={localize('ui.not_specified')}
                                 options={[
                                     { label: 'Not specified', value: '' },
                                     ...BATTERY_CAPACITIES.map(value => ({
@@ -258,10 +260,10 @@ function ComponentForm({ component, replacing }: ComponentFormProps) {
             {/* Replacement details */}
             {replacing && (
                 <View style={styles.section}>
-                    <SectionHeader title="Replacement details" />
+                    <SectionHeader title={localize('ui.replacement_details')} />
                     <Card>
                         <ServiceProviderField
-                            label="Installed by"
+                            label={localize('ui.installed_by')}
                             selfLabel="Self-installed"
                             value={method}
                             onChange={setMethod}
@@ -272,16 +274,16 @@ function ComponentForm({ component, replacing }: ComponentFormProps) {
             )}
             {/* Notes */}
             <View style={styles.section}>
-                <SectionHeader title="Notes" />
+                <SectionHeader title={localize('ui.notes')} />
                 <Card>
                     <FormField
                         editable={!isSaving}
-                        label="Additional information"
+                        label={localize('ui.additional_information')}
                         optional
                         value={notes}
                         onChangeText={setNotes}
                         multiline
-                        placeholder="Additional information..."
+                        placeholder={localize('ui.additional_information')}
                     />
                 </Card>
             </View>

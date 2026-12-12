@@ -1,9 +1,9 @@
+import { useLocalization as useUiLocalization, useLocalization } from '@/localization';
 import { Modal, View, ScrollView, StyleSheet } from 'react-native';
 import { AppText } from '@/components/ui/AppText';
 import { AppButton } from '@/components/ui/AppButton';
 import { Divider } from '@/components/ui/Divider';
 import { typography, colors, shadows, spacing, radius } from '@/theme';
-import { useLocalization } from '@/localization';
 
 type DistanceConfirmationProps = {
     visible: boolean;
@@ -22,6 +22,7 @@ export function DistanceConfirmation({
     onCancel,
     onConfirm,
 }: DistanceConfirmationProps) {
+    const { t: localize } = useUiLocalization();
     const { locale, direction } = useLocalization();
     const numberLocale = locale === 'he' ? 'he-IL' : 'en-US';
     const format = (value: number) => value.toLocaleString(numberLocale, { maximumFractionDigits: 3 });
@@ -84,7 +85,7 @@ export function DistanceConfirmation({
                                 accessibilityLabel={`New total: ${format(currentKm + distance)} kilometers`}
                                 style={styles.row}
                             >
-                                <AppText style={styles.label}>New total</AppText>
+                                <AppText style={styles.label}>{localize('ui.new_total')}</AppText>
                                 <AppText color={colors.primary} style={styles.total}>
                                     {format(currentKm + distance)}
                                     <AppText color={colors.textSecondary} style={styles.unit}>
@@ -96,7 +97,12 @@ export function DistanceConfirmation({
                         </View>
                         <View style={styles.actions}>
                             <View style={styles.action}>
-                                <AppButton title="Cancel" variant="secondary" disabled={isSaving} onPress={onCancel} />
+                                <AppButton
+                                    title={localize('ui.cancel')}
+                                    variant="secondary"
+                                    disabled={isSaving}
+                                    onPress={onCancel}
+                                />
                             </View>
                             <View style={styles.action}>
                                 <AppButton

@@ -1,10 +1,10 @@
+import { useLocalization as useUiLocalization, useLocalization } from '@/localization';
 import { View, StyleSheet } from 'react-native';
 import { Card } from '@/components/ui/Card';
 import { AppText } from '@/components/ui/AppText';
 import { AppIcon } from '@/components/ui/AppIcon';
 import { AppButton } from '@/components/ui/AppButton';
 import type { IconName } from '@/components/ui/iconRegistry';
-import { useLocalization } from '@/localization';
 import { typography, colors, spacing } from '@/theme';
 
 type ServiceHistorySummaryProps = {
@@ -22,6 +22,7 @@ export function ServiceHistorySummary({
     replacements,
     onRecordService,
 }: ServiceHistorySummaryProps) {
+    const { t: localize } = useUiLocalization();
     const { direction, locale } = useLocalization();
     const format = (value: number) => value.toLocaleString(locale === 'he' ? 'he-IL' : 'en-US');
     const statistics: { label: string; value: number; icon: IconName }[] = [
@@ -53,7 +54,7 @@ export function ServiceHistorySummary({
                     ))}
                 </View>
             </View>
-            <AppButton title="Record service" icon="maintenance" segmented onPress={onRecordService} />
+            <AppButton title={localize('ui.record_service')} icon="maintenance" segmented onPress={onRecordService} />
         </Card>
     );
 }

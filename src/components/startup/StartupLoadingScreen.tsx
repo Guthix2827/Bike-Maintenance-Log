@@ -1,9 +1,11 @@
+import { useLocalization as useUiLocalization } from '@/localization';
 import { ActivityIndicator, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
 import { AppText } from '@/components/ui/AppText';
 import { typography, colors, radius, spacing } from '@/theme';
 
 export function StartupLoadingScreen() {
+    const { t: localize } = useUiLocalization();
     const reduceMotion = useReducedMotion();
     const { fontScale } = useWindowDimensions();
 
@@ -11,7 +13,7 @@ export function StartupLoadingScreen() {
         <View
             style={styles.container}
             accessibilityRole="progressbar"
-            accessibilityLabel="Starting application"
+            accessibilityLabel={localize('ui.starting_application')}
             accessibilityState={{ busy: true }}
         >
             <View style={styles.spinnerContainer}>
@@ -21,7 +23,7 @@ export function StartupLoadingScreen() {
                     <ActivityIndicator size="large" color={colors.primary} />
                 )}
             </View>
-            <AppText style={styles.title}>Starting application...</AppText>
+            <AppText style={styles.title}>{localize('ui.starting_application')}</AppText>
             <AppText
                 color={colors.textSecondary}
                 style={[styles.description, { marginTop: fontScale > 1.5 ? spacing.md : spacing.sm }]}

@@ -1,3 +1,4 @@
+import { useLocalization as useUiLocalization } from '@/localization';
 import { View, StyleSheet, Linking, Alert } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Screen } from '@/components/ui/Screen';
@@ -11,6 +12,7 @@ import { applicationConfig } from '@/config/application';
 import { typography, colors, spacing } from '@/theme';
 
 export default function AboutScreen() {
+    const { t: localize } = useUiLocalization();
     const router = useRouter();
     const openExternalLink = async (url: string) => {
         try {
@@ -22,7 +24,7 @@ export default function AboutScreen() {
 
     return (
         <Screen>
-            <ScreenHeader title="About" variant="secondary" onBack={() => router.back()} />
+            <ScreenHeader title={localize('ui.about')} variant="secondary" onBack={() => router.back()} />
             {/* Application identity */}
             <Card style={styles.identityCard}>
                 <View style={styles.identity}>
@@ -30,7 +32,8 @@ export default function AboutScreen() {
                         {applicationConfig.name}
                     </AppText>
                     <AppText color={colors.textSecondary} style={styles.version}>
-                        Version {applicationConfig.version}
+                        {localize('ui.version')}
+                        {applicationConfig.version}
                     </AppText>
                 </View>
                 <Divider />
@@ -40,12 +43,12 @@ export default function AboutScreen() {
             </Card>
             {/* Application information */}
             <View style={styles.section}>
-                <SectionHeader title="Application information" />
+                <SectionHeader title={localize('ui.application_information')} />
                 <Card style={styles.informationCard}>
                     {!!applicationConfig.repositoryUrl && (
                         <>
                             <SettingsRow
-                                title="Source code"
+                                title={localize('ui.source_code')}
                                 icon="code"
                                 external
                                 onPress={() => openExternalLink(applicationConfig.repositoryUrl)}
@@ -54,8 +57,8 @@ export default function AboutScreen() {
                         </>
                     )}
                     <SettingsRow
-                        title="Licenses"
-                        description="Application and third-party licenses"
+                        title={localize('ui.licenses')}
+                        description={localize('ui.application_and_third_party_licenses')}
                         icon="document"
                         onPress={() => router.push('/settings/licenses')}
                     />

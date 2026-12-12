@@ -30,9 +30,15 @@ export function AppButton({
     const { direction } = useLocalization();
     const reduceMotion = useReducedMotion();
     const inactive = disabled || loading;
+    const showSegment = variant !== 'destructive' && segmented && icon != null;
     const foreground =
-        variant === 'primary' ? colors.onPrimary : variant === 'destructive' ? colors.danger : colors.text;
-    const showSegment = variant === 'primary' && segmented && icon != null;
+        variant === 'primary'
+            ? colors.onPrimary
+            : variant === 'destructive'
+              ? colors.danger
+              : showSegment
+                ? colors.primary
+                : colors.text;
 
     function renderIcon() {
         if (loading) {
@@ -68,9 +74,15 @@ export function AppButton({
         >
             {showSegment ? (
                 <>
-                    <View style={styles.iconSegment}>{renderIcon()}</View>
+                    <View style={[styles.iconSegment, variant === 'secondary' && styles.secondaryIconSegment]}>
+                        {renderIcon()}
+                    </View>
                     <View style={styles.segmentLabel}>
-                        <AppText variant="button" color={foreground} style={styles.label}>
+                        <AppText
+                            variant="button"
+                            color={foreground}
+                            style={[styles.label, variant === 'secondary' && styles.secondarySegmentLabel]}
+                        >
                             {title}
                         </AppText>
                     </View>
@@ -117,4 +129,6 @@ const styles = StyleSheet.create({
     label: { flexShrink: 1, textAlign: 'center' },
     pressed: { opacity: 0.85 },
     inactive: { opacity: 0.45 },
+    secondaryIconSegment: { backgroundColor: colors.primaryMuted },
+    secondarySegmentLabel: { fontSize: 13, lineHeight: 20, fontWeight: '500' },
 });

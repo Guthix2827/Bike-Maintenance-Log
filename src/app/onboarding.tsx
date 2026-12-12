@@ -1,3 +1,4 @@
+import { useLocalization as useUiLocalization, useLocalization } from '@/localization';
 import { useState, useCallback, useRef, useEffect } from 'react';
 import { Alert, View, StyleSheet, Platform, BackHandler } from 'react-native';
 import { Screen } from '@/components/ui/Screen';
@@ -20,11 +21,14 @@ import { useSettings } from '@/context/SettingsContext';
 import type { CurrencyCode } from '@/constants/currencies';
 import { isValidMaintenanceSettings } from '@/types/settings';
 import { toMaintenanceFormValues, parseMaintenanceFormValues } from '@/types/maintenanceForm';
+import { LanguageStep } from '@/components/onboarding/LanguageStep';
 
-const TOTAL_STEPS = 4;
+const TOTAL_STEPS = 5;
 
 export default function OnboardingScreen() {
+    const { t: localize } = useUiLocalization();
     const { settings, completeOnboarding, isSaving } = useSettings();
+    const { t } = useLocalization();
     const { reloadApplication } = useAppReload();
     const [preparedBackup, setPreparedBackup] = useState<PreparedBackup | null>(null);
     const [isPreparingImport, setIsPreparingImport] = useState(false);
@@ -40,7 +44,7 @@ export default function OnboardingScreen() {
     const maintenance = parseMaintenanceFormValues(maintenanceValues);
     const maintenanceValid = isValidMaintenanceSettings(maintenance);
     const isLastStep = step === TOTAL_STEPS - 1;
-    const canContinue = step !== 2 || maintenanceValid;
+    const canContinue = step !== 3 || maintenanceValid;
     const goBack = useCallback(() => {
         if (isBusy || importLock.current || restoreLock.current) {
             return;
@@ -166,15 +170,18 @@ export default function OnboardingScreen() {
     const renderStep = () => {
         switch (step) {
             case 0:
-                return <WelcomeStep />;
+                return <LanguageStep />;
 
             case 1:
-                return <CurrencyStep currency={currency} onChange={setCurrency} />;
+                return <WelcomeStep />;
 
             case 2:
-                return <MaintenanceStep values={maintenanceValues} onChange={setMaintenanceValues} />;
+                return <CurrencyStep currency={currency} onChange={setCurrency} />;
 
             case 3:
+                return <MaintenanceStep values={maintenanceValues} onChange={setMaintenanceValues} />;
+
+            case 4:
                 return <SummaryStep currency={currency} maintenance={maintenance} />;
 
             default:
@@ -213,7 +220,7 @@ export default function OnboardingScreen() {
                 }
             >
                 <ScreenHeader
-                    title="Restore backup"
+                    title={localize('ui.restore_backup')}
                     variant="secondary"
                     onBack={() => {
                         if (!restoreLock.current && !confirmationLock.current) {
@@ -223,7 +230,7 @@ export default function OnboardingScreen() {
                 />
                 <BackupPreviewCard preview={preparedBackup.preview} />
                 <Card>
-                    <AppText style={styles.noticeTitle}>Restore your application data</AppText>
+                    <AppText style={styles.noticeTitle}>{localize('ui.restore_your_application_data')}</AppText>
                     <AppText color={colors.textSecondary} style={styles.description}>
                         Your saved settings, bicycle, maintenance history and expenses will be restored. Any existing
                         application data will be replaced.
@@ -239,14 +246,14 @@ export default function OnboardingScreen() {
             footer={
                 <View style={styles.footerActions}>
                     <AppButton
-                        title={isSaving ? 'Saving...' : isLastStep ? 'Start using app' : 'Continue'}
+                        title={isSaving ? t('setup.saving') : isLastStep ? t('setup.start') : t('common.continue')}
                         loading={isSaving}
                         onPress={handleContinue}
                         disabled={!canContinue || isBusy}
                     />
-                    {step === 0 && importSupported && (
+                    {step === 1 && importSupported && (
                         <AppButton
-                            title={isPreparingImport ? 'Opening backup...' : 'Import backup'}
+                            title={isPreparingImport ? t('setup.opening') : t('setup.importBackup')}
                             icon="upload"
                             variant="secondary"
                             loading={isPreparingImport}

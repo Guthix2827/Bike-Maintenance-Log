@@ -1,3 +1,4 @@
+import { useLocalization as useUiLocalization } from '@/localization';
 import { useMemo, useRef, useState } from 'react';
 import { Alert, StyleSheet, View } from 'react-native';
 import { Screen } from '@/components/ui/Screen';
@@ -18,6 +19,7 @@ import { typography, colors, spacing, radius } from '@/theme';
 const REPORT_CONTENTS = ['Annual expense total', 'Complete transaction history'] as const;
 
 export default function ReportsScreen() {
+    const { t: localize } = useUiLocalization();
     const { expenses, isSaving } = useExpenses();
     const { settings } = useSettings();
     const currentYear = new Date().getFullYear();
@@ -102,14 +104,14 @@ export default function ReportsScreen() {
                 <Divider />
                 {report ? (
                     <CurrencyAmountSummary
-                        label="Total annual expenses"
+                        label={localize('ui.total_annual_expenses')}
                         currencyCode={report.currency}
                         amount={formatCurrencyAmount(report.totalAmountMinor, report.currency)}
                     />
                 ) : (
                     <View style={styles.unavailable}>
                         <AppIcon name="warning" size={32} color={colors.danger} />
-                        <AppText color={colors.danger}>Report unavailable</AppText>
+                        <AppText color={colors.danger}>{localize('ui.report_unavailable')}</AppText>
                         <AppText variant="caption" color={colors.textSecondary} style={styles.centeredText}>
                             The expense records could not be prepared for reporting.
                         </AppText>
