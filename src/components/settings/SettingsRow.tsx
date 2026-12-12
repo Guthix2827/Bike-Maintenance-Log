@@ -6,6 +6,7 @@ import { useLocalization } from '@/localization';
 import { typography, colors, spacing, radius } from '@/theme';
 
 type SettingsRowProps = {
+    testID?: string;
     title: string;
     description?: string;
     icon: IconName;
@@ -16,6 +17,7 @@ type SettingsRowProps = {
 };
 
 export function SettingsRow({
+    testID,
     title,
     description,
     icon,
@@ -47,6 +49,7 @@ export function SettingsRow({
     if (!onPress) {
         return (
             <View
+                testID={testID}
                 accessible
                 accessibilityLabel={description ? `${title}: ${description}` : title}
                 style={[styles.row, { direction }, compact && styles.compactRow]}
@@ -58,6 +61,7 @@ export function SettingsRow({
 
     return (
         <Pressable
+            testID={testID}
             style={({ pressed }) => [
                 styles.row,
                 { direction },

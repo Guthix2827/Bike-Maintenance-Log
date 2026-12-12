@@ -10,7 +10,7 @@ const languageOptions = (Object.keys(locales) as AppLocale[]).map(locale => ({
     label: locales[locale].nativeName,
 }));
 
-export function LanguageStep() {
+export function LanguageStep({ testID = 'onboarding-language' }: { testID?: string }) {
     const { settings, updateLocale, isSaving } = useSettings();
     const { t, direction } = useLocalization();
 
@@ -31,6 +31,7 @@ export function LanguageStep() {
                 </AppText>
             </View>
             <SelectField
+                testID={testID}
                 value={settings.locale}
                 options={languageOptions}
                 accessibilityLabel={t('language.description')}

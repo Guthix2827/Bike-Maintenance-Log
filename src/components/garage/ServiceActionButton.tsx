@@ -5,13 +5,14 @@ import type { IconName } from '@/components/ui/iconRegistry';
 import { useLocalization } from '@/localization';
 import { layout, colors, radius, spacing, shadows } from '@/theme';
 
-type ServiceActionButtonProps = { title: string; icon: IconName; onPress: () => void };
+type ServiceActionButtonProps = { title: string; icon: IconName; onPress: () => void; testID?: string };
 
-export function ServiceActionButton({ title, icon, onPress }: ServiceActionButtonProps) {
+export function ServiceActionButton({ title, icon, onPress, testID }: ServiceActionButtonProps) {
     const { direction } = useLocalization();
 
     return (
         <Pressable
+            testID={testID}
             accessibilityRole="button"
             accessibilityLabel={title}
             onPress={onPress}

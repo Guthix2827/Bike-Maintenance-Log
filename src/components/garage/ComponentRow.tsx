@@ -27,6 +27,7 @@ export function ComponentRow({ component, totalKm, onPress, compact = false }: C
 
     return (
         <Pressable
+            testID={`garage-component-${component.id}`}
             onPress={onPress}
             accessibilityRole="button"
             accessibilityLabel={

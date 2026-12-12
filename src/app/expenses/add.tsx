@@ -142,8 +142,10 @@ function ExpenseForm({ expense }: ExpenseFormProps) {
 
     return (
         <Screen
+            testID="expense-form-screen"
             footer={
                 <AppButton
+                    testID="expense-save"
                     title={
                         isSaving
                             ? localize('remaining.saving')
@@ -173,6 +175,7 @@ function ExpenseForm({ expense }: ExpenseFormProps) {
                 <SectionHeader title={localize('ui.expense_information')} />
                 <Card style={styles.form}>
                     <CurrencyAmountField
+                        testID="expense-amount"
                         label={localize('ui.amount')}
                         required
                         editable={!isSaving}
@@ -183,6 +186,7 @@ function ExpenseForm({ expense }: ExpenseFormProps) {
                         decimalPlaces={currency.decimalPlaces}
                     />
                     <FormField
+                        testID="expense-description"
                         label={localize('ui.description')}
                         required
                         editable={!isSaving}
@@ -192,6 +196,7 @@ function ExpenseForm({ expense }: ExpenseFormProps) {
                         maxLength={150}
                     />
                     <SelectField
+                        testID="expense-category"
                         label={localize('ui.category')}
                         required
                         value={category}
@@ -203,6 +208,7 @@ function ExpenseForm({ expense }: ExpenseFormProps) {
                         }))}
                     />
                     <DateField
+                        testID="expense-date"
                         label={localize('ui.expense_date')}
                         required
                         value={date}
@@ -217,6 +223,7 @@ function ExpenseForm({ expense }: ExpenseFormProps) {
                 <SectionHeader title={localize('ui.payment_information')} />
                 <Card style={styles.form}>
                     <FormField
+                        testID="expense-supplier"
                         label={localize('ui.supplier_store')}
                         optional
                         editable={!isSaving}
@@ -226,6 +233,7 @@ function ExpenseForm({ expense }: ExpenseFormProps) {
                         maxLength={150}
                     />
                     <SelectField
+                        testID="expense-payment"
                         label={localize('ui.payment_method')}
                         value={paymentMethod}
                         onChange={setPaymentMethod}
@@ -240,7 +248,14 @@ function ExpenseForm({ expense }: ExpenseFormProps) {
             <View style={styles.section}>
                 <SectionHeader title={localize('ui.notes')} />
                 <Card>
-                    <FormField optional editable={!isSaving} value={notes} onChangeText={setNotes} multiline />
+                    <FormField
+                        testID="expense-notes"
+                        optional
+                        editable={!isSaving}
+                        value={notes}
+                        onChangeText={setNotes}
+                        multiline
+                    />
                 </Card>
             </View>
         </Screen>

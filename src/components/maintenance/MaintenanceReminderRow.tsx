@@ -25,6 +25,7 @@ export function MaintenanceReminderRow({ reminder, onPress }: MaintenanceReminde
 
     return (
         <Pressable
+            testID={`maintenance-reminder-${reminder.componentId}`}
             onPress={onPress}
             accessibilityRole="button"
             accessibilityLabel={[localize(`components.${reminder.componentId}`), description, progressDescription]

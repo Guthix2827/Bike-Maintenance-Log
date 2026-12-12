@@ -21,7 +21,7 @@ export default function GarageScreen() {
     const battery = components.find(component => component.id === 'battery');
 
     return (
-        <Screen>
+        <Screen testID="garage-screen">
             <BicycleOverview
                 bicycle={bicycle}
                 onEdit={() => router.push('/garage/edit-bicycle')}
@@ -30,6 +30,7 @@ export default function GarageScreen() {
             {/* Mechanical components */}
             <View style={styles.section}>
                 <SectionHeader
+                    actionTestID="garage-view-history"
                     title={localize('ui.components')}
                     actionLabel={localize('ui.view_history')}
                     onAction={() => router.push('/garage/service-history')}

@@ -45,7 +45,7 @@ export default function MaintenanceDetailsScreen() {
     const description = getMaintenanceDescription(reminder, localize, locale);
 
     return (
-        <Screen>
+        <Screen testID="maintenance-details-screen">
             {/* Header */}
             <ScreenHeader
                 title={localize(`components.${reminder.componentId}`)}

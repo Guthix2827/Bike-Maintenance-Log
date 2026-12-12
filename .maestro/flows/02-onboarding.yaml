@@ -1,0 +1,55 @@
+appId: com.anonymous.bikemaintenancelog
+name: Fresh installation and onboarding
+---
+- launchApp:
+    clearState: true
+
+# Language
+- assertVisible:
+    id: onboarding-language
+- tapOn:
+    id: onboarding-language
+- tapOn:
+    id: onboarding-language-option-en
+- tapOn:
+    id: onboarding-continue
+
+# Welcome
+- tapOn:
+    id: onboarding-continue
+
+# Currency
+- assertVisible:
+    id: onboarding-currency
+- tapOn:
+    id: onboarding-currency
+- scrollUntilVisible:
+    element:
+      id: onboarding-currency-option-GBP
+    direction: DOWN
+- tapOn:
+    id: onboarding-currency-option-GBP
+- tapOn:
+    id: onboarding-continue
+
+# Maintenance intervals
+- tapOn:
+    id: onboarding-continue
+
+# Summary
+- assertVisible:
+    id: onboarding-finish
+- tapOn:
+    id: onboarding-finish
+- extendedWaitUntil:
+    notVisible:
+      id: onboarding-finish
+    timeout: 10000
+
+# Verify onboarding persistence
+- stopApp
+- launchApp
+- assertNotVisible:
+    id: onboarding-language
+- assertNotVisible:
+    id: onboarding-continue

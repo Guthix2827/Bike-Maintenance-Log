@@ -20,6 +20,7 @@ export function ExpenseRow({ expense }: ExpenseRowProps) {
 
     return (
         <Pressable
+            testID={`expense-row-${expense.id}`}
             style={({ pressed }) => [styles.row, { direction }, pressed && styles.pressed]}
             onPress={() => router.push({ pathname: '/expenses/[id]', params: { id: expense.id } })}
             accessibilityRole="button"

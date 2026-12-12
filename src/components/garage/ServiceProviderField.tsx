@@ -8,6 +8,7 @@ import { useLocalization } from '@/localization';
 import { typography, colors, spacing, radius } from '@/theme';
 
 type ServiceProviderFieldProps = {
+    testID?: string;
     value: InstallationMethod;
     onChange: (value: InstallationMethod) => void;
     disabled?: boolean;
@@ -21,6 +22,7 @@ const options: { label: string; value: InstallationMethod; icon: IconName }[] = 
 ];
 
 export function ServiceProviderField({
+    testID,
     value,
     onChange,
     disabled = false,
@@ -42,6 +44,7 @@ export function ServiceProviderField({
 
                     return (
                         <Pressable
+                            testID={testID ? `${testID}-option-${option.value}` : undefined}
                             key={option.value}
                             disabled={disabled}
                             onPress={() => onChange(option.value)}

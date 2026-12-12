@@ -1,0 +1,84 @@
+appId: com.anonymous.bikemaintenancelog
+name: Bicycle details and mileage updates
+---
+- launchApp
+
+# Open garage
+- assertVisible:
+    id: dashboard-garage
+- tapOn:
+    id: dashboard-garage
+- assertVisible:
+    id: garage-edit-bicycle
+
+# Edit bicycle
+- tapOn:
+    id: garage-edit-bicycle
+- tapOn:
+    id: bicycle-name
+- eraseText: 80
+- inputText: "A Bicycle Name"
+- tapOn:
+    id: bicycle-brand
+- inputText: "Bicycle Brand"
+- tapOn:
+    id: bicycle-model
+- inputText: "A Bicycle Model"
+- hideKeyboard
+- tapOn:
+    id: bicycle-save
+
+# Verify saved bicycle details
+- assertVisible:
+    id: garage-edit-bicycle
+- assertVisible: "Bicycle Brand"
+- assertVisible: "A Bicycle Model"
+
+# Return to dashboard
+- stopApp
+- launchApp
+- assertVisible:
+    id: dashboard-add-distance
+
+# Verify initial mileage
+- assertVisible: "Total mileage: 0 kilometers"
+
+# Add distance
+- tapOn:
+    id: dashboard-add-distance
+- tapOn:
+    id: distance-input
+- inputText: "256.5"
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: distance-save
+    direction: DOWN
+- tapOn:
+    id: distance-save
+
+# Cancel confirmation
+- assertVisible:
+    id: distance-confirm
+- tapOn:
+    id: distance-cancel
+- assertVisible:
+    id: distance-input
+
+# Save distance
+- tapOn:
+    id: distance-save
+- tapOn:
+    id: distance-confirm
+
+# Verify updated mileage
+- assertVisible:
+    id: dashboard-mileage
+- assertVisible: "Total mileage: 256.5 kilometers"
+
+# Verify persistence
+- stopApp
+- launchApp
+- assertVisible:
+    id: dashboard-add-distance
+- assertVisible: "Total mileage: 256.5 kilometers"

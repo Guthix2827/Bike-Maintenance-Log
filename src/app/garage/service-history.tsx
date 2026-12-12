@@ -35,7 +35,7 @@ export default function ServiceHistoryScreen() {
     const replacementCount = history.filter(record => record.type === 'replacement').length;
 
     return (
-        <Screen>
+        <Screen testID="service-history-screen">
             <ScreenHeader title={localize('ui.service_history')} variant="secondary" onBack={() => router.back()} />
             <ServiceHistorySummary
                 total={history.length}

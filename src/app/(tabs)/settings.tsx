@@ -15,12 +15,13 @@ export default function SettingsScreen() {
     const currency = useCurrency();
 
     return (
-        <Screen>
+        <Screen testID="settings-screen">
             {/* Preferences */}
             <View style={[styles.section, styles.firstSection]}>
                 <SectionHeader title={t('setup.preferences')} />
                 <Card style={styles.card}>
                     <SettingsRow
+                        testID="settings-language"
                         title={t('language.title')}
                         description={locales[locale].nativeName}
                         icon="language"
@@ -28,6 +29,7 @@ export default function SettingsScreen() {
                     />
                     <Divider />
                     <SettingsRow
+                        testID="settings-maintenance"
                         title={t('setup.maintenance')}
                         description={t('setup.maintenanceDescription')}
                         icon="maintenance"
@@ -35,6 +37,7 @@ export default function SettingsScreen() {
                     />
                     <Divider />
                     <SettingsRow
+                        testID="settings-currency"
                         title={t('setup.currency')}
                         description={`${currency.code} (${currency.symbol})`}
                         icon="coins"
@@ -47,6 +50,7 @@ export default function SettingsScreen() {
                 <SectionHeader title={t('setup.data')} />
                 <Card style={styles.card}>
                     <SettingsRow
+                        testID="settings-backup"
                         title={t('setup.backup')}
                         description={t('setup.backupDescription')}
                         icon="database"
@@ -59,6 +63,7 @@ export default function SettingsScreen() {
                 <SectionHeader title={t('setup.application')} />
                 <Card style={styles.card}>
                     <SettingsRow
+                        testID="settings-about"
                         title={t('setup.about')}
                         description={t('setup.aboutDescription')}
                         icon="info"
@@ -66,6 +71,7 @@ export default function SettingsScreen() {
                     />
                     <Divider />
                     <SettingsRow
+                        testID="settings-privacy"
                         title={t('setup.privacy')}
                         icon="shield"
                         onPress={() => router.push('/settings/privacy-policy')}

@@ -4,14 +4,14 @@ import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { colors, spacing, layout } from '@/theme';
 import { useLocalization } from '@/localization';
 
-type ScreenProps = { children: ReactNode; scroll?: boolean; footer?: ReactNode };
+type ScreenProps = { children: ReactNode; scroll?: boolean; footer?: ReactNode; testID?: string };
 
-export function Screen({ children, scroll = true, footer }: ScreenProps) {
+export function Screen({ children, scroll = true, footer, testID }: ScreenProps) {
     const insets = useSafeAreaInsets();
     const { direction } = useLocalization();
 
     return (
-        <SafeAreaView style={[styles.container, { direction }]} edges={['top', 'left', 'right']}>
+        <SafeAreaView testID={testID} style={[styles.container, { direction }]} edges={['top', 'left', 'right']}>
             {scroll ? (
                 <ScrollView
                     style={styles.scrollView}

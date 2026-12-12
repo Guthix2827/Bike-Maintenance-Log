@@ -9,6 +9,7 @@ import { typography, colors, spacing, radius } from '@/theme';
 import { useFieldAccessibilityLabel } from '@/hooks/useFieldAccessibilityLabel';
 
 type CurrencyAmountFieldProps = {
+    testID?: string;
     label: string;
     value: string;
     onChangeText: (value: string) => void;
@@ -21,6 +22,7 @@ type CurrencyAmountFieldProps = {
 };
 
 export function CurrencyAmountField({
+    testID,
     label,
     value,
     onChangeText,
@@ -43,6 +45,7 @@ export function CurrencyAmountField({
                     {currencySymbol}
                 </AppText>
                 <TextInput
+                    testID={testID}
                     allowFontScaling
                     value={value}
                     onChangeText={onChangeText}

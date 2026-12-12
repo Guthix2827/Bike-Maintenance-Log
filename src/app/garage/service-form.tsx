@@ -116,8 +116,10 @@ export default function ServiceFormScreen() {
 
     return (
         <Screen
+            testID="service-form-screen"
             footer={
                 <AppButton
+                    testID="service-save"
                     title={
                         isSaving
                             ? localize('remaining.saving')
@@ -139,6 +141,7 @@ export default function ServiceFormScreen() {
                 <SectionHeader title={localize('ui.service_information')} />
                 <Card style={styles.form}>
                     <SelectField
+                        testID="service-type"
                         label={localize('ui.service_type')}
                         required
                         value={type}
@@ -150,6 +153,7 @@ export default function ServiceFormScreen() {
                         ]}
                     />
                     <SelectField
+                        testID="service-component"
                         label={localize('ui.component')}
                         required
                         value={componentId}
@@ -159,6 +163,7 @@ export default function ServiceFormScreen() {
                     {!replacing && (
                         <>
                             <FormField
+                                testID="service-description"
                                 label={localize('ui.description')}
                                 required
                                 value={description}
@@ -170,6 +175,7 @@ export default function ServiceFormScreen() {
                                 }
                             />
                             <DateField
+                                testID="service-date"
                                 label={localize('ui.service_date')}
                                 required
                                 value={date}
@@ -178,6 +184,7 @@ export default function ServiceFormScreen() {
                                 maximumDate={new Date()}
                             />
                             <FormField
+                                testID="service-mileage"
                                 label={localize('ui.total_km_at_service')}
                                 required
                                 value={km}
@@ -196,14 +203,25 @@ export default function ServiceFormScreen() {
                     <View style={styles.section}>
                         <SectionHeader title={localize('ui.service_provider')} />
                         <Card>
-                            <ServiceProviderField value={method} onChange={setMethod} disabled={isSaving} />
+                            <ServiceProviderField
+                                testID="service-provider"
+                                value={method}
+                                onChange={setMethod}
+                                disabled={isSaving}
+                            />
                         </Card>
                     </View>
                     {/* Notes */}
                     <View style={styles.section}>
                         <SectionHeader title={localize('ui.notes')} />
                         <Card>
-                            <FormField optional value={notes} onChangeText={setNotes} multiline />
+                            <FormField
+                                testID="service-notes"
+                                optional
+                                value={notes}
+                                onChangeText={setNotes}
+                                multiline
+                            />
                         </Card>
                     </View>
                 </>

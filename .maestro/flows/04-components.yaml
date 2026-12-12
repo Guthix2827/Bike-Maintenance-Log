@@ -1,0 +1,127 @@
+appId: com.anonymous.bikemaintenancelog
+name: Component setup and replacement
+---
+- launchApp
+
+# Open garage
+- tapOn:
+    id: tab-garage
+- tapOn:
+    id: garage-component-front-brakes
+- assertVisible:
+    id: component-details-screen
+
+# Initial component setup
+- scrollUntilVisible:
+    element:
+      id: component-setup
+    direction: DOWN
+- assertNotVisible:
+    id: component-replace
+- tapOn:
+    id: component-setup
+- assertVisible:
+    id: component-form-screen
+
+# Enter original component details
+- scrollUntilVisible:
+    element:
+      id: component-brand
+    direction: DOWN
+- tapOn:
+    id: component-brand
+- eraseText: 80
+- inputText: "Component Brand"
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: component-model
+    direction: DOWN
+- tapOn:
+    id: component-model
+- eraseText: 80
+- inputText: "Component Model"
+- hideKeyboard
+- tapOn:
+    id: component-save
+
+# Verify initial setup did not create a replacement record
+- scrollUntilVisible:
+    element:
+      id: component-history-replacement
+    direction: DOWN
+- tapOn:
+    id: component-history-replacement
+- scrollUntilVisible:
+    element:
+      text: "No records found"
+    direction: DOWN
+
+# Replace the component
+- scrollUntilVisible:
+    element:
+      id: component-replace
+    direction: UP
+- tapOn:
+    id: component-replace
+- assertVisible:
+    id: component-form-screen
+
+# Enter replacement details
+- scrollUntilVisible:
+    element:
+      id: component-brand
+    direction: DOWN
+- tapOn:
+    id: component-brand
+- eraseText: 80
+- inputText: "Component Brand 2"
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: component-model
+    direction: DOWN
+- tapOn:
+    id: component-model
+- eraseText: 80
+- inputText: "Component Model 2"
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: component-provider-option-professional
+    direction: DOWN
+- tapOn:
+    id: component-provider-option-professional
+- tapOn:
+    id: component-save
+
+# Verify replacement details
+- assertVisible:
+    id: component-details-screen
+- scrollUntilVisible:
+    element:
+      text: "Component Brand 2"
+    direction: UP
+- assertVisible: "Component Model 2"
+
+# Verify replacement history
+- scrollUntilVisible:
+    element:
+      id: component-history-replacement
+    direction: DOWN
+- tapOn:
+    id: component-history-replacement
+- scrollUntilVisible:
+    element:
+      text: "Front brakes replacement"
+    direction: DOWN
+- assertNotVisible: "No records found"
+- scrollUntilVisible:
+    element:
+      text: "Repair shop"
+    direction: DOWN
+
+# Return to garage
+- back
+- assertVisible:
+    id: garage-screen

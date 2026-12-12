@@ -8,9 +8,9 @@ export default function LanguageScreen() {
     const { t } = useLocalization();
     const router = useRouter();
     return (
-        <Screen>
+        <Screen testID="language-settings-screen">
             <ScreenHeader title={t('language.title')} variant="secondary" onBack={() => router.back()} />
-            <LanguageStep />
+            <LanguageStep testID="settings-language-select" />
         </Screen>
     );
 }

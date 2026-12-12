@@ -59,8 +59,10 @@ export default function EditBicycleScreen() {
 
     return (
         <Screen
+            testID="bicycle-form-screen"
             footer={
                 <AppButton
+                    testID="bicycle-save"
                     title={isSaving ? t('remaining.saving') : t('review.save_changes')}
                     icon="check"
                     segmented
@@ -82,6 +84,7 @@ export default function EditBicycleScreen() {
             <View style={styles.section}>
                 <Card style={styles.form}>
                     <FormField
+                        testID="bicycle-name"
                         label={t('ui.bicycle_name')}
                         required
                         editable={!isSaving}
@@ -91,6 +94,7 @@ export default function EditBicycleScreen() {
                         maxLength={80}
                     />
                     <FormField
+                        testID="bicycle-brand"
                         label={t('ui.brand')}
                         optional
                         editable={!isSaving}
@@ -99,6 +103,7 @@ export default function EditBicycleScreen() {
                         maxLength={80}
                     />
                     <FormField
+                        testID="bicycle-model"
                         label={t('ui.model')}
                         optional
                         editable={!isSaving}
@@ -107,6 +112,7 @@ export default function EditBicycleScreen() {
                         maxLength={80}
                     />
                     <DateField
+                        testID="bicycle-purchase-date"
                         label={t('ui.purchase_date')}
                         optional
                         value={purchaseDate}
@@ -116,6 +122,7 @@ export default function EditBicycleScreen() {
                         clearable
                     />
                     <FormField
+                        testID="bicycle-notes"
                         label={t('ui.notes')}
                         optional
                         editable={!isSaving}

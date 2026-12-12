@@ -84,13 +84,14 @@ export default function ComponentDetailsScreen() {
     };
 
     return (
-        <Screen>
+        <Screen testID="component-details-screen">
             <ScreenHeader
                 title={localize(`components.${component.id}`)}
                 variant="secondary"
                 onBack={() => router.back()}
                 action={
                     <IconButton
+                        testID="component-edit"
                         icon="edit"
                         variant="muted"
                         accessibilityLabel={localize('ui.edit_component')}
@@ -189,6 +190,7 @@ export default function ComponentDetailsScreen() {
                     {configured ? (
                         <>
                             <ServiceActionButton
+                                testID="component-service"
                                 title={localize('ui.repair_maintenance')}
                                 icon="maintenance"
                                 onPress={() =>
@@ -196,6 +198,7 @@ export default function ComponentDetailsScreen() {
                                 }
                             />
                             <ServiceActionButton
+                                testID="component-replace"
                                 title={localize('ui.replacement')}
                                 icon="refresh"
                                 onPress={() => openEditor('replace')}
@@ -203,6 +206,7 @@ export default function ComponentDetailsScreen() {
                         </>
                     ) : (
                         <ServiceActionButton
+                            testID="component-setup"
                             title={localize('ui.setup_component')}
                             icon="edit"
                             onPress={() => openEditor('initial')}
@@ -216,6 +220,7 @@ export default function ComponentDetailsScreen() {
                 </AppText>
                 <View style={[styles.historyTabs, { direction }]}>
                     <Pressable
+                        testID="component-history-service"
                         style={[styles.historyTab, historyTab === 'service' && styles.historyTabActive]}
                         onPress={() => changeHistoryTab('service')}
                         accessibilityRole="tab"
@@ -231,6 +236,7 @@ export default function ComponentDetailsScreen() {
                         </AppText>
                     </Pressable>
                     <Pressable
+                        testID="component-history-replacement"
                         style={[styles.historyTab, historyTab === 'replacement' && styles.historyTabActive]}
                         onPress={() => changeHistoryTab('replacement')}
                         accessibilityRole="tab"

@@ -44,8 +44,10 @@ export default function MaintenanceSettingsScreen() {
 
     return (
         <Screen
+            testID="maintenance-settings-screen"
             footer={
                 <AppButton
+                    testID="maintenance-settings-save"
                     title={isSaving ? localize('remaining.saving') : localize('review.save_changes')}
                     icon="check"
                     loading={isSaving}

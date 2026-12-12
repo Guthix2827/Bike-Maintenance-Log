@@ -4,9 +4,15 @@ import { AppIcon } from './AppIcon';
 import { colors, spacing, layout } from '@/theme';
 import { useLocalization } from '@/localization';
 
-type SectionHeaderProps = { title: string; subtitle?: string; actionLabel?: string; onAction?: () => void };
+type SectionHeaderProps = {
+    title: string;
+    subtitle?: string;
+    actionLabel?: string;
+    onAction?: () => void;
+    actionTestID?: string;
+};
 
-export function SectionHeader({ title, subtitle, actionLabel, onAction }: SectionHeaderProps) {
+export function SectionHeader({ title, subtitle, actionLabel, onAction, actionTestID }: SectionHeaderProps) {
     const { direction } = useLocalization();
 
     return (
@@ -23,6 +29,7 @@ export function SectionHeader({ title, subtitle, actionLabel, onAction }: Sectio
             </View>
             {actionLabel && onAction && (
                 <Pressable
+                    testID={actionTestID}
                     accessibilityRole="button"
                     accessibilityLabel={actionLabel}
                     onPress={onAction}

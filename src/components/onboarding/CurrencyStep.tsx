@@ -37,6 +37,7 @@ export function CurrencyStep({ currency, onChange }: CurrencyStepProps) {
             <View style={styles.section}>
                 <Card>
                     <SelectField
+                        testID="onboarding-currency"
                         required
                         leadingIcon="coins"
                         value={currency}

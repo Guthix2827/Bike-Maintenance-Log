@@ -54,6 +54,7 @@ export function AppTabBar({ state, descriptors, emitter, navigateToTab, insets }
 
                 return (
                     <Pressable
+                        testID={`tab-${route.name}`}
                         key={route.key}
 
                         accessibilityRole="tab"

@@ -20,6 +20,7 @@ export function BicycleOverview({ bicycle, onEdit, onRecordService }: BicycleOve
     return (
         <Card style={styles.card}>
             <Pressable
+                testID="garage-edit-bicycle"
                 style={({ pressed }) => [styles.header, { direction, opacity: pressed ? 0.7 : 1 }]}
                 onPress={onEdit}
                 accessibilityRole="button"
@@ -70,7 +71,12 @@ export function BicycleOverview({ bicycle, onEdit, onRecordService }: BicycleOve
                     </View>
                 </>
             )}
-            <AppButton title={localize('ui.record_service')} icon="maintenance" onPress={onRecordService} />
+            <AppButton
+                testID="garage-record-service"
+                title={localize('ui.record_service')}
+                icon="maintenance"
+                onPress={onRecordService}
+            />
         </Card>
     );
 }

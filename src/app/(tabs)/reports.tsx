@@ -83,7 +83,7 @@ export default function ReportsScreen() {
     }
 
     return (
-        <Screen>
+        <Screen testID="reports-screen">
             <Card style={styles.reportCard}>
                 <View style={styles.reportHeader}>
                     <View style={styles.reportIcon}>
@@ -139,6 +139,7 @@ export default function ReportsScreen() {
                     </AppText>
                 )}
                 <AppButton
+                    testID="report-generate"
                     title={
                         isGenerating
                             ? localize('review.saving_report')

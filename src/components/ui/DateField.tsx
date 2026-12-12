@@ -11,6 +11,7 @@ import { formatDate } from '@/types/garage';
 import { useFieldAccessibilityLabel } from '@/hooks/useFieldAccessibilityLabel';
 
 type DateFieldProps = {
+    testID?: string;
     label: string;
     value: string;
     onChange: (value: string) => void;
@@ -43,6 +44,7 @@ function parseLocalDate(value: string): Date {
 }
 
 export function DateField({
+    testID,
     label,
     value,
     onChange,
@@ -89,6 +91,7 @@ export function DateField({
             <FieldLabel label={label} required={required} optional={optional} />
             <View style={styles.row}>
                 <Pressable
+                    testID={testID}
                     disabled={disabled}
                     onPress={openPicker}
                     accessibilityRole="button"

@@ -30,10 +30,11 @@ export default function HomeScreen() {
     const formattedMileage = bicycle.totalMileageKm.toLocaleString(locale === 'he' ? 'he-IL' : 'en-US');
 
     return (
-        <Screen>
+        <Screen testID="dashboard-screen">
             {/* Bicycle overview */}
             <Card style={styles.bicycleCard}>
                 <Pressable
+                    testID="dashboard-garage"
                     onPress={() => router.push('/garage')}
                     accessibilityRole="button"
                     accessibilityLabel={`View ${bicycle.name}`}
@@ -44,6 +45,7 @@ export default function HomeScreen() {
                 </Pressable>
                 <Divider />
                 <View
+                    testID="dashboard-mileage"
                     accessible
                     accessibilityLabel={localize('review.total_mileage_a11y', { distance: formattedMileage })}
                     style={[styles.mileageRow, { direction }]}
@@ -60,12 +62,17 @@ export default function HomeScreen() {
                         </AppText>
                     </View>
                 </View>
-                <AppButton title={localize('ui.add_km')} onPress={() => router.push('/garage/add-km')} />
+                <AppButton
+                    testID="dashboard-add-distance"
+                    title={localize('ui.add_km')}
+                    onPress={() => router.push('/garage/add-km')}
+                />
             </Card>
             {/* Quick actions */}
             <View style={[styles.quickActions, { direction }]}>
                 <View style={{ flex: 1 }}>
                     <AppButton
+                        testID="dashboard-log-expense"
                         title={localize('ui.log_expense')}
                         icon="receipt"
                         variant="secondary"
@@ -75,6 +82,7 @@ export default function HomeScreen() {
                 </View>
                 <View style={{ flex: 1 }}>
                     <AppButton
+                        testID="dashboard-log-service"
                         title={localize('ui.log_service')}
                         icon="maintenance"
                         variant="secondary"

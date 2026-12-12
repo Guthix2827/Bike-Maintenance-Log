@@ -76,7 +76,7 @@ export default function AddKmScreen() {
     };
 
     return (
-        <Screen>
+        <Screen testID="distance-screen">
             <ScreenHeader
                 title={localize('ui.add_km')}
                 variant="secondary"
@@ -114,6 +114,7 @@ export default function AddKmScreen() {
                     <AppText style={styles.fieldLabel}>{localize('ui.distance_travelled')}</AppText>
                     <View style={[styles.inputContainer, { direction }, focused && styles.focused]}>
                         <TextInput
+                            testID="distance-input"
                             style={[
                                 styles.input,
                                 { textAlign: isRTL ? 'right' : 'left' },
@@ -165,6 +166,7 @@ export default function AddKmScreen() {
                     </AppText>
                 </View>
                 <AppButton
+                    testID="distance-save"
                     title={localize('ui.save_distance')}
                     icon="check"
                     segmented

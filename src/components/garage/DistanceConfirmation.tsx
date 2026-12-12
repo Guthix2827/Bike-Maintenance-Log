@@ -104,6 +104,7 @@ export function DistanceConfirmation({
                         <View style={styles.actions}>
                             <View style={styles.action}>
                                 <AppButton
+                                    testID="distance-cancel"
                                     title={localize('ui.cancel')}
                                     variant="secondary"
                                     disabled={isSaving}
@@ -112,6 +113,7 @@ export function DistanceConfirmation({
                             </View>
                             <View style={styles.action}>
                                 <AppButton
+                                    testID="distance-confirm"
                                     title={isSaving ? localize('remaining.saving') : localize('remaining.confirm')}
                                     loading={isSaving}
                                     disabled={isSaving}

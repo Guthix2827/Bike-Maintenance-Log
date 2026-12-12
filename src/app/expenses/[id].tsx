@@ -80,7 +80,7 @@ export default function ExpenseDetailsScreen() {
     };
 
     return (
-        <Screen>
+        <Screen testID="expense-details-screen">
             <ScreenHeader
                 title={t('ui.expense_details')}
                 variant="secondary"
@@ -91,6 +91,7 @@ export default function ExpenseDetailsScreen() {
                 }}
                 action={
                     <IconButton
+                        testID="expense-edit"
                         icon="edit"
                         variant="muted"
                         accessibilityLabel={t('ui.edit_expense')}
@@ -145,6 +146,7 @@ export default function ExpenseDetailsScreen() {
             </View>
             {/* Delete expense */}
             <AppButton
+                testID="expense-delete"
                 title={t(isSaving ? 'expenseDetails.deleting' : 'expenseDetails.deleteButton')}
                 variant="destructive"
                 disabled={isSaving}

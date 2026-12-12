@@ -189,6 +189,7 @@ export default function BackupSettingsScreen() {
                 key="backup-preview"
                 footer={
                     <AppButton
+                        testID="backup-restore"
                         title={isRestoring ? localize('review.restoring') : localize('review.restore_backup')}
                         icon="restore"
                         variant="destructive"
@@ -226,7 +227,7 @@ export default function BackupSettingsScreen() {
     }
 
     return (
-        <Screen key="backup-settings">
+        <Screen testID="backup-screen" key="backup-settings">
             <ScreenHeader
                 title={localize('ui.backup_and_restore')}
                 variant="secondary"
@@ -261,6 +262,7 @@ export default function BackupSettingsScreen() {
                     </AppText>
                 )}
                 <AppButton
+                    testID="backup-export"
                     title={isExporting ? 'Exporting...' : localize('review.export_backup')}
                     icon="download"
                     loading={isExporting}
@@ -287,6 +289,7 @@ export default function BackupSettingsScreen() {
                     )}
                 </AppText>
                 <AppButton
+                    testID="backup-import"
                     title={
                         isPreparingImport ? localize('review.opening_backup') : localize('review.select_backup_file')
                     }

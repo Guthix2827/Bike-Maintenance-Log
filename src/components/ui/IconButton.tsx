@@ -7,6 +7,7 @@ import { colors, radius, layout } from '@/theme';
 type IconButtonVariant = 'ghost' | 'surface' | 'muted' | 'primary' | 'destructive';
 
 type IconButtonProps = {
+    testID?: string;
     icon: IconName;
     accessibilityLabel: string;
     onPress: () => void;
@@ -25,6 +26,7 @@ const foregroundColors: Record<IconButtonVariant, string> = {
 };
 
 export function IconButton({
+    testID,
     icon,
     accessibilityLabel,
     onPress,
@@ -35,6 +37,7 @@ export function IconButton({
 }: IconButtonProps) {
     return (
         <Pressable
+            testID={testID}
             accessibilityRole="button"
             accessibilityLabel={accessibilityLabel}
             accessibilityState={{ disabled }}

@@ -14,6 +14,7 @@ import { useFieldAccessibilityLabel } from '@/hooks/useFieldAccessibilityLabel';
 export type SelectOption = { label: string; value: string };
 
 type SelectFieldProps = {
+    testID?: string;
     label?: string;
     value: string;
     options: SelectOption[];
@@ -31,6 +32,7 @@ type SelectFieldProps = {
 };
 
 export function SelectField({
+    testID,
     label,
     value,
     options,
@@ -95,6 +97,7 @@ export function SelectField({
         <View style={[formStyles.container, { direction }]}>
             {!!label && <FieldLabel label={label} required={required} optional={optional} />}
             <Pressable
+                testID={testID}
                 ref={fieldRef}
                 disabled={disabled}
                 onPress={() => setVisible(true)}
@@ -177,6 +180,7 @@ export function SelectField({
                                 return (
                                     <Pressable
                                         key={option.value}
+                                        testID={testID ? `${testID}-option-${option.value}` : undefined}
 
                                         onPress={() => handleSelect(option.value)}
 

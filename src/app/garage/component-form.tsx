@@ -175,8 +175,10 @@ function ComponentForm({ component, replacing, initial }: ComponentFormProps) {
 
     return (
         <Screen
+            testID="component-form-screen"
             footer={
                 <AppButton
+                    testID="component-save"
                     title={isSaving ? localize('remaining.saving') : localize('review.save_changes')}
                     icon="check"
                     segmented
@@ -214,6 +216,7 @@ function ComponentForm({ component, replacing, initial }: ComponentFormProps) {
                 <SectionHeader title={localize('ui.installation')} />
                 <Card style={styles.form}>
                     <DateField
+                        testID="component-date"
                         label={localize('ui.installation_date')}
                         required={replacing}
                         optional={!replacing}
@@ -231,6 +234,7 @@ function ComponentForm({ component, replacing, initial }: ComponentFormProps) {
                         }
                     />
                     <FormField
+                        testID="component-mileage"
                         editable={!isSaving}
                         label={localize('ui.total_km_at_installation')}
                         required={replacing}
@@ -249,6 +253,7 @@ function ComponentForm({ component, replacing, initial }: ComponentFormProps) {
                 <SectionHeader title={localize('ui.specifications')} />
                 <Card style={styles.form}>
                     <FormField
+                        testID="component-brand"
                         editable={!isSaving}
                         label={localize('ui.brand')}
                         optional
@@ -256,6 +261,7 @@ function ComponentForm({ component, replacing, initial }: ComponentFormProps) {
                         onChangeText={setBrand}
                     />
                     <FormField
+                        testID="component-model"
                         editable={!isSaving}
                         label={localize('ui.model')}
                         optional
@@ -265,6 +271,7 @@ function ComponentForm({ component, replacing, initial }: ComponentFormProps) {
                     {component.id === 'battery' && (
                         <>
                             <SelectField
+                                testID="component-voltage"
                                 label={localize('ui.voltage')}
                                 optional
                                 value={voltage}
@@ -276,6 +283,7 @@ function ComponentForm({ component, replacing, initial }: ComponentFormProps) {
                                 ]}
                             />
                             <SelectField
+                                testID="component-capacity"
                                 label={localize('ui.battery_capacity')}
                                 optional
                                 value={capacity}
@@ -299,6 +307,7 @@ function ComponentForm({ component, replacing, initial }: ComponentFormProps) {
                     <SectionHeader title={localize('ui.replacement_details')} />
                     <Card>
                         <ServiceProviderField
+                            testID="component-provider"
                             label={localize('ui.installed_by')}
                             selfLabel={localize('review.self_installed')}
                             value={method}
@@ -312,7 +321,14 @@ function ComponentForm({ component, replacing, initial }: ComponentFormProps) {
             <View style={styles.section}>
                 <SectionHeader title={localize('ui.notes')} />
                 <Card>
-                    <FormField editable={!isSaving} optional value={notes} onChangeText={setNotes} multiline />
+                    <FormField
+                        testID="component-notes"
+                        editable={!isSaving}
+                        optional
+                        value={notes}
+                        onChangeText={setNotes}
+                        multiline
+                    />
                 </Card>
             </View>
             {/* Replacement information */}

@@ -8,6 +8,7 @@ import { spacing, typography, colors, radius, layout } from '@/theme';
 import { useFieldAccessibilityLabel } from '@/hooks/useFieldAccessibilityLabel';
 
 type NumericUnitFieldProps = {
+    testID?: string;
     value: string;
     onChangeText: (value: string) => void;
     unit: string;
@@ -18,6 +19,7 @@ type NumericUnitFieldProps = {
 };
 
 export function NumericUnitField({
+    testID,
     value,
     onChangeText,
     unit,
@@ -42,6 +44,7 @@ export function NumericUnitField({
             ]}
         >
             <TextInput
+                testID={testID}
                 allowFontScaling
                 value={value}
                 onChangeText={onChangeText}

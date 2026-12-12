@@ -29,6 +29,7 @@ export function ScreenHeader({
         <View style={[styles.container, { direction }]}>
             {onBack && (
                 <IconButton
+                    testID="screen-back"
                     icon="back"
                     iconSize={24}
                     accessibilityLabel={backLabel}

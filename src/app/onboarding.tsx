@@ -221,6 +221,7 @@ export default function OnboardingScreen() {
                 key="onboarding-backup-preview"
                 footer={
                     <AppButton
+                        testID="onboarding-restore"
                         title={isRestoring ? localize('review.restoring') : localize('review.restore_backup')}
                         icon="restore"
                         loading={isRestoring}
@@ -253,10 +254,12 @@ export default function OnboardingScreen() {
 
     return (
         <Screen
+            testID="onboarding-screen"
             key={step}
             footer={
                 <View style={styles.footerActions}>
                     <AppButton
+                        testID={isLastStep ? 'onboarding-finish' : 'onboarding-continue'}
                         title={isSaving ? t('setup.saving') : isLastStep ? t('setup.start') : t('common.continue')}
                         loading={isSaving}
                         onPress={handleContinue}
@@ -264,6 +267,7 @@ export default function OnboardingScreen() {
                     />
                     {step === 1 && importSupported && (
                         <AppButton
+                            testID="onboarding-import"
                             title={isPreparingImport ? t('setup.opening') : t('setup.importBackup')}
                             icon="upload"
                             variant="secondary"

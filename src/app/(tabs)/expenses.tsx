@@ -27,7 +27,7 @@ export default function ExpensesScreen() {
     };
 
     return (
-        <Screen>
+        <Screen testID="expenses-screen">
             <ExpenseSummaryCard
                 year={selectedYear}
                 totalAmountMinor={yearlyTotal}

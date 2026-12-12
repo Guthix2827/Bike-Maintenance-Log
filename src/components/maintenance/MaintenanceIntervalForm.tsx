@@ -72,6 +72,7 @@ export function MaintenanceIntervalForm({ values, onChange, disabled = false }: 
                                         </View>
                                         <AppText style={styles.label}>{label}</AppText>
                                         <NumericUnitField
+                                            testID={`maintenance-interval-${id}`}
                                             value={values.reminderIntervals[id]}
                                             onChangeText={value => updateInterval(id, value)}
                                             unit="km"
@@ -101,6 +102,7 @@ export function MaintenanceIntervalForm({ values, onChange, disabled = false }: 
                         </View>
                         <AppText style={styles.label}>{t('ui.warning_percentage')}</AppText>
                         <NumericUnitField
+                            testID="maintenance-warning-percent"
                             value={values.warningPercent}
                             onChangeText={updateWarningPercent}
                             unit="%"
@@ -133,6 +135,7 @@ export function MaintenanceIntervalForm({ values, onChange, disabled = false }: 
             </View>
             {/* Restore defaults */}
             <Pressable
+                testID="maintenance-restore-defaults"
                 accessibilityRole="button"
                 accessibilityLabel={t('ui.restore_defaults')}
                 accessibilityState={{ disabled }}

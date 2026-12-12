@@ -32,6 +32,7 @@ export function ReportingYearSelector({
             </View>
             <View style={[styles.controls, largeText && { justifyContent: 'space-between' }]}>
                 <Pressable
+                    testID="report-previous-year"
                     accessibilityRole="button"
                     accessibilityLabel={localize('ui.previous_reporting_year')}
                     accessibilityState={{ disabled: !canSelectPreviousYear }}
@@ -64,6 +65,7 @@ export function ReportingYearSelector({
                     {year}
                 </AppText>
                 <Pressable
+                    testID="report-next-year"
                     accessibilityRole="button"
                     accessibilityLabel={localize('ui.next_reporting_year')}
                     accessibilityState={{ disabled: !canSelectNextYear }}

@@ -16,9 +16,11 @@ type AppButtonProps = {
     segmented?: boolean;
     disabled?: boolean;
     loading?: boolean;
+    testID?: string;
 };
 
 export function AppButton({
+    testID,
     title,
     onPress,
     icon,
@@ -58,6 +60,7 @@ export function AppButton({
 
     return (
         <Pressable
+            testID={testID}
             accessibilityRole="button"
             accessibilityLabel={title}
             accessibilityState={{ disabled: inactive, busy: loading }}
