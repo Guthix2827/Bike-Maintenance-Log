@@ -25,6 +25,7 @@ import {
     type ComponentId,
     getServiceHistory,
     getBatteryEnergyWh,
+    isComponentConfigured,
 } from '@/types/garage';
 import { layout, typography, colors, spacing, radius } from '@/theme';
 import { ReplacementHistoryCard } from '@/components/garage/ReplacementHistoryCard';
@@ -66,6 +67,7 @@ export default function ComponentDetailsScreen() {
         );
     }
 
+    const configured = isComponentConfigured(component);
     const energyWh = getBatteryEnergyWh(component);
     const totalKm = garage.bicycle.totalMileageKm;
     const componentKm = getComponentKm(component, totalKm);
@@ -77,7 +79,7 @@ export default function ComponentDetailsScreen() {
         .filter(record => record.componentId === component.id)
         .sort((a, b) => b.replacedAt.localeCompare(a.replacedAt) || b.replacedAtKm - a.replacedAtKm);
     const activeHistoryLength = historyTab === 'service' ? serviceHistory.length : history.length;
-    const openEditor = (mode: 'edit' | 'replace') => {
+    const openEditor = (mode: 'edit' | 'replace' | 'initial') => {
         router.push({ pathname: '/garage/component-form', params: { id: component.id, mode } });
     };
 
@@ -181,19 +183,31 @@ export default function ComponentDetailsScreen() {
             </Card>
             <View style={styles.section}>
                 <AppText variant="h3" accessibilityRole="header">
-                    {localize('ui.record_service')}
+                    {localize(configured ? 'ui.record_service' : 'ui.component_setup')}
                 </AppText>
                 <View style={[styles.actions, { direction }]}>
-                    <ServiceActionButton
-                        title={localize('ui.repair_maintenance')}
-                        icon="maintenance"
-                        onPress={() => router.push({ pathname: '/garage/service-form', params: { id: component.id } })}
-                    />
-                    <ServiceActionButton
-                        title={localize('ui.replacement')}
-                        icon="refresh"
-                        onPress={() => openEditor('replace')}
-                    />
+                    {configured ? (
+                        <>
+                            <ServiceActionButton
+                                title={localize('ui.repair_maintenance')}
+                                icon="maintenance"
+                                onPress={() =>
+                                    router.push({ pathname: '/garage/service-form', params: { id: component.id } })
+                                }
+                            />
+                            <ServiceActionButton
+                                title={localize('ui.replacement')}
+                                icon="refresh"
+                                onPress={() => openEditor('replace')}
+                            />
+                        </>
+                    ) : (
+                        <ServiceActionButton
+                            title={localize('ui.setup_component')}
+                            icon="edit"
+                            onPress={() => openEditor('initial')}
+                        />
+                    )}
                 </View>
             </View>
             <View style={styles.section}>

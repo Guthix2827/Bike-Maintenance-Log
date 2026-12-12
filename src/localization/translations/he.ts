@@ -92,6 +92,8 @@ export const he = {
     },
     language: { title: 'שפה', description: 'בחר את שפת התצוגה של האפליקציה.' },
     ui: {
+        component_setup: 'הגדרת רכיב',
+        setup_component: 'הגדרת רכיב ראשונית',
         records_history: 'תיעוד רשומות',
         required: 'שדה חובה',
         optional: 'לא חובה',

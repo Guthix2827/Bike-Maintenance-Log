@@ -95,11 +95,14 @@ export function validateBackup(content: string): BackupFileV1 {
         settings: validateSettings(envelope.data.settings),
         bicycle: validateBicycle(envelope.data.bicycle),
         components: envelope.data.components.map((component, index) =>
-            validateComponent(component, `data.components[${index}]`),),
+            validateComponent(component, `data.components[${index}]`),
+        ),
         replacementRecords: envelope.data.replacementRecords.map((record, index) =>
-            validateReplacementRecord(record, `data.replacementRecords[${index}]`),),
+            validateReplacementRecord(record, `data.replacementRecords[${index}]`),
+        ),
         serviceRecords: envelope.data.serviceRecords.map((record, index) =>
-            validateServiceRecord(record, `data.serviceRecords[${index}]`),),
+            validateServiceRecord(record, `data.serviceRecords[${index}]`),
+        ),
         expenses: envelope.data.expenses.map((expense, index) => validateExpense(expense, `data.expenses[${index}]`)),
     };
     validateRelationships(data);

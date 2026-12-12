@@ -99,6 +99,8 @@ export const en = {
     },
     language: { title: 'Language', description: 'Choose your preferred application language.' },
     ui: {
+        component_setup: 'Component setup',
+        setup_component: 'Set up component',
         records_history: 'Record History',
         required: 'Required',
         optional: 'Optional',

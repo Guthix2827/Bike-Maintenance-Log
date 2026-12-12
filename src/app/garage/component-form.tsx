@@ -46,19 +46,28 @@ export default function ComponentFormScreen() {
         );
     }
 
-    return <ComponentForm key={`${component.id}-${mode}`} component={component} replacing={mode === 'replace'} />;
+    return (
+        <ComponentForm
+            key={`${component.id}-${mode}`}
+            component={component}
+            replacing={mode === 'replace'}
+            initial={mode === 'initial'}
+        />
+    );
 }
 
-type ComponentFormProps = { component: BikeComponent; replacing: boolean };
+type ComponentFormProps = { component: BikeComponent; replacing: boolean; initial: boolean };
 
-function ComponentForm({ component, replacing }: ComponentFormProps) {
+function ComponentForm({ component, replacing, initial }: ComponentFormProps) {
     const { t: localize } = useUiLocalization();
     const router = useRouter();
     const { locale, direction } = useLocalization();
     const { garage, updateComponent, replaceComponent, isSaving } = useGarage();
     const totalKm = garage.bicycle.totalMileageKm;
     const [date, setDate] = useState(replacing ? getTodayDate() : (component.installedAt ?? ''));
-    const [km, setKm] = useState(replacing ? String(totalKm) : (component.installedAtKm?.toString() ?? ''));
+    const [km, setKm] = useState(
+        replacing ? String(totalKm) : initial ? '0' : (component.installedAtKm?.toString() ?? ''),
+    );
     const [brand, setBrand] = useState(replacing ? '' : (component.brand ?? ''));
     const [model, setModel] = useState(replacing ? '' : (component.model ?? ''));
     const [voltage, setVoltage] = useState(replacing ? '' : (component.voltage?.toString() ?? ''));
@@ -178,7 +187,9 @@ function ComponentForm({ component, replacing }: ComponentFormProps) {
             }
         >
             <ScreenHeader
-                title={replacing ? localize('review.record_replacement') : localize('review.edit_component')}
+                title={localize(
+                    replacing ? 'review.record_replacement' : initial ? 'ui.setup_component' : 'review.edit_component',
+                )}
                 variant="secondary"
                 onBack={() => {
                     if (!isSaving) {

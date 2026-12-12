@@ -181,3 +181,15 @@ export function getBatteryEnergyWh(component: BikeComponent): number | null {
 
     return Number.isFinite(energy) ? energy : null;
 }
+
+export function isComponentConfigured(component: BikeComponent): boolean {
+    return (
+        component.installedAt !== null ||
+        component.installedAtKm !== null ||
+        Boolean(component.brand?.trim()) ||
+        Boolean(component.model?.trim()) ||
+        Boolean(component.notes?.trim()) ||
+        component.voltage !== undefined ||
+        component.capacityAh !== undefined
+    );
+}
