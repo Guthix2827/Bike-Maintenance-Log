@@ -25,18 +25,6 @@ module.exports = defineConfig([
     },
     rules: {
       'local/no-empty-lines-between-type-members': 'error',
-      '@stylistic/list-style': [
-        'error',
-        {
-          overrides: {
-            '{}': {
-              singleLine: {
-                spacing: 'always',
-              },
-            },
-          },
-        },
-      ],
       '@stylistic/padding-line-between-statements': [
         'error',
         {
