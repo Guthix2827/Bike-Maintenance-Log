@@ -8,8 +8,9 @@ import { RootNavigator } from '@/navigation/RootNavigator';
 import { navigationTheme } from '@/theme/navigationTheme';
 import { AppStartup } from '@/components/startup/AppStartup';
 import { useEffect } from 'react';
-import { cleanupReportCache } from '@/reports/services/annualExpenseReportService';
 import { LocalizationProvider } from '@/localization';
+import { cleanupReportCache } from '@/reports/services/annualExpenseReportService';
+import { cleanupExportCache } from '@/utils/fileExport';
 
 void SplashScreen.preventAutoHideAsync().catch(console.error);
 
@@ -17,6 +18,7 @@ export default function RootLayout() {
     const [fontsLoaded, fontError] = useFonts(fontAssets);
     useEffect(() => {
         cleanupReportCache();
+        cleanupExportCache();
     }, []);
     useEffect(() => {
         if (fontError) {

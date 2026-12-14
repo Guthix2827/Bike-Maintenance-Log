@@ -362,7 +362,7 @@ export const he = {
             'שמירת עותק של נתוני האפליקציה או העברתם למכשיר אחר.',
         save_a_copy_of_your_data: 'שמירת עותק של הנתונים',
         export_application_settings: 'שמירת גיבוי של כל הנתונים כדי שיהיה ניתן לשחזר אותם בעתיד.',
-        backup_export_is_currently_supported_on_android_only: 'ייצוא גיבוי נתמך כרגע באנדרואיד בלבד.',
+        backup_export_is_unsupported_on_this_platform: 'ייצוא גיבוי אינו נתמך בפלטפורמה זו.',
         import_a_previously_saved_backup: 'ייבוא גיבוי שנשמר בעבר',
         select_a_backup_file_to_review_its_contents_before_replacing_your_current_application:
             'בחרו קובץ גיבוי לצפייה בתוכנו לפני שחזור הנתונים.',

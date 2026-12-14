@@ -25,7 +25,7 @@ export default function BackupSettingsScreen() {
     const { direction } = useLocalization();
     const [isExporting, setIsExporting] = useState(false);
     const exportLock = useRef(false);
-    const exportSupported = Platform.OS === 'android';
+    const exportSupported = Platform.OS === 'android' || Platform.OS === 'ios';
     const { reloadApplication } = useAppReload();
     const { isSaving: isSavingSettings } = useSettings();
     const { isSaving: isSavingGarage } = useGarage();
@@ -258,7 +258,7 @@ export default function BackupSettingsScreen() {
                 </AppText>
                 {!exportSupported && (
                     <AppText color={colors.textSecondary} style={styles.subtitle}>
-                        {localize('remaining.backup_export_is_currently_supported_on_android_only')}
+                        {localize('remaining.backup_export_is_unsupported_on_this_platform')}
                     </AppText>
                 )}
                 <AppButton

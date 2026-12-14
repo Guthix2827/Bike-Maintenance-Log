@@ -63,7 +63,6 @@ export default function ReportsScreen() {
 
         try {
             const result = await exportAnnualExpenseReport(report);
-
             if (result === 'saved') {
                 Alert.alert(
                     localize('remaining.report_saved'),

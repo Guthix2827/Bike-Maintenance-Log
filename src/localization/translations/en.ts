@@ -376,7 +376,7 @@ export const en = {
             'Keep a copy of your application data or transfer it to another device.',
         save_a_copy_of_your_data: 'Save a copy of your data',
         export_application_settings: 'Save a backup of all your data so you can restore it later.',
-        backup_export_is_currently_supported_on_android_only: 'Backup export is currently supported on Android only.',
+        backup_export_is_unsupported_on_this_platform: 'Backup export is unsupported on this platform.',
         import_a_previously_saved_backup: 'Import a previously saved backup',
         select_a_backup_file_to_review_its_contents_before_replacing_your_current_application:
             'Select a backup file to review its contents before restoring your data.',
