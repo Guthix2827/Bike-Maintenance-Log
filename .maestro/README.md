@@ -30,52 +30,54 @@ npx expo run:android --variant release
 
 The application ID is `com.anonymous.bikemaintenancelog`. A standalone release build avoids the Expo development client launcher and does not require Metro. Rebuild after application source or bundled environment changes; editing YAML alone does not require a rebuild.
 
-## Execution order
+## Automated end-to-end suite
 
-Run the flows individually from the repository root using `maestro test .maestro/flows/<filename>.yaml`. Start with onboarding for a clean state and follow the order below. Do not rerun partially completed data-mutating flows without restoring the expected starting state.
+From the repository root:
+
+```bash
+npm run test:e2e
+```
+
+The command runs `maestro test .maestro`. The configuration in `.maestro/config.yaml` explicitly selects the automated flows, enforces their execution order and stops the suite on the first failure. The onboarding flow clears application data; subsequent flows reuse the records created by earlier flows.
 
 | Flow | Coverage |
 | --- | --- |
-| `01-Launch` | Application startup |
-| `02-Onboarding` | English, GBP, maintenance settings and persisted setup |
+| `01-launch.yaml` | Application startup |
+| `02-onboarding.yaml` | English, GBP, maintenance settings and persisted setup |
 | `03-bicycle.yaml` | Bicycle details, distance confirmation and persistence |
 | `04-components.yaml` | Component setup, replacement and history |
 | `05a-service.yaml` | Service records and history |
-| `05b-reminders.yaml` | Normal, due-soon and due reminder states; reset after replacement |
+| `05b-maintenance.yaml` | Normal, due-soon and due reminder states; reset after replacement |
 | `06-expenses.yaml` | Create, edit, cancel deletion, delete and persistence |
-| `07-reports.yaml` | Annual report totals and PDF export initiation |
 | `08-localization.yaml` | Language switching, RTL/LTR labels and persistence |
+
+All eight flows have passed in a single unattended sequential run. The suite leaves the application in English with GBP currency, total mileage of 1,856.5 km and annual expenses of GBP 150.75.
+
+A separate comprehensive persistence flow is intentionally omitted because persistence is covered by individual workflows and backup recovery.
+
+### Running individual flows
+
+For debugging, run an individual flow from the repository root:
+
+```bash
+maestro test .maestro/flows/03-bicycle.yaml
+```
+
+Individual flows require the expected starting state. If a flow fails, inspect the failed step and current application state. A failed assertion does not roll back earlier actions. Restore the expected starting state or rerun the complete automated suite. For selector debugging, use `maestro studio`.
+
+### Manual-assisted workflows
+
+The following flows are excluded from the automated suite because they require native picker interaction or depend on manually exported or restored data. Run them after the automated suite, following the PDF export and backup instructions below.
+
+| Flow | Coverage |
+| --- | --- |
+| `07-reports.yaml` | Annual report totals and PDF export initiation |
 | `09a-backup-export.yaml` | Open backup export picker |
 | `09b-backup-modify.yaml` | Modify mileage and expenses after export |
 | `09c-backup-import.yaml` | Open backup import picker |
 | `09d-backup-verify.yaml` | Verify restored mileage, expenses and currency |
 
-Use the actual filenames in `flows/` if they differ from the table. The report and backup picker flows require manual completion before continuing. The suite is stateful and has passed individual runs; deterministic unattended execution is not yet configured or verified. A separate comprehensive persistence flow is intentionally omitted because persistence is covered by individual workflows and backup recovery.
-
-### Running the flows from the terminal
-
-Run each command separately and check its result before proceeding. The launch smoke test may be run before onboarding; onboarding resets the test installation.
-
-```bash
-maestro test .maestro/flows/01-launch.yaml
-maestro test .maestro/flows/02-onboarding.yaml
-maestro test .maestro/flows/03-bicycle.yaml
-maestro test .maestro/flows/04-components.yaml
-maestro test .maestro/flows/05a-service.yaml
-maestro test .maestro/flows/05b-reminders.yaml
-maestro test .maestro/flows/06-expenses.yaml
-maestro test .maestro/flows/07-reports.yaml
-```
-
-Complete the native PDF directory selection and verification described below before running:
-
-```bash
-maestro test .maestro/flows/08-localization.yaml
-```
-
-Continue with the backup commands in the backup section, completing each manual picker interaction before the next command. Do not paste the entire sequence into a shell as an unattended batch. Check `ls .maestro/flows` if a filename differs in your checkout.
-
-If a flow fails, inspect the failed step and the current application state. A failed assertion does not roll back earlier actions. For a partially completed mutating flow, restore its starting state or restart from onboarding and repeat the preceding flows. For selector debugging, use `maestro studio`.
+Complete each manual interaction before proceeding to the next flow.
 
 ## Manual functional testing without Maestro
 
@@ -122,7 +124,7 @@ Use a disposable Android installation with the same release build and configurat
 
 ## Manual PDF export
 
-Run the report flow (or open Expenses Report manually, select the current year, verify the annual total of GBP 150.75 and tap the report generation button):
+After the automated suite, run the report flow (or open Expenses Report manually, select the current year, verify the annual total of GBP 150.75 and tap the report generation button). The current flow asserts the year 2026; update that assertion when testing in a later year:
 
 ```bash
 maestro test .maestro/flows/07-reports.yaml
@@ -137,7 +139,7 @@ maestro test .maestro/flows/07-reports.yaml
 
 ### Export, modify and restore (Maestro with manual picker steps)
 
-Run each command separately:
+After completing the automated suite (or reproducing its baseline manually), run each command separately:
 
 ```bash
 maestro test .maestro/flows/09a-backup-export.yaml
@@ -198,7 +200,6 @@ Launch the application and import the backup from the welcome screen. Verify tha
 
 ## Remaining verification
 
-- Deterministic unattended execution of automated flows.
 - Transaction rollback under an induced database restoration failure.
 - PDF failure and unexpected termination cleanup.
 - iOS runtime testing and platform-specific export implementation.
