@@ -68,7 +68,8 @@
     "db:generate": "drizzle-kit generate",
     "db:check": "drizzle-kit check",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "test:e2e": "maestro test .maestro"
   },
   "private": true
 }

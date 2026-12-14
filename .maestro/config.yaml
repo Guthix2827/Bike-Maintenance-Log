@@ -1,2 +1,21 @@
 flows:
-  - flows/*
+  - flows/01-launch.yaml
+  - flows/02-onboarding.yaml
+  - flows/03-bicycle.yaml
+  - flows/04-components.yaml
+  - flows/05a-service.yaml
+  - flows/05b-maintenance.yaml
+  - flows/06-expenses.yaml
+  - flows/08-localization.yaml
+
+executionOrder:
+  continueOnFailure: false
+  flowsOrder:
+    - 01-launch
+    - 02-onboarding
+    - 03-bicycle
+    - 04-components
+    - 05a-service
+    - 05b-maintenance
+    - 06-expenses
+    - 08-localization
